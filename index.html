@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2027 Check-in</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #111413;
+      --surface: #181D1B;
+      --surface-hover: #1E2522;
+      --border: #252E2A;
+      --text: #E6ECE8;
+      --muted: #86948D;
+      --sage: #3D8B68;
+      --sage-soft: rgba(61, 139, 104, 0.16);
+      --amber: #C4944E;
+      --amber-soft: rgba(196, 148, 78, 0.14);
+      --rose: #C86060;
+      --rose-soft: rgba(200, 96, 96, 0.14);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 18px 16px 104px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .tag-pill {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .section {
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 8px 4px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 14px;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.12s ease;
+    }
+
+    .row + .row { border-top: 1px solid var(--border); }
+    .row:active { background: var(--surface-hover); }
+
+    .row-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.8px solid #44524B;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .row.checked .circle {
+      background: var(--sage);
+      border-color: var(--sage);
+    }
+
+    .row.checked.pass-row .circle {
+      background: var(--amber);
+      border-color: var(--amber);
+    }
+
+    .circle svg {
+      width: 12px;
+      height: 12px;
+      stroke: #111413;
+      stroke-width: 2.8;
+      fill: none;
+      opacity: 0;
+      transform: scale(0.7);
+      transition: all 0.14s ease;
+    }
+
+    .row.checked .circle svg { opacity: 1; transform: scale(1); }
+
+    .label-wrap { min-width: 0; }
+    .habit-name {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .habit-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .habit-sub.due { color: var(--amber); }
+
+    .note-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .note-input::placeholder { color: var(--muted); }
+    .note-input:focus { border-color: var(--sage); }
+
+    .footer {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(17, 20, 19, 0.94);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .summary-meta { display: flex; flex-direction: column; }
+    .summary-count { font-size: 13px; color: var(--muted); }
+    .summary-earn { font-size: 16px; font-weight: 600; color: var(--text); }
+
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 12px 24px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn:disabled { opacity: 0.45; cursor: default; }
+    .btn-primary { background: var(--sage); color: #0F1412; }
+    .btn-rose { background: var(--rose-soft); color: var(--rose); border: 1px solid rgba(200,96,96,0.35); width: 100%; margin-top: 12px; }
+    .btn-ghost { background: var(--surface); color: var(--text); border: 1px solid var(--border); width: 100%; margin-top: 10px; }
+
+    .center-box {
+      text-align: center;
+      padding: 64px 16px;
+      color: var(--muted);
+    }
+
+    .receipt-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .metric {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .metric-label { font-size: 12px; color: var(--muted); }
+    .metric-val { font-size: 20px; font-weight: 600; margin-top: 4px; }
+    .metric.alert { border-color: rgba(200,96,96,0.45); background: var(--rose-soft); }
+    .metric.alert .metric-val { color: var(--rose); }
+    .metric.clean .metric-val { color: var(--sage); }
+
+    .breakdown {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div id="app"><div class="center-box">Loading check-in…</div></div>
+
+  <script>
+    // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW
+    const API_URL = 'https://script.google.com/macros/s/AKfycby2l5zB7t5IADJvcWsrr7fLMF0gKIlQhFXVETrGxdb16UtUcMmuC5dZVhIsmTTfDsRK/exec';
+
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      try {
+        tg.setHeaderColor('#111413');
+        tg.setBackgroundColor('#111413');
+      } catch (e) {}
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    let state = null;
+    const CHECK_SVG = '<svg viewBox="0 0 16 16"><polyline points="3.5 8.5 6.8 11.8 12.8 4.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+    async function callApi(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    async function init() {
+      const initData = tg ? tg.initData : '';
+      if (!initData) {
+        document.getElementById('app').innerHTML =
+          '<div class="center-box">Open this check-in from your Telegram bot.</div>';
+        return;
+      }
+      try {
+        const data = await callApi({
+          appAction: 'init',
+          initData: initData,
+          date: params.get('date') || '',
+          isTest: params.get('test') === '1'
+        });
+        if (!data.ok) throw new Error(data.error || 'Could not load habits.');
+        state = data;
+        renderForm();
+      } catch (err) {
+        document.getElementById('app').innerHTML =
+          '<div class="center-box">Could not load check-in.<br><small>' + esc(err.message) + '</small></div>';
+      }
+    }
+
+    function renderForm() {
+      const groups = [];
+      const seen = {};
+      state.habits.forEach(h => {
+        if (!seen[h.tierKey]) {
+          seen[h.tierKey] = { label: h.tierLabel, items: [] };
+          groups.push(seen[h.tierKey]);
+        }
+        seen[h.tierKey].items.push(h);
+      });
+
+      let html = `
+        <header>
+          <h1>${esc(state.prettyDate)}</h1>
+          ${state.isTest ? '<span class="tag-pill">Preview</span>' : '<span class="tag-pill">2027</span>'}
+        </header>
+      `;
+
+      groups.forEach(g => {
+        html += `<div class="section"><div class="section-title">${esc(g.label)}</div><div class="card">`;
+        g.items.forEach(h => {
+          const dueCls = (h.badge && h.badge.indexOf('due') !== -1) ? ' due' : '';
+          html += `
+            <div class="row ${h.done ? 'checked' : ''}" data-col="${h.col}">
+              <div class="row-left">
+                <div class="circle">${CHECK_SVG}</div>
+                <div class="label-wrap">
+                  <div class="habit-name">${esc(h.name)}</div>
+                  ${h.badge ? `<div class="habit-sub${dueCls}">${esc(h.badge)}</div>` : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        });
+        html += `</div></div>`;
+      });
+
+      // Quiet Rest Pass toggle
+      const usedNow = state.shieldsUsed;
+      html += `
+        <div class="section">
+          <div class="section-title">Rest Pass</div>
+          <div class="card">
+            <div class="row pass-row ${state.shieldOn ? 'checked' : ''}" id="passToggle">
+              <div class="row-left">
+                <div class="circle">${CHECK_SVG}</div>
+                <div class="label-wrap">
+                  <div class="habit-name">Use Rest Pass today</div>
+                  <div class="habit-sub">Protects streaks on sick or travel days · ${usedNow}/${state.shieldLimit} used this month</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Optional 1-line note
+      html += `
+        <div class="section">
+          <input id="noteInput" class="note-input" type="text" maxlength="160"
+            placeholder="Quick note for today (optional)…" value="${esc(state.note || '')}" />
+        </div>
+      `;
+
+      html += `
+        <div class="footer">
+          <div class="summary-meta">
+            <span class="summary-count" id="selCount"></span>
+            <span class="summary-earn" id="selEarn"></span>
+          </div>
+          <button class="btn btn-primary" id="saveBtn">Save</button>
+        </div>
+      `;
+
+      document.getElementById('app').innerHTML = html;
+
+      // Wire instant 0ms local toggles
+      document.querySelectorAll('.row[data-col]').forEach(el => {
+        el.addEventListener('click', () => {
+          const col = Number(el.dataset.col);
+          const item = state.habits.find(x => x.col === col);
+          if (!item) return;
+          item.done = !item.done;
+          el.classList.toggle('checked', item.done);
+          haptic();
+          updateFooter();
+        });
+      });
+
+      document.getElementById('passToggle').addEventListener('click', (e) => {
+        state.shieldOn = !state.shieldOn;
+        e.currentTarget.classList.toggle('checked', state.shieldOn);
+        haptic();
+      });
+
+      document.getElementById('noteInput').addEventListener('input', (e) => {
+        state.note = e.target.value;
+      });
+
+      document.getElementById('saveBtn').addEventListener('click', submitForm);
+      updateFooter();
+    }
+
+    function updateFooter() {
+      let count = 0, earn = 0;
+      state.habits.forEach(h => { if (h.done) { count++; earn += h.base; } });
+      document.getElementById('selCount').textContent = `${count} of ${state.habits.length} done`;
+      document.getElementById('selEarn').textContent = `~₹${earn} base`;
+    }
+
+    async function submitForm() {
+      const btn = document.getElementById('saveBtn');
+      btn.disabled = true;
+      btn.textContent = 'Saving…';
+
+      try {
+        const doneCols = state.habits.filter(h => h.done).map(h => h.col);
+        const res = await callApi({
+          appAction: 'submit',
+          initData: tg.initData,
+          date: state.dateStr,
+          shieldOn: state.shieldOn,
+          doneCols: doneCols,
+          note: state.note || ''
+        });
+        if (!res.ok) throw new Error(res.error || 'Save failed');
+        renderReceipt(res);
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = 'Save';
+        alert('Error: ' + err.message);
+      }
+    }
+
+    function renderReceipt(res) {
+      const penCls = res.penalty > 0 ? 'alert' : 'clean';
+      let html = `
+        <header>
+          <h1>Saved</h1>
+          <span class="tag-pill">${esc(res.prettyDate)}</span>
+        </header>
+
+        <div class="receipt-grid">
+          <div class="metric clean">
+            <div class="metric-label">${res.isFutureTest ? 'Preview Earnings' : 'Earned Today'}</div>
+            <div class="metric-val">₹${res.earnings}</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Reward Wallet</div>
+            <div class="metric-val">₹${res.walletBalance}</div>
+          </div>
+          <div class="metric ${penCls}">
+            <div class="metric-label">Penalty Today</div>
+            <div class="metric-val">₹${res.penalty}</div>
+          </div>
+          <div class="metric ${res.unpaidTotal > 0 ? 'alert' : 'clean'}">
+            <div class="metric-label">Unpaid Balance</div>
+            <div class="metric-val" id="unpaidVal">₹${res.unpaidTotal}</div>
+          </div>
+        </div>
+
+        <div class="breakdown">${esc(res.breakdown)}</div>
+      `;
+
+      if (!res.isFutureTest && res.penalty > 0) {
+        html += `<button class="btn btn-rose" id="settleBtn">Mark ₹${res.penalty} Paid Today</button>`;
+      }
+      html += `<button class="btn btn-ghost" id="closeBtn">Done</button>`;
+
+      document.getElementById('app').innerHTML = html;
+
+      const settleBtn = document.getElementById('settleBtn');
+      if (settleBtn) {
+        settleBtn.addEventListener('click', async () => {
+          settleBtn.disabled = true;
+          settleBtn.textContent = 'Logging settlement…';
+          const sRes = await callApi({
+            appAction: 'settle',
+            initData: tg.initData,
+            date: res.dateStr,
+            amount: res.penalty
+          });
+          if (sRes.ok) {
+            settleBtn.textContent = 'Settled · ₹0 pending today';
+            document.getElementById('unpaidVal').textContent = '₹' + sRes.unpaidTotal;
+          }
+        });
+      }
+
+      document.getElementById('closeBtn').addEventListener('click', () => {
+        if (tg) tg.close();
+      });
+    }
+
+    function haptic() {
+      try { tg.HapticFeedback.selectionChanged(); } catch (e) {}
+    }
+
+    function esc(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    init();
+  </script>
+</body>
+</html>
+      
