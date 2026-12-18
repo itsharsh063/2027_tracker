@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>2027 Check-in</title>
+  <title>2027 OS</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -14,9 +14,7 @@
       --text: #E6ECE8;
       --muted: #86948D;
       --sage: #3D8B68;
-      --sage-soft: rgba(61, 139, 104, 0.16);
       --amber: #C4944E;
-      --amber-soft: rgba(196, 148, 78, 0.14);
       --rose: #C86060;
       --rose-soft: rgba(200, 96, 96, 0.14);
     }
@@ -25,28 +23,49 @@
 
     body {
       margin: 0;
-      padding: 18px 16px 104px;
+      padding: 14px 16px 104px;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
       font-size: 15px;
-      line-height: 1.4;
+      line-height: 1.45;
       -webkit-font-smoothing: antialiased;
     }
 
-    header {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
       margin-bottom: 18px;
     }
 
-    h1 {
-      margin: 0;
-      font-size: 20px;
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13.5px;
       font-weight: 600;
-      letter-spacing: -0.02em;
+      padding: 8px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
+
+    .tab-btn.active { background: #232C28; color: var(--text); }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
 
     .tag-pill {
       font-size: 11px;
@@ -56,10 +75,16 @@
       border: 1px solid var(--border);
       padding: 3px 9px;
       border-radius: 999px;
+      white-space: nowrap;
     }
 
-    .section {
-      margin-bottom: 18px;
+    .section { margin-bottom: 18px; }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 2px 8px 4px;
     }
 
     .section-title {
@@ -71,12 +96,37 @@
       margin: 0 0 8px 4px;
     }
 
+    .section-head .section-title { margin: 0; }
+
+    .mini-link {
+      background: none;
+      border: none;
+      color: var(--sage);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
       overflow: hidden;
     }
+
+    .brief-block { padding: 14px 15px; }
+    .brief-block + .brief-block { border-top: 1px solid var(--border); }
+    .brief-kicker { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+    .brief-affirm { font-size: 15px; font-weight: 500; color: var(--text); }
+    .brief-quote { font-size: 14px; color: var(--text); font-style: italic; }
+    .brief-author { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .brief-word-line { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+    .brief-word { font-size: 16px; font-weight: 600; color: var(--sage); }
+    .brief-pos { font-size: 12px; color: var(--muted); font-style: italic; }
+    .brief-meaning { font-size: 13.5px; color: var(--text); margin-top: 3px; }
+    .brief-example { font-size: 12.5px; color: var(--muted); margin-top: 4px; font-style: italic; }
 
     .row {
       display: flex;
@@ -92,12 +142,7 @@
     .row + .row { border-top: 1px solid var(--border); }
     .row:active { background: var(--surface-hover); }
 
-    .row-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
+    .row-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
 
     .circle {
       width: 22px;
@@ -111,61 +156,91 @@
       transition: all 0.15s ease;
     }
 
-    .row.checked .circle {
-      background: var(--sage);
-      border-color: var(--sage);
-    }
-
-    .row.checked.pass-row .circle {
-      background: var(--amber);
-      border-color: var(--amber);
-    }
+    .row.checked .circle { background: var(--sage); border-color: var(--sage); }
+    .row.checked.pass-row .circle { background: var(--amber); border-color: var(--amber); }
 
     .circle svg {
-      width: 12px;
-      height: 12px;
-      stroke: #111413;
-      stroke-width: 2.8;
-      fill: none;
-      opacity: 0;
-      transform: scale(0.7);
-      transition: all 0.14s ease;
+      width: 12px; height: 12px;
+      stroke: #111413; stroke-width: 2.8; fill: none;
+      opacity: 0; transform: scale(0.7); transition: all 0.14s ease;
     }
 
     .row.checked .circle svg { opacity: 1; transform: scale(1); }
 
-    .label-wrap { min-width: 0; }
-    .habit-name {
-      font-size: 15px;
-      font-weight: 500;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .habit-sub {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
+    .label-wrap { min-width: 0; flex: 1; }
+    .habit-name { font-size: 15px; font-weight: 500; color: var(--text); word-break: break-word; }
+    .row.todo-row.checked .habit-name { color: var(--muted); text-decoration: line-through; }
+    .habit-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .habit-sub.due { color: var(--amber); }
 
-    .note-input {
-      width: 100%;
+    .del-btn { border: none; background: transparent; color: var(--muted); font-size: 18px; line-height: 1; padding: 4px 6px; cursor: pointer; flex-shrink: 0; }
+    .empty-row { padding: 15px 14px; font-size: 13.5px; color: var(--muted); }
+
+    .add-bar { display: flex; gap: 8px; margin-top: 10px; }
+
+    .text-input, .select-input {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 13px 14px;
+      border-radius: 11px;
+      padding: 11px 13px;
       color: var(--text);
       font-family: inherit;
       font-size: 14px;
       outline: none;
+      width: 100%;
     }
 
-    .note-input::placeholder { color: var(--muted); }
-    .note-input:focus { border-color: var(--sage); }
+    .text-input::placeholder { color: var(--muted); }
+    .text-input:focus, .select-input:focus { border-color: var(--sage); }
+
+    .day-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+    }
+
+    .day-toggle button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .day-toggle button.active { background: #232C28; color: var(--text); }
+
+    .rem-form, .weekly-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rem-form { margin-top: 10px; }
+    .rem-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .rating-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .rate-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 10px 0;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .rate-btn.active { background: var(--sage); color: #0F1412; border-color: var(--sage); }
 
     .footer {
       position: fixed;
@@ -187,60 +262,72 @@
     .btn {
       border: none;
       border-radius: 11px;
-      padding: 12px 24px;
-      font-size: 15px;
+      padding: 11px 18px;
+      font-family: inherit;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
       transition: opacity 0.15s ease;
+      white-space: nowrap;
     }
 
     .btn:disabled { opacity: 0.45; cursor: default; }
     .btn-primary { background: var(--sage); color: #0F1412; }
-    .btn-rose { background: var(--rose-soft); color: var(--rose); border: 1px solid rgba(200,96,96,0.35); width: 100%; margin-top: 12px; }
+    .btn-full { width: 100%; }
+    .btn-rose { background: var(--rose-soft); color: var(--rose); border: 1px solid rgba(200,96,96,0.35); width: 100%; margin-top: 10px; }
     .btn-ghost { background: var(--surface); color: var(--text); border: 1px solid var(--border); width: 100%; margin-top: 10px; }
 
-    .center-box {
-      text-align: center;
-      padding: 64px 16px;
-      color: var(--muted);
-    }
+    .center-box { text-align: center; padding: 64px 16px; color: var(--muted); }
 
     .receipt-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin: 16px 0;
+      margin: 0 0 14px;
     }
 
-    .metric {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-    }
-
+    .metric { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
     .metric-label { font-size: 12px; color: var(--muted); }
     .metric-val { font-size: 20px; font-weight: 600; margin-top: 4px; }
     .metric.alert { border-color: rgba(200,96,96,0.45); background: var(--rose-soft); }
     .metric.alert .metric-val { color: var(--rose); }
     .metric.clean .metric-val { color: var(--sage); }
 
-    .breakdown {
-      background: var(--surface);
+    .breakdown { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 13px 14px; font-size: 13px; color: var(--muted); }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      background: #232C28;
+      color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 13px 14px;
+      padding: 9px 15px;
+      border-radius: 999px;
       font-size: 13px;
-      color: var(--muted);
+      z-index: 99;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
     }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
-  <div id="app"><div class="center-box">Loading check-in…</div></div>
+  <div id="shell" style="display:none;">
+    <div class="tabs">
+      <button class="tab-btn" id="tabToday">Today</button>
+      <button class="tab-btn" id="tabCheckin">Check-in</button>
+      <button class="tab-btn" id="tabStatus">Status</button>
+    </div>
+    <div id="view"></div>
+  </div>
+  <div id="boot"><div class="center-box">Loading…</div></div>
+  <div id="toast" class="toast"></div>
 
   <script>
-    // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW
-    const API_URL = 'https://script.google.com/macros/s/AKfycby2l5zB7t5IADJvcWsrr7fLMF0gKIlQhFXVETrGxdb16UtUcMmuC5dZVhIsmTTfDsRK/exec';
+    const API_URL = 'https://tracker-2027-proxy.dtu-harsh.workers.dev/api';
 
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) {
@@ -253,58 +340,334 @@
     }
 
     const params = new URLSearchParams(window.location.search);
-    let state = null;
     const CHECK_SVG = '<svg viewBox="0 0 16 16"><polyline points="3.5 8.5 6.8 11.8 12.8 4.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+    let activeTab = resolveInitialTab();
+    let todayData = null;
+    let checkinData = null;
+    let statusData = null;
+    let todoTarget = 'today';
+    let showRemForm = false;
+
+    function resolveInitialTab() {
+      const qTab = (params.get('tab') || '').toLowerCase();
+      if (['today', 'checkin', 'status'].includes(qTab)) return qTab;
+      if (params.get('test') === '1' || params.get('date')) return 'checkin';
+      return new Date().getHours() < 18 ? 'today' : 'checkin';
+    }
 
     async function callApi(payload) {
       const res = await fetch(API_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
       return res.json();
     }
 
-    async function init() {
-      const initData = tg ? tg.initData : '';
-      if (!initData) {
-        document.getElementById('app').innerHTML =
-          '<div class="center-box">Open this check-in from your Telegram bot.</div>';
+    function boot() {
+      if (!tg || !tg.initData) {
+        document.getElementById('boot').innerHTML = '<div class="center-box">Open this app from your Telegram bot.</div>';
         return;
       }
-      try {
-        const data = await callApi({
-          appAction: 'init',
-          initData: initData,
-          date: params.get('date') || '',
-          isTest: params.get('test') === '1'
-        });
-        if (!data.ok) throw new Error(data.error || 'Could not load habits.');
-        state = data;
-        renderForm();
-      } catch (err) {
-        document.getElementById('app').innerHTML =
-          '<div class="center-box">Could not load check-in.<br><small>' + esc(err.message) + '</small></div>';
+      document.getElementById('boot').style.display = 'none';
+      document.getElementById('shell').style.display = 'block';
+
+      document.getElementById('tabToday').addEventListener('click', () => switchTab('today'));
+      document.getElementById('tabCheckin').addEventListener('click', () => switchTab('checkin'));
+      document.getElementById('tabStatus').addEventListener('click', () => switchTab('status'));
+
+      switchTab(activeTab);
+    }
+
+    async function switchTab(tab) {
+      activeTab = tab;
+      document.getElementById('tabToday').classList.toggle('active', tab === 'today');
+      document.getElementById('tabCheckin').classList.toggle('active', tab === 'checkin');
+      document.getElementById('tabStatus').classList.toggle('active', tab === 'status');
+
+      if (tab === 'today') {
+        if (!todayData) {
+          document.getElementById('view').innerHTML = '<div class="center-box">Loading today…</div>';
+          try {
+            const res = await callApi({ appAction: 'todayInit', initData: tg.initData });
+            if (!res.ok) throw new Error(res.error || 'Could not load Today.');
+            todayData = res;
+          } catch (err) {
+            document.getElementById('view').innerHTML = '<div class="center-box">' + esc(err.message) + '</div>';
+            return;
+          }
+        }
+        renderToday();
+      } else if (tab === 'checkin') {
+        if (!checkinData) {
+          await loadCheckinDate(params.get('date') || '', params.get('test') === '1');
+        } else {
+          renderCheckin();
+        }
+      } else {
+        document.getElementById('view').innerHTML = '<div class="center-box">Loading status…</div>';
+        try {
+          const res = await callApi({ appAction: 'statusInit', initData: tg.initData });
+          if (!res.ok) throw new Error(res.error || 'Could not load Status.');
+          statusData = res;
+          renderStatus();
+        } catch (err) {
+          document.getElementById('view').innerHTML = '<div class="center-box">' + esc(err.message) + '</div>';
+        }
       }
     }
 
-    function renderForm() {
+    async function loadCheckinDate(dateStr, isTest) {
+      document.getElementById('view').innerHTML = '<div class="center-box">Loading check-in…</div>';
+      try {
+        const res = await callApi({
+          appAction: 'init',
+          initData: tg.initData,
+          date: dateStr,
+          isTest: Boolean(isTest)
+        });
+        if (!res.ok) throw new Error(res.error || 'Could not load habits.');
+        checkinData = res;
+        renderCheckin();
+      } catch (err) {
+        document.getElementById('view').innerHTML = '<div class="center-box">' + esc(err.message) + '</div>';
+      }
+    }
+
+    // ==================== TODAY TAB ====================
+
+    function renderToday() {
+      const m = todayData.morning;
+      let html = `
+        <header>
+          <h1>${esc(todayData.prettyDate)}</h1>
+          <span class="tag-pill">Morning Brief</span>
+        </header>
+      `;
+
+      if (m) {
+        html += `<div class="section"><div class="card">`;
+        if (m.affirmation) {
+          html += `<div class="brief-block"><div class="brief-kicker">Affirmation</div><div class="brief-affirm">${esc(m.affirmation)}</div></div>`;
+        }
+        if (m.quote) {
+          html += `<div class="brief-block"><div class="brief-kicker">Quote</div><div class="brief-quote">“${esc(m.quote)}”</div>${m.author ? `<div class="brief-author">— ${esc(m.author)}</div>` : ''}</div>`;
+        }
+        if (m.word) {
+          html += `
+            <div class="brief-block">
+              <div class="brief-kicker">Word of the Day</div>
+              <div class="brief-word-line">
+                <span class="brief-word">${esc(m.word)}</span>
+                ${m.pos ? `<span class="brief-pos">${esc(m.pos)}</span>` : ''}
+              </div>
+              <div class="brief-meaning">${esc(m.meaning)}</div>
+              ${m.example ? `<div class="brief-example">“${esc(m.example)}”</div>` : ''}
+            </div>
+          `;
+        }
+        html += `</div></div>`;
+      }
+
+      const listToShow = todoTarget === 'today' ? todayData.todos : todayData.tomorrowTodos;
+      html += `
+        <div class="section">
+          <div class="section-head">
+            <div class="section-title">To-Dos</div>
+            <div class="day-toggle">
+              <button id="tgtToday" class="${todoTarget === 'today' ? 'active' : ''}">Today</button>
+              <button id="tgtTomorrow" class="${todoTarget === 'tomorrow' ? 'active' : ''}">Tomorrow</button>
+            </div>
+          </div>
+          <div class="card">
+      `;
+
+      if (!listToShow || listToShow.length === 0) {
+        html += `<div class="empty-row">No to-dos for ${todoTarget}. Add one below.</div>`;
+      } else {
+        listToShow.forEach(t => {
+          html += `
+            <div class="row todo-row ${t.done ? 'checked' : ''}" data-todo="${esc(t.id)}">
+              <div class="row-left">
+                <div class="circle">${CHECK_SVG}</div>
+                <div class="label-wrap">
+                  <div class="habit-name">${esc(t.task)}</div>
+                  ${t.carriedOver ? '<div class="habit-sub due">carried over</div>' : ''}
+                </div>
+              </div>
+              <button class="del-btn" data-del="${esc(t.id)}" aria-label="Delete">×</button>
+            </div>
+          `;
+        });
+      }
+
+      html += `
+          </div>
+          <div class="add-bar">
+            <input id="todoInput" class="text-input" type="text" maxlength="160" placeholder="Add a to-do for ${todoTarget}…" />
+            <button class="btn btn-primary" id="addTodoBtn">Add</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-head">
+            <div class="section-title">Reminders Due</div>
+            <button class="mini-link" id="toggleRemFormBtn">${showRemForm ? 'Cancel' : '+ Add'}</button>
+          </div>
+          <div class="card">
+      `;
+
+      if (!todayData.reminders || todayData.reminders.length === 0) {
+        html += `<div class="empty-row">No reminders due today.</div>`;
+      } else {
+        todayData.reminders.forEach(r => {
+          const sub = [r.recurrence || 'One-time', r.category, r.overdue ? 'overdue' : ''].filter(Boolean).join(' · ');
+          html += `
+            <div class="row rem-row" data-rem="${esc(r.id)}">
+              <div class="row-left">
+                <div class="circle">${CHECK_SVG}</div>
+                <div class="label-wrap">
+                  <div class="habit-name">${esc(r.title)}</div>
+                  <div class="habit-sub ${r.overdue ? 'due' : ''}">${esc(sub)}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      html += `</div>`;
+
+      if (showRemForm) {
+        html += `
+          <div class="rem-form">
+            <input id="remTitle" class="text-input" type="text" maxlength="140" placeholder="Reminder title…" />
+            <div class="rem-form-row">
+              <input id="remDate" class="text-input" type="date" value="${esc(todayData.todayStr)}" />
+              <select id="remRec" class="select-input">
+                <option value="One-time">One-time</option>
+                <option value="Daily">Daily</option>
+                <option value="Weekly">Weekly</option>
+                <option value="Monthly">Monthly</option>
+                <option value="Quarterly">Quarterly</option>
+                <option value="Yearly">Yearly</option>
+              </select>
+            </div>
+            <button class="btn btn-primary btn-full" id="saveRemBtn">Save Reminder</button>
+          </div>
+        `;
+      }
+
+      html += `</div>`;
+      document.getElementById('view').innerHTML = html;
+
+      document.getElementById('tgtToday').addEventListener('click', () => { todoTarget = 'today'; renderToday(); });
+      document.getElementById('tgtTomorrow').addEventListener('click', () => { todoTarget = 'tomorrow'; renderToday(); });
+
+      document.querySelectorAll('.todo-row').forEach(el => {
+        el.addEventListener('click', (e) => {
+          if (e.target.closest('.del-btn')) return;
+          const id = el.dataset.todo;
+          const arr = todoTarget === 'today' ? todayData.todos : todayData.tomorrowTodos;
+          const item = arr.find(x => x.id === id);
+          if (!item) return;
+          item.done = !item.done;
+          el.classList.toggle('checked', item.done);
+          haptic();
+          callApi({ appAction: 'toggleTodo', initData: tg.initData, id: id, done: item.done });
+        });
+      });
+
+      document.querySelectorAll('.del-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.del;
+          if (todoTarget === 'today') todayData.todos = todayData.todos.filter(x => x.id !== id);
+          else todayData.tomorrowTodos = todayData.tomorrowTodos.filter(x => x.id !== id);
+          haptic();
+          renderToday();
+          callApi({ appAction: 'deleteTodo', initData: tg.initData, id: id });
+        });
+      });
+
+      const addBtn = document.getElementById('addTodoBtn');
+      const inputEl = document.getElementById('todoInput');
+      const handleAddTodo = async () => {
+        const val = inputEl.value.trim();
+        if (!val) return;
+        addBtn.disabled = true; addBtn.textContent = '…';
+        try {
+          const res = await callApi({ appAction: 'addTodo', initData: tg.initData, task: val, target: todoTarget });
+          if (res.ok && res.item) {
+            if (todoTarget === 'today') todayData.todos.push(res.item);
+            else todayData.tomorrowTodos.push(res.item);
+            haptic(); renderToday(); showToast('Added for ' + todoTarget);
+          }
+        } catch (err) { addBtn.disabled = false; addBtn.textContent = 'Add'; }
+      };
+      addBtn.addEventListener('click', handleAddTodo);
+      inputEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleAddTodo(); });
+
+      document.querySelectorAll('.rem-row').forEach(el => {
+        el.addEventListener('click', async () => {
+          const id = el.dataset.rem;
+          el.classList.add('checked');
+          haptic();
+          try {
+            const res = await callApi({ appAction: 'completeReminder', initData: tg.initData, id: id });
+            if (res.ok) {
+              todayData.reminders = todayData.reminders.filter(x => x.id !== id);
+              renderToday();
+              showToast(res.archived ? 'Reminder completed' : 'Moved to ' + res.nextDue);
+            }
+          } catch (err) { el.classList.remove('checked'); }
+        });
+      });
+
+      document.getElementById('toggleRemFormBtn').addEventListener('click', () => { showRemForm = !showRemForm; renderToday(); });
+
+      const saveRemBtn = document.getElementById('saveRemBtn');
+      if (saveRemBtn) {
+        saveRemBtn.addEventListener('click', async () => {
+          const title = document.getElementById('remTitle').value.trim();
+          const dueDate = document.getElementById('remDate').value;
+          const recurrence = document.getElementById('remRec').value;
+          if (!title || !dueDate) return;
+          saveRemBtn.disabled = true; saveRemBtn.textContent = 'Saving…';
+          const res = await callApi({ appAction: 'addReminder', initData: tg.initData, title, dueDate, recurrence, category: 'Personal' });
+          if (res.ok) {
+            showRemForm = false;
+            if (res.item && res.item.dueDate <= todayData.todayStr) todayData.reminders.push(res.item);
+            haptic(); renderToday(); showToast('Saved for ' + dueDate);
+          }
+        });
+      }
+    }
+
+    // ==================== CHECK-IN TAB ====================
+
+    function renderCheckin() {
+      const state = checkinData;
       const groups = [];
       const seen = {};
       state.habits.forEach(h => {
-        if (!seen[h.tierKey]) {
-          seen[h.tierKey] = { label: h.tierLabel, items: [] };
-          groups.push(seen[h.tierKey]);
-        }
+        if (!seen[h.tierKey]) { seen[h.tierKey] = { label: h.tierLabel, items: [] }; groups.push(seen[h.tierKey]); }
         seen[h.tierKey].items.push(h);
       });
 
-      let html = `
-        <header>
-          <h1>${esc(state.prettyDate)}</h1>
-          ${state.isTest ? '<span class="tag-pill">Preview</span>' : '<span class="tag-pill">2027</span>'}
-        </header>
-      `;
+      let rightCtrl = state.isTest ? '<span class="tag-pill">Preview</span>' : '<span class="tag-pill">2027</span>';
+      if (state.canToggleYesterday) {
+        const isYest = state.dateStr === state.yesterdayStr;
+        rightCtrl = `
+          <div class="day-toggle">
+            <button id="chkToday" class="${!isYest ? 'active' : ''}">Today</button>
+            <button id="chkYest" class="${isYest ? 'active' : ''}">Yesterday</button>
+          </div>
+        `;
+      }
+
+      let html = `<header><h1>${esc(state.prettyDate)}</h1>${rightCtrl}</header>`;
 
       groups.forEach(g => {
         html += `<div class="section"><div class="section-title">${esc(g.label)}</div><div class="card">`;
@@ -325,8 +688,6 @@
         html += `</div></div>`;
       });
 
-      // Quiet Rest Pass toggle
-      const usedNow = state.shieldsUsed;
       html += `
         <div class="section">
           <div class="section-title">Rest Pass</div>
@@ -336,23 +697,17 @@
                 <div class="circle">${CHECK_SVG}</div>
                 <div class="label-wrap">
                   <div class="habit-name">Use Rest Pass today</div>
-                  <div class="habit-sub">Protects streaks on sick or travel days · ${usedNow}/${state.shieldLimit} used this month</div>
+                  <div class="habit-sub">Protects streaks on sick or travel days · ${state.shieldsUsed}/${state.shieldLimit} used this month</div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-      `;
 
-      // Optional 1-line note
-      html += `
         <div class="section">
-          <input id="noteInput" class="note-input" type="text" maxlength="160"
-            placeholder="Quick note for today (optional)…" value="${esc(state.note || '')}" />
+          <input id="noteInput" class="text-input" type="text" maxlength="160" placeholder="Quick note for today (optional)…" value="${esc(state.note || '')}" />
         </div>
-      `;
 
-      html += `
         <div class="footer">
           <div class="summary-meta">
             <span class="summary-count" id="selCount"></span>
@@ -362,13 +717,20 @@
         </div>
       `;
 
-      document.getElementById('app').innerHTML = html;
+      document.getElementById('view').innerHTML = html;
 
-      // Wire instant 0ms local toggles
+      if (state.canToggleYesterday) {
+        document.getElementById('chkToday').addEventListener('click', () => {
+          if (state.dateStr !== state.todayStr) loadCheckinDate(state.todayStr, false);
+        });
+        document.getElementById('chkYest').addEventListener('click', () => {
+          if (state.dateStr !== state.yesterdayStr) loadCheckinDate(state.yesterdayStr, false);
+        });
+      }
+
       document.querySelectorAll('.row[data-col]').forEach(el => {
         el.addEventListener('click', () => {
-          const col = Number(el.dataset.col);
-          const item = state.habits.find(x => x.col === col);
+          const item = state.habits.find(x => x.col === Number(el.dataset.col));
           if (!item) return;
           item.done = !item.done;
           el.classList.toggle('checked', item.done);
@@ -383,41 +745,36 @@
         haptic();
       });
 
-      document.getElementById('noteInput').addEventListener('input', (e) => {
-        state.note = e.target.value;
-      });
-
-      document.getElementById('saveBtn').addEventListener('click', submitForm);
+      document.getElementById('noteInput').addEventListener('input', (e) => { state.note = e.target.value; });
+      document.getElementById('saveBtn').addEventListener('click', submitCheckinForm);
       updateFooter();
     }
 
     function updateFooter() {
       let count = 0, earn = 0;
-      state.habits.forEach(h => { if (h.done) { count++; earn += h.base; } });
-      document.getElementById('selCount').textContent = `${count} of ${state.habits.length} done`;
+      checkinData.habits.forEach(h => { if (h.done) { count++; earn += h.base; } });
+      document.getElementById('selCount').textContent = `${count} of ${checkinData.habits.length} done`;
       document.getElementById('selEarn').textContent = `~₹${earn} base`;
     }
 
-    async function submitForm() {
+    async function submitCheckinForm() {
       const btn = document.getElementById('saveBtn');
-      btn.disabled = true;
-      btn.textContent = 'Saving…';
-
+      btn.disabled = true; btn.textContent = 'Saving…';
       try {
-        const doneCols = state.habits.filter(h => h.done).map(h => h.col);
+        const doneCols = checkinData.habits.filter(h => h.done).map(h => h.col);
         const res = await callApi({
           appAction: 'submit',
           initData: tg.initData,
-          date: state.dateStr,
-          shieldOn: state.shieldOn,
-          doneCols: doneCols,
-          note: state.note || ''
+          date: checkinData.dateStr,
+          shieldOn: checkinData.shieldOn,
+          doneCols,
+          note: checkinData.note || ''
         });
         if (!res.ok) throw new Error(res.error || 'Save failed');
+        statusData = null;
         renderReceipt(res);
       } catch (err) {
-        btn.disabled = false;
-        btn.textContent = 'Save';
+        btn.disabled = false; btn.textContent = 'Save';
         alert('Error: ' + err.message);
       }
     }
@@ -456,42 +813,142 @@
         html += `<button class="btn btn-rose" id="settleBtn">Mark ₹${res.penalty} Paid Today</button>`;
       }
       html += `<button class="btn btn-ghost" id="closeBtn">Done</button>`;
-
-      document.getElementById('app').innerHTML = html;
+      document.getElementById('view').innerHTML = html;
 
       const settleBtn = document.getElementById('settleBtn');
       if (settleBtn) {
         settleBtn.addEventListener('click', async () => {
-          settleBtn.disabled = true;
-          settleBtn.textContent = 'Logging settlement…';
-          const sRes = await callApi({
-            appAction: 'settle',
-            initData: tg.initData,
-            date: res.dateStr,
-            amount: res.penalty
-          });
+          settleBtn.disabled = true; settleBtn.textContent = 'Logging settlement…';
+          const sRes = await callApi({ appAction: 'settle', initData: tg.initData, date: res.dateStr, amount: res.penalty });
           if (sRes.ok) {
             settleBtn.textContent = 'Settled · ₹0 pending today';
             document.getElementById('unpaidVal').textContent = '₹' + sRes.unpaidTotal;
+            showToast('Penalty settled');
+          }
+        });
+      }
+      document.getElementById('closeBtn').addEventListener('click', () => { if (tg) tg.close(); });
+    }
+
+    // ==================== STATUS & WEEKLY TAB ====================
+
+    function renderStatus() {
+      const s = statusData;
+      const unpaidCls = s.unpaid > 0 ? 'alert' : 'clean';
+
+      let html = `
+        <header>
+          <h1>2027 Status</h1>
+          <span class="tag-pill">${esc(s.penaltyStatus)}</span>
+        </header>
+
+        <div class="receipt-grid">
+          <div class="metric clean">
+            <div class="metric-label">Spendable Wallet</div>
+            <div class="metric-val">₹${s.spendable}</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">YTD Earned</div>
+            <div class="metric-val">₹${s.earned}</div>
+          </div>
+          <div class="metric ${unpaidCls}">
+            <div class="metric-label">Unpaid Penalties</div>
+            <div class="metric-val" id="stUnpaid">₹${s.unpaid}</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Rest Passes (Mo)</div>
+            <div class="metric-val">${s.shieldsUsed} / ${s.shieldLimit}</div>
+          </div>
+        </div>
+      `;
+
+      if (s.unpaid > 0) {
+        html += `<div class="section"><button class="btn btn-rose" id="stSettleBtn">Mark ₹${s.unpaid} Paid Today</button></div>`;
+      }
+
+      html += `
+        <div class="section">
+          <div class="section-head">
+            <div class="section-title">Sunday Check-In · ${esc(s.sundayPretty)}</div>
+          </div>
+          <div class="weekly-box">
+            <div>
+              <div class="brief-kicker">Week Rating (1–5)</div>
+              <div class="rating-row" id="ratingRow">
+                ${[1, 2, 3, 4, 5].map(n => `<button class="rate-btn ${s.weekRating === n ? 'active' : ''}" data-rate="${n}">${n}</button>`).join('')}
+              </div>
+            </div>
+            <div>
+              <div class="brief-kicker">Mood & Chess Calm Check</div>
+              <select id="wkCalm" class="select-input">
+                <option value="">Select…</option>
+                ${s.calmOptions.map(o => `<option value="${esc(o)}" ${s.weekCalm === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}
+              </select>
+            </div>
+            <input id="wkWin" class="text-input" type="text" maxlength="160" placeholder="Biggest win this week…" value="${esc(s.weekWin)}" />
+            <input id="wkFocus" class="text-input" type="text" maxlength="160" placeholder="Next week's main focus…" value="${esc(s.weekFocus)}" />
+            <button class="btn btn-primary btn-full" id="saveWkBtn">Save Sunday Check-In</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('view').innerHTML = html;
+
+      const stSettleBtn = document.getElementById('stSettleBtn');
+      if (stSettleBtn) {
+        stSettleBtn.addEventListener('click', async () => {
+          stSettleBtn.disabled = true; stSettleBtn.textContent = 'Logging settlement…';
+          const res = await callApi({ appAction: 'settle', initData: tg.initData, date: s.refDate, amount: s.unpaid });
+          if (res.ok) {
+            s.unpaid = res.unpaidTotal;
+            renderStatus();
+            showToast('Unpaid penalties cleared');
           }
         });
       }
 
-      document.getElementById('closeBtn').addEventListener('click', () => {
-        if (tg) tg.close();
+      document.querySelectorAll('.rate-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          s.weekRating = Number(btn.dataset.rate);
+          document.querySelectorAll('.rate-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.rate) === s.weekRating));
+          haptic();
+        });
+      });
+
+      document.getElementById('saveWkBtn').addEventListener('click', async (e) => {
+        const btn = e.currentTarget;
+        btn.disabled = true; btn.textContent = 'Saving…';
+        s.weekCalm = document.getElementById('wkCalm').value;
+        s.weekWin = document.getElementById('wkWin').value.trim();
+        s.weekFocus = document.getElementById('wkFocus').value.trim();
+        const res = await callApi({
+          appAction: 'saveWeekly',
+          initData: tg.initData,
+          sundayStr: s.sundayStr,
+          rating: s.weekRating,
+          calm: s.weekCalm,
+          win: s.weekWin,
+          focus: s.weekFocus
+        });
+        btn.disabled = false; btn.textContent = 'Save Sunday Check-In';
+        if (res.ok) { haptic(); showToast('Sunday Check-In saved'); }
       });
     }
 
-    function haptic() {
-      try { tg.HapticFeedback.selectionChanged(); } catch (e) {}
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2200);
     }
+
+    function haptic() { try { tg.HapticFeedback.selectionChanged(); } catch (e) {} }
 
     function esc(s) {
       return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    init();
+    boot();
   </script>
 </body>
 </html>
-      
