@@ -5,8 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>2027 OS</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <style>
     :root {
+      --font: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --bg: #0B0F17;
       --surface: #131A26;
       --surface-hover: #1A2333;
@@ -21,45 +25,26 @@
       --amber: #D4A052;
       --rose: #D16464;
       --rose-soft: rgba(209, 100, 100, 0.14);
+      --nav-h: 62px;
+      --chkbar-h: 62px;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       margin: 0;
-      padding: 14px 16px 104px;
+      padding: 16px 16px calc(var(--nav-h) + 28px + env(safe-area-inset-bottom));
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-family: var(--font);
       font-size: 15px;
       line-height: 1.45;
       -webkit-font-smoothing: antialiased;
     }
 
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 3px;
-      margin-bottom: 18px;
+    body.has-checkin-bar {
+      padding-bottom: calc(var(--nav-h) + var(--chkbar-h) + 32px + env(safe-area-inset-bottom));
     }
-
-    .tab-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 13.5px;
-      font-weight: 600;
-      padding: 8px 6px;
-      border-radius: 9px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .tab-btn.active { background: var(--amex); color: #FFFFFF; }
 
     header {
       display: flex;
@@ -69,7 +54,31 @@
       margin-bottom: 16px;
     }
 
-    h1 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -0.02em; }
+    .head-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.025em; }
+
+    .sync-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+      height: 14px;
+    }
+
+    .sync-dot .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--amex-bright);
+      animation: pulse 1.1s infinite ease-in-out;
+    }
+
+    .sync-dot.done .dot { background: var(--green); animation: none; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.3; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
 
     .tag-pill {
       font-size: 11px;
@@ -80,6 +89,28 @@
       padding: 4px 10px;
       border-radius: 999px;
       white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Reflection Banner on Month-End Days */
+    .banner-card {
+      background: linear-gradient(135deg, rgba(0, 111, 207, 0.22), rgba(19, 26, 38, 0.95));
+      border: 1px solid rgba(77, 163, 255, 0.4);
+      border-radius: 14px;
+      padding: 13px 15px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .banner-card:active { opacity: 0.85; }
+    .banner-title { font-size: 14px; font-weight: 700; color: var(--text); }
+    .banner-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .banner-cta {
+      font-size: 12px; font-weight: 700; color: #FFFFFF;
+      background: var(--amex); padding: 7px 12px; border-radius: 9px; white-space: nowrap;
     }
 
     /* Calendar Date Picker Button */
@@ -92,19 +123,16 @@
       border: 1.5px solid var(--amex-bright);
       border-radius: 10px;
       padding: 6px 11px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       color: var(--text);
       cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     .date-picker-wrap input[type="date"] {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      width: 100%;
-      height: 100%;
-      cursor: pointer;
+      position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer;
     }
 
     .section { margin-bottom: 18px; }
@@ -118,7 +146,7 @@
 
     .section-title {
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--amex-bright);
@@ -128,14 +156,8 @@
     .section-head .section-title { margin: 0; }
 
     .mini-link {
-      background: none;
-      border: none;
-      color: var(--amex-bright);
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 2px 4px;
+      background: none; border: none; color: var(--amex-bright);
+      font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; padding: 2px 4px;
     }
 
     .card {
@@ -145,7 +167,7 @@
       overflow: hidden;
     }
 
-    /* 7-Day Histogram Card */
+    /* 7-Day Histogram */
     .hist-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -154,71 +176,36 @@
     }
 
     .hist-title {
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--amex-bright);
-      margin-bottom: 14px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--amex-bright); margin-bottom: 14px;
     }
 
     .hist-bars {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 8px;
-      align-items: end;
-      height: 108px;
-      margin-bottom: 12px;
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px;
+      align-items: end; height: 108px; margin-bottom: 12px;
     }
 
     .hist-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      height: 100%;
-      gap: 5px;
-      cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+      height: 100%; gap: 5px; cursor: pointer;
     }
 
-    .hist-num { font-size: 11px; color: var(--muted); font-weight: 500; }
+    .hist-num { font-size: 11px; color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
     .hist-col.active .hist-num { color: var(--text); font-weight: 700; }
 
-    .hist-bar-track {
-      width: 100%;
-      flex: 1;
-      display: flex;
-      align-items: flex-end;
-    }
-
-    .hist-bar {
-      width: 100%;
-      min-height: 4px;
-      border-radius: 6px 6px 3px 3px;
-      background: var(--amex-bar);
-      transition: height 0.25s ease;
-    }
-
-    .hist-col.active .hist-bar {
-      background: var(--amex-bright);
-      box-shadow: 0 0 12px rgba(77, 163, 255, 0.35);
-    }
-
-    .hist-lbl { font-size: 11px; color: var(--muted); }
+    .hist-bar-track { width: 100%; flex: 1; display: flex; align-items: flex-end; }
+    .hist-bar { width: 100%; min-height: 4px; border-radius: 6px 6px 3px 3px; background: var(--amex-bar); transition: height 0.25s ease; }
+    .hist-col.active .hist-bar { background: var(--amex-bright); box-shadow: 0 0 12px rgba(77, 163, 255, 0.35); }
+    .hist-lbl { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
     .hist-col.active .hist-lbl { color: var(--text); font-weight: 600; }
 
     .hist-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 13px;
-      color: var(--muted);
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 13px; color: var(--muted); padding-top: 8px; border-top: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
     }
-
     .hist-meta b { color: var(--text); }
-    .hist-delta { font-size: 12px; margin-top: 6px; font-weight: 500; }
+    .hist-delta { font-size: 12px; margin-top: 6px; font-weight: 600; }
     .hist-delta.up { color: var(--green); }
     .hist-delta.down { color: var(--rose); }
     .hist-delta.flat { color: var(--muted); }
@@ -226,61 +213,45 @@
     /* Morning Brief */
     .brief-block { padding: 14px 15px; }
     .brief-block + .brief-block { border-top: 1px solid var(--border); }
-    .brief-kicker { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--amex-bright); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
-    .brief-affirm { font-size: 14px; color: var(--text); white-space: pre-line; line-height: 1.55; }
-    .brief-affirm.collapsed {
-      display: -webkit-box;
-      -webkit-line-clamp: 4;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+    .brief-kicker {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--amex-bright); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;
     }
-    .brief-quote { font-size: 14px; color: var(--text); font-style: italic; }
-    .brief-author { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .brief-affirm { font-size: 14px; color: var(--text); white-space: pre-line; line-height: 1.58; }
+    .brief-affirm.collapsed {
+      display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .brief-quote { font-size: 14px; color: var(--text); font-style: italic; line-height: 1.5; }
+    .brief-author { font-size: 12px; color: var(--muted); margin-top: 5px; }
     .brief-word-line { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
-    .brief-word { font-size: 16px; font-weight: 600; color: var(--amex-bright); }
+    .brief-word { font-size: 16px; font-weight: 700; color: var(--amex-bright); }
     .brief-pos { font-size: 12px; color: var(--muted); font-style: italic; }
     .brief-meaning { font-size: 13.5px; color: var(--text); margin-top: 3px; }
     .brief-example { font-size: 12.5px; color: var(--muted); margin-top: 4px; font-style: italic; }
 
     /* Rows */
     .row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 13px 14px;
-      gap: 12px;
-      cursor: pointer;
-      user-select: none;
-      transition: background 0.12s ease;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 13px 14px; gap: 12px; cursor: pointer; user-select: none; transition: background 0.12s ease;
     }
-
     .row + .row { border-top: 1px solid var(--border); }
     .row:active { background: var(--surface-hover); }
-
     .row-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
 
     .circle {
-      width: 22px; height: 22px;
-      border-radius: 50%;
-      border: 1.8px solid #3C4D69;
-      flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center;
-      transition: all 0.15s ease;
+      width: 22px; height: 22px; border-radius: 50%; border: 1.8px solid #3C4D69;
+      flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.15s ease;
     }
-
     .row.checked .circle { background: var(--amex); border-color: var(--amex-bright); }
     .row.checked.pass-row .circle { background: var(--amber); border-color: var(--amber); }
-
     .circle svg {
-      width: 12px; height: 12px;
-      stroke: #FFFFFF; stroke-width: 2.8; fill: none;
+      width: 12px; height: 12px; stroke: #FFFFFF; stroke-width: 2.8; fill: none;
       opacity: 0; transform: scale(0.7); transition: all 0.14s ease;
     }
-
     .row.checked .circle svg { opacity: 1; transform: scale(1); }
 
     .label-wrap { min-width: 0; flex: 1; }
-    .habit-name { font-size: 15px; font-weight: 500; color: var(--text); word-break: break-word; }
+    .habit-name { font-size: 14.5px; font-weight: 500; color: var(--text); word-break: break-word; }
     .row.todo-row.checked .habit-name { color: var(--muted); text-decoration: line-through; }
     .habit-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .habit-sub.due { color: var(--amber); }
@@ -288,9 +259,10 @@
     .del-btn { border: none; background: transparent; color: var(--muted); font-size: 18px; line-height: 1; padding: 4px 6px; cursor: pointer; flex-shrink: 0; }
     .empty-row { padding: 15px 14px; font-size: 13.5px; color: var(--muted); }
 
+    /* Inputs & Custom Aesthetic Picker Buttons (NO native <select>!) */
     .add-bar { display: flex; gap: 8px; margin-top: 10px; }
 
-    .text-input, .select-input {
+    .text-input, .textarea-input, .picker-btn {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 11px;
@@ -302,31 +274,39 @@
       width: 100%;
     }
 
-    .text-input::placeholder { color: var(--muted); }
-    .text-input:focus, .select-input:focus { border-color: var(--amex-bright); }
+    .text-input::placeholder, .textarea-input::placeholder { color: var(--muted); }
+    .text-input:focus, .textarea-input:focus { border-color: var(--amex-bright); }
+    .textarea-input { resize: vertical; min-height: 104px; line-height: 1.5; }
+
+    .picker-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      cursor: pointer;
+      background: var(--bg);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .picker-btn:active { background: var(--surface-hover); border-color: var(--amex-bright); }
+    .picker-btn .val-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+    .picker-btn .val-placeholder { color: var(--muted); font-weight: 400; }
+    .picker-btn svg { width: 15px; height: 15px; stroke: var(--muted); stroke-width: 2.2; fill: none; flex-shrink: 0; }
 
     .day-toggle {
-      display: inline-flex;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 2px;
+      display: inline-flex; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 9px; padding: 2px;
     }
-
     .day-toggle button {
-      border: none; background: transparent; color: var(--muted);
-      font-family: inherit; font-size: 11px; font-weight: 600;
-      padding: 4px 9px; border-radius: 6px; cursor: pointer;
+      border: none; background: transparent; color: var(--muted); font-family: inherit;
+      font-size: 11.5px; font-weight: 600; padding: 5px 10px; border-radius: 7px; cursor: pointer;
     }
-
     .day-toggle button.active { background: var(--amex); color: #FFFFFF; }
 
-    .rem-form, .weekly-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      display: flex; flex-direction: column; gap: 10px;
+    .box-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; display: flex; flex-direction: column; gap: 11px;
     }
 
     .rem-form { margin-top: 10px; }
@@ -335,98 +315,346 @@
     .rating-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
     .rate-btn {
       border: 1px solid var(--border); background: var(--bg); color: var(--muted);
-      border-radius: 10px; padding: 10px 0; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+      border-radius: 10px; padding: 10px 0; font-family: inherit; font-size: 15px; font-weight: 600;
+      cursor: pointer; font-variant-numeric: tabular-nums;
     }
     .rate-btn.active { background: var(--amex); color: #FFFFFF; border-color: var(--amex-bright); }
 
-    .footer {
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      background: rgba(11, 15, 23, 0.94);
-      backdrop-filter: blur(10px);
-      border-top: 1px solid var(--border);
-      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    .field-lbl {
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 5px; display: block;
     }
 
-    .summary-meta { display: flex; flex-direction: column; }
-    .summary-count { font-size: 13px; color: var(--muted); }
-    .summary-earn { font-size: 16px; font-weight: 600; color: var(--text); }
+    .field-saved-note { font-size: 11.5px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
 
     .btn {
       border: none; border-radius: 11px; padding: 11px 18px;
       font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
       transition: opacity 0.15s ease; white-space: nowrap;
     }
-
     .btn:disabled { opacity: 0.45; cursor: default; }
     .btn-primary { background: var(--amex); color: #FFFFFF; }
     .btn-full { width: 100%; }
     .btn-rose { background: var(--rose-soft); color: var(--rose); border: 1px solid rgba(209,100,100,0.35); width: 100%; margin-top: 10px; }
     .btn-ghost { background: var(--surface); color: var(--text); border: 1px solid var(--border); width: 100%; margin-top: 10px; }
 
-    .center-box { text-align: center; padding: 64px 16px; color: var(--muted); }
+    /* Sticky Check-in Save Bar (sits right ABOVE bottom tabs) */
+    .checkin-bar {
+      position: fixed;
+      left: 0; right: 0;
+      bottom: calc(var(--nav-h) + env(safe-area-inset-bottom));
+      height: var(--chkbar-h);
+      background: rgba(15, 21, 32, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 0 16px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 30;
+    }
+    body.has-checkin-bar .checkin-bar { display: flex; }
 
+    .summary-meta { display: flex; flex-direction: column; font-variant-numeric: tabular-nums; }
+    .summary-count { font-size: 12px; color: var(--muted); }
+    .summary-earn { font-size: 15.5px; font-weight: 700; color: var(--text); }
+
+    /* Bottom Tab Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: rgba(11, 15, 23, 0.96);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      z-index: 40;
+    }
+
+    .nav-btn {
+      position: relative;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .nav-btn svg {
+      width: 21px; height: 21px; stroke: currentColor; stroke-width: 1.85;
+      fill: none; stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    .nav-btn.active { color: var(--amex-bright); }
+    .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 28px;
+      height: 2.5px;
+      border-radius: 0 0 99px 99px;
+      background: var(--amex-bright);
+    }
+
+    /* Aesthetic Bottom-Sheet Picker Modal */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 13, 0.68);
+      backdrop-filter: blur(5px);
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .sheet-panel {
+      width: 100%;
+      max-height: 70vh;
+      background: #131B29;
+      border-top: 1px solid #2A3A54;
+      border-radius: 20px 20px 0 0;
+      padding: 10px 14px calc(20px + env(safe-area-inset-bottom));
+      transform: translateY(100%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sheet-backdrop.open .sheet-panel { transform: translateY(0); }
+
+    .sheet-handle {
+      width: 38px; height: 4px; border-radius: 99px; background: #334663;
+      margin: 0 auto 12px; flex-shrink: 0;
+    }
+
+    .sheet-title {
+      font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--amex-bright); padding: 0 6px 10px; flex-shrink: 0;
+    }
+
+    .sheet-list {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sheet-opt {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      padding: 13px 14px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .sheet-opt:active { background: var(--surface-hover); }
+    .sheet-opt.selected {
+      background: var(--amex-soft);
+      border-color: rgba(77, 163, 255, 0.35);
+    }
+
+    .sheet-opt-main { display: flex; flex-direction: column; min-width: 0; }
+    .sheet-opt-label { font-size: 15px; font-weight: 600; }
+    .sheet-opt-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .sheet-opt svg {
+      width: 18px; height: 18px; stroke: var(--amex-bright); stroke-width: 2.6;
+      fill: none; flex-shrink: 0; opacity: 0;
+    }
+    .sheet-opt.selected svg { opacity: 1; }
+
+    .center-box { text-align: center; padding: 64px 16px; color: var(--muted); }
     .receipt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 14px; }
     .metric { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
     .metric-label { font-size: 12px; color: var(--muted); }
-    .metric-val { font-size: 20px; font-weight: 600; margin-top: 4px; }
+    .metric-val { font-size: 20px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
     .metric.alert { border-color: rgba(209,100,100,0.45); background: var(--rose-soft); }
     .metric.alert .metric-val { color: var(--rose); }
     .metric.clean .metric-val { color: var(--amex-bright); }
-
     .breakdown { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 13px 14px; font-size: 13px; color: var(--muted); }
 
+    .version-foot { text-align: center; font-size: 11px; color: var(--muted); opacity: 0.65; margin-top: 10px; }
+
     .toast {
-      position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
-      background: #1B273B; color: var(--text); border: 1px solid var(--amex);
-      padding: 9px 15px; border-radius: 999px; font-size: 13px; z-index: 99;
-      opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+      position: fixed; left: 50%; bottom: calc(var(--nav-h) + 18px + env(safe-area-inset-bottom));
+      transform: translateX(-50%); background: #1B273B; color: var(--text); border: 1px solid var(--amex);
+      padding: 9px 15px; border-radius: 999px; font-size: 13px; font-weight: 500; z-index: 99;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease; white-space: nowrap;
     }
+    body.has-checkin-bar .toast { bottom: calc(var(--nav-h) + var(--chkbar-h) + 16px + env(safe-area-inset-bottom)); }
     .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
   <div id="shell" style="display:none;">
-    <div class="tabs">
-      <button class="tab-btn" id="tabToday">Today</button>
-      <button class="tab-btn" id="tabCheckin">Check-in</button>
-      <button class="tab-btn" id="tabStatus">Status</button>
-    </div>
     <div id="view"></div>
+
+    <!-- Sticky Check-in Save Bar (above bottom nav) -->
+    <div class="checkin-bar" id="checkinBar">
+      <div class="summary-meta">
+        <span class="summary-count" id="selCount">0 done</span>
+        <span class="summary-earn" id="selEarn">~₹0 base</span>
+      </div>
+      <button class="btn btn-primary" id="saveBtn">Save</button>
+    </div>
+
+    <!-- Bottom Tab Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-btn" id="tabToday">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <span>Today</span>
+      </button>
+      <button class="nav-btn" id="tabCheckin">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.4 2.4 4.8-5.1"/></svg>
+        <span>Check-in</span>
+      </button>
+      <button class="nav-btn" id="tabStatus">
+        <svg viewBox="0 0 24 24"><path d="M4 19h16M7 15v-4M12 15V7M17 15v-6"/></svg>
+        <span>Status</span>
+      </button>
+    </nav>
   </div>
+
   <div id="boot"><div class="center-box">Loading 2027 OS…</div></div>
   <div id="toast" class="toast"></div>
 
+  <!-- Custom Bottom-Sheet Picker -->
+  <div class="sheet-backdrop" id="sheetBackdrop">
+    <div class="sheet-panel" id="sheetPanel">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title" id="sheetTitle">Select</div>
+      <div class="sheet-list" id="sheetList"></div>
+    </div>
+  </div>
+
   <script>
     const API_URL = 'https://tracker-2027-proxy.dtu-harsh.workers.dev/api';
+    const CACHE_KEY = 'tracker_2027_v8_cache';
+    const FONT_KEY = 'tracker_2027_v8_font';
+
+    const FONT_PRESETS = [
+      { id: 'jakarta', label: 'Plus Jakarta Sans', sub: 'Modern fintech · Default', css: '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif' },
+      { id: 'ibm',     label: 'IBM Plex Sans',     sub: 'Institutional & crisp numerals', css: '"IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif' },
+      { id: 'dm',      label: 'DM Sans',           sub: 'Calm geometric minimal', css: '"DM Sans", -apple-system, BlinkMacSystemFont, sans-serif' },
+      { id: 'manrope', label: 'Manrope',           sub: 'Sharp contemporary UI', css: '"Manrope", -apple-system, BlinkMacSystemFont, sans-serif' },
+      { id: 'system',  label: 'System Default',    sub: 'Native device font', css: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' }
+    ];
+
+    const RECURRENCE_OPTIONS = ['One-time', 'Daily', 'Weekly', 'Monthly', 'Quarterly', 'Yearly'].map(v => ({ value: v, label: v }));
+    const CATEGORY_OPTIONS = ['Personal', 'Finance', 'Health', 'Work', 'Admin'].map(v => ({ value: v, label: v }));
+
+    const MONTH_OPTIONS = [
+      { value: '2026-12', label: 'December 2026', sub: 'Preview / test' },
+      { value: '2027-01', label: 'January 2027' }, { value: '2027-02', label: 'February 2027' },
+      { value: '2027-03', label: 'March 2027' },   { value: '2027-04', label: 'April 2027' },
+      { value: '2027-05', label: 'May 2027' },     { value: '2027-06', label: 'June 2027' },
+      { value: '2027-07', label: 'July 2027' },    { value: '2027-08', label: 'August 2027' },
+      { value: '2027-09', label: 'September 2027' },{ value: '2027-10', label: 'October 2027' },
+      { value: '2027-11', label: 'November 2027' },{ value: '2027-12', label: 'December 2027' }
+    ];
+
+    const QUARTER_OPTIONS = [
+      { value: 'Q4-2026', label: 'Q4 2026 (OND)', sub: 'Preview / test' },
+      { value: 'Q1-2027', label: 'Q1 2027 (JFM)', sub: 'Jan – Mar' },
+      { value: 'Q2-2027', label: 'Q2 2027 (AMJ)', sub: 'Apr – Jun' },
+      { value: 'Q3-2027', label: 'Q3 2027 (JAS)', sub: 'Jul – Sep' },
+      { value: 'Q4-2027', label: 'Q4 2027 (OND)', sub: 'Oct – Dec' }
+    ];
 
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) {
       tg.ready();
       tg.expand();
-      try {
-        tg.setHeaderColor('#0B0F17');
-        tg.setBackgroundColor('#0B0F17');
-      } catch (e) {}
+      try { tg.setHeaderColor('#0B0F17'); tg.setBackgroundColor('#0B0F17'); } catch (e) {}
     }
 
     const params = new URLSearchParams(window.location.search);
     const CHECK_SVG = '<svg viewBox="0 0 16 16"><polyline points="3.5 8.5 6.8 11.8 12.8 4.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const CHEV_SVG  = '<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
+    let currentFontId = loadFontPref();
+    applyFont(currentFontId);
+
+    let scrollToReflectOnOpen = (params.get('tab') || '').toLowerCase() === 'reflect';
     let activeTab = resolveInitialTab();
+    let syncState = 'syncing'; // 'syncing' | 'done'
+
     let todayData = null;
     let checkinData = null;
+    let checkinByDate = {};
+    let checkinDirty = false;
     let statusData = null;
+    let reflectionsData = null;
+
     let todoTarget = 'today';
     let showRemForm = false;
+    let remDraft = { title: '', dueDate: '', recurrence: 'One-time', category: 'Personal' };
     let affirmExpanded = false;
+
+    let reflMode = (params.get('rtype') === 'quarterly') ? 'quarterly' : 'monthly';
+    let reflPeriodKey = '';
+    let reflDraft = null;
 
     function resolveInitialTab() {
       const qTab = (params.get('tab') || '').toLowerCase();
+      if (qTab === 'reflect') return 'status';
       if (['today', 'checkin', 'status'].includes(qTab)) return qTab;
       if (params.get('test') === '1' || params.get('date')) return 'checkin';
       return new Date().getHours() < 18 ? 'today' : 'checkin';
+    }
+
+    function loadFontPref() {
+      try { return localStorage.getItem(FONT_KEY) || 'jakarta'; } catch (e) { return 'jakarta'; }
+    }
+
+    function applyFont(fontId) {
+      const preset = FONT_PRESETS.find(f => f.id === fontId) || FONT_PRESETS[0];
+      currentFontId = preset.id;
+      document.documentElement.style.setProperty('--font', preset.css);
+      try { localStorage.setItem(FONT_KEY, preset.id); } catch (e) {}
+    }
+
+    function getFontLabel() {
+      return (FONT_PRESETS.find(f => f.id === currentFontId) || FONT_PRESETS[0]).label;
+    }
+
+    function saveLocalCache() {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({
+          ts: Date.now(), today: todayData, checkin: checkinData, status: statusData, reflections: reflectionsData
+        }));
+      } catch (e) {}
+    }
+
+    function readLocalCache() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
     }
 
     async function callApi(payload) {
@@ -447,8 +675,27 @@
       document.getElementById('tabToday').addEventListener('click', () => switchTab('today'));
       document.getElementById('tabCheckin').addEventListener('click', () => switchTab('checkin'));
       document.getElementById('tabStatus').addEventListener('click', () => switchTab('status'));
+      document.getElementById('saveBtn').addEventListener('click', submitCheckinForm);
+      document.getElementById('sheetBackdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'sheetBackdrop') closeSheet();
+      });
 
-      // Single round-trip loads all 3 tabs at once -> 0ms tab switching
+      // 1. INSTANT PAINT from localStorage (<50ms)
+      const cached = readLocalCache();
+      if (cached && cached.today && cached.checkin && cached.status) {
+        todayData = cached.today;
+        checkinData = cached.checkin;
+        checkinByDate[checkinData.dateStr] = checkinData;
+        statusData = cached.status;
+        reflectionsData = cached.reflections || { entries: {}, defaultMonthKey: todayData.todayStr.substring(0, 7), defaultQuarterKey: 'Q1-2027' };
+        initDefaultReflKey();
+
+        document.getElementById('boot').style.display = 'none';
+        document.getElementById('shell').style.display = 'block';
+        switchTab(activeTab);
+      }
+
+      // 2. SILENT BACKGROUND SYNC from Cloudflare -> Apps Script
       try {
         const res = await callApi({
           appAction: 'bootAll',
@@ -457,39 +704,139 @@
           isTest: params.get('test') === '1'
         });
         if (!res.ok) throw new Error(res.error || 'Could not load 2027 OS.');
-        todayData = res.today;
-        checkinData = res.checkin;
-        statusData = res.status;
 
-        document.getElementById('boot').style.display = 'none';
-        document.getElementById('shell').style.display = 'block';
-        switchTab(activeTab);
+        todayData = res.today;
+        statusData = res.status;
+        reflectionsData = res.reflections || { entries: {}, defaultMonthKey: todayData.todayStr.substring(0, 7), defaultQuarterKey: 'Q1-2027' };
+        if (!checkinDirty && (!checkinData || checkinData.dateStr === res.checkin.dateStr || !cached)) {
+          checkinData = res.checkin;
+        }
+        checkinByDate[res.checkin.dateStr] = res.checkin;
+        initDefaultReflKey();
+        syncState = 'done';
+        saveLocalCache();
+
+        const firstPaint = document.getElementById('shell').style.display === 'none';
+        if (firstPaint) {
+          document.getElementById('boot').style.display = 'none';
+          document.getElementById('shell').style.display = 'block';
+          switchTab(activeTab);
+        } else {
+          // Only re-render if user isn't actively typing or modifying checkboxes
+          const typing = document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName);
+          if (!typing && !(activeTab === 'checkin' && checkinDirty)) {
+            switchTab(activeTab, true);
+          } else {
+            updateSyncDots();
+          }
+        }
       } catch (err) {
-        document.getElementById('boot').innerHTML = '<div class="center-box">' + esc(err.message) + '</div>';
+        syncState = 'done';
+        if (document.getElementById('shell').style.display === 'none') {
+          document.getElementById('boot').innerHTML = '<div class="center-box">' + esc(err.message) + '</div>';
+        } else {
+          updateSyncDots();
+          showToast('Offline · showing cached view');
+        }
       }
     }
 
-    function switchTab(tab) {
+    function initDefaultReflKey() {
+      if (!reflPeriodKey && reflectionsData) {
+        reflPeriodKey = reflMode === 'quarterly' ? reflectionsData.defaultQuarterKey : reflectionsData.defaultMonthKey;
+      }
+      if (!reflDraft) loadReflDraft(reflPeriodKey);
+    }
+
+    function syncDotHtml() {
+      if (syncState === 'syncing') return '<div class="sync-dot"><span class="dot"></span><span>Syncing…</span></div>';
+      return '<div class="sync-dot done"><span class="dot"></span><span>Synced</span></div>';
+    }
+
+    function updateSyncDots() {
+      document.querySelectorAll('.sync-dot').forEach(el => {
+        el.classList.add('done');
+        el.innerHTML = '<span class="dot"></span><span>Synced</span>';
+      });
+    }
+
+    function switchTab(tab, preserveScroll) {
       activeTab = tab;
+      const y = preserveScroll ? window.scrollY : 0;
       document.getElementById('tabToday').classList.toggle('active', tab === 'today');
       document.getElementById('tabCheckin').classList.toggle('active', tab === 'checkin');
       document.getElementById('tabStatus').classList.toggle('active', tab === 'status');
+      document.body.classList.toggle('has-checkin-bar', tab === 'checkin');
 
       if (tab === 'today') renderToday();
       else if (tab === 'checkin') renderCheckin();
       else renderStatus();
+
+      if (preserveScroll) {
+        window.scrollTo(0, y);
+      } else if (tab === 'status' && scrollToReflectOnOpen) {
+        scrollToReflectOnOpen = false;
+        setTimeout(() => {
+          const el = document.getElementById('reflectionsSection');
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 120);
+      } else {
+        window.scrollTo(0, 0);
+      }
     }
 
     async function loadCheckinDate(dateStr) {
+      if (checkinByDate[dateStr]) {
+        checkinData = checkinByDate[dateStr];
+        checkinDirty = false;
+        renderCheckin();
+        return;
+      }
       document.getElementById('view').innerHTML = '<div class="center-box">Loading ' + esc(dateStr) + '…</div>';
       try {
         const res = await callApi({ appAction: 'init', initData: tg.initData, date: dateStr, isTest: false });
         if (!res.ok) throw new Error(res.error || 'Could not load date.');
+        checkinByDate[dateStr] = res;
         checkinData = res;
+        checkinDirty = false;
         renderCheckin();
       } catch (err) {
         document.getElementById('view').innerHTML = '<div class="center-box">' + esc(err.message) + '</div>';
       }
+    }
+
+    // ==================== CUSTOM BOTTOM-SHEET PICKER ====================
+
+    function openSheet({ title, options, value, onSelect }) {
+      document.getElementById('sheetTitle').textContent = title;
+      const list = document.getElementById('sheetList');
+      list.innerHTML = options.map(o => {
+        const sel = String(o.value) === String(value);
+        return `
+          <button class="sheet-opt ${sel ? 'selected' : ''}" data-val="${esc(o.value)}">
+            <div class="sheet-opt-main">
+              <span class="sheet-opt-label">${esc(o.label)}</span>
+              ${o.sub ? `<span class="sheet-opt-sub">${esc(o.sub)}</span>` : ''}
+            </div>
+            ${CHECK_SVG}
+          </button>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.sheet-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          haptic();
+          const chosen = btn.dataset.val;
+          closeSheet();
+          onSelect(chosen);
+        });
+      });
+
+      document.getElementById('sheetBackdrop').classList.add('open');
+    }
+
+    function closeSheet() {
+      document.getElementById('sheetBackdrop').classList.remove('open');
     }
 
     // ==================== TODAY TAB ====================
@@ -498,10 +845,28 @@
       const m = todayData.morning;
       let html = `
         <header>
-          <h1>${esc(todayData.prettyDate)}</h1>
+          <div class="head-left">
+            <h1>${esc(todayData.prettyDate)}</h1>
+            ${syncDotHtml()}
+          </div>
           <span class="tag-pill">Morning Brief</span>
         </header>
       `;
+
+      if (todayData.isLastDayOfMonth) {
+        const bTitle = todayData.isQuarterEndMonth
+          ? `${todayData.monthLabel} & ${todayData.quarterShort} Wrap-Up`
+          : `${todayData.monthLabel} Wrap-Up`;
+        html += `
+          <div class="banner-card" id="monthEndBanner">
+            <div>
+              <div class="banner-title">${esc(bTitle)}</div>
+              <div class="banner-sub">Last day of the month · capture your reflection</div>
+            </div>
+            <div class="banner-cta">Reflect</div>
+          </div>
+        `;
+      }
 
       if (m) {
         html += `<div class="section"><div class="card">`;
@@ -601,23 +966,30 @@
           `;
         });
       }
-
       html += `</div>`;
 
       if (showRemForm) {
+        if (!remDraft.dueDate) remDraft.dueDate = todayData.todayStr;
         html += `
-          <div class="rem-form">
-            <input id="remTitle" class="text-input" type="text" maxlength="140" placeholder="Reminder title…" />
+          <div class="box-card rem-form">
+            <input id="remTitle" class="text-input" type="text" maxlength="140" placeholder="Reminder title…" value="${esc(remDraft.title)}" />
             <div class="rem-form-row">
-              <input id="remDate" class="text-input" type="date" value="${esc(todayData.todayStr)}" />
-              <select id="remRec" class="select-input">
-                <option value="One-time">One-time</option>
-                <option value="Daily">Daily</option>
-                <option value="Weekly">Weekly</option>
-                <option value="Monthly">Monthly</option>
-                <option value="Quarterly">Quarterly</option>
-                <option value="Yearly">Yearly</option>
-              </select>
+              <div>
+                <span class="field-lbl">Due Date</span>
+                <input id="remDate" class="text-input" type="date" value="${esc(remDraft.dueDate)}" />
+              </div>
+              <div>
+                <span class="field-lbl">Repeat</span>
+                <button type="button" class="picker-btn" id="remRecPicker">
+                  <span class="val-text">${esc(remDraft.recurrence)}</span>${CHEV_SVG}
+                </button>
+              </div>
+            </div>
+            <div>
+              <span class="field-lbl">Category</span>
+              <button type="button" class="picker-btn" id="remCatPicker">
+                <span class="val-text">${esc(remDraft.category)}</span>${CHEV_SVG}
+              </button>
             </div>
             <button class="btn btn-primary btn-full" id="saveRemBtn">Save Reminder</button>
           </div>
@@ -626,6 +998,15 @@
 
       html += `</div>`;
       document.getElementById('view').innerHTML = html;
+
+      const banner = document.getElementById('monthEndBanner');
+      if (banner) banner.addEventListener('click', () => {
+        reflMode = todayData.isQuarterEndMonth ? 'quarterly' : 'monthly';
+        reflPeriodKey = reflMode === 'quarterly' ? reflectionsData.defaultQuarterKey : reflectionsData.defaultMonthKey;
+        loadReflDraft(reflPeriodKey);
+        scrollToReflectOnOpen = true;
+        switchTab('status');
+      });
 
       const affBtn = document.getElementById('toggleAffirmBtn');
       if (affBtn) affBtn.addEventListener('click', () => { affirmExpanded = !affirmExpanded; renderToday(); });
@@ -642,8 +1023,8 @@
           if (!item) return;
           item.done = !item.done;
           el.classList.toggle('checked', item.done);
-          haptic();
-          callApi({ appAction: 'toggleTodo', initData: tg.initData, id: id, done: item.done });
+          haptic(); saveLocalCache();
+          callApi({ appAction: 'toggleTodo', initData: tg.initData, id, done: item.done });
         });
       });
 
@@ -653,8 +1034,8 @@
           const id = btn.dataset.del;
           if (todoTarget === 'today') todayData.todos = todayData.todos.filter(x => x.id !== id);
           else todayData.tomorrowTodos = todayData.tomorrowTodos.filter(x => x.id !== id);
-          haptic(); renderToday();
-          callApi({ appAction: 'deleteTodo', initData: tg.initData, id: id });
+          haptic(); saveLocalCache(); renderToday();
+          callApi({ appAction: 'deleteTodo', initData: tg.initData, id });
         });
       });
 
@@ -669,7 +1050,7 @@
           if (res.ok && res.item) {
             if (todoTarget === 'today') todayData.todos.push(res.item);
             else todayData.tomorrowTodos.push(res.item);
-            haptic(); renderToday(); showToast('Added for ' + todoTarget);
+            saveLocalCache(); haptic(); renderToday(); showToast('Added for ' + todoTarget);
           }
         } catch (err) { addBtn.disabled = false; addBtn.textContent = 'Add'; }
       };
@@ -681,31 +1062,58 @@
           const id = el.dataset.rem;
           el.classList.add('checked'); haptic();
           try {
-            const res = await callApi({ appAction: 'completeReminder', initData: tg.initData, id: id });
+            const res = await callApi({ appAction: 'completeReminder', initData: tg.initData, id });
             if (res.ok) {
               todayData.reminders = todayData.reminders.filter(x => x.id !== id);
-              renderToday();
+              saveLocalCache(); renderToday();
               showToast(res.archived ? 'Reminder completed' : 'Moved to ' + res.nextDue);
             }
           } catch (err) { el.classList.remove('checked'); }
         });
       });
 
-      document.getElementById('toggleRemFormBtn').addEventListener('click', () => { showRemForm = !showRemForm; renderToday(); });
+      document.getElementById('toggleRemFormBtn').addEventListener('click', () => {
+        showRemForm = !showRemForm;
+        if (showRemForm && !remDraft.dueDate) remDraft.dueDate = todayData.todayStr;
+        renderToday();
+      });
 
-      const saveRemBtn = document.getElementById('saveRemBtn');
-      if (saveRemBtn) {
-        saveRemBtn.addEventListener('click', async () => {
-          const title = document.getElementById('remTitle').value.trim();
-          const dueDate = document.getElementById('remDate').value;
-          const recurrence = document.getElementById('remRec').value;
-          if (!title || !dueDate) return;
-          saveRemBtn.disabled = true; saveRemBtn.textContent = 'Saving…';
-          const res = await callApi({ appAction: 'addReminder', initData: tg.initData, title, dueDate, recurrence, category: 'Personal' });
+      if (showRemForm) {
+        document.getElementById('remTitle').addEventListener('input', e => remDraft.title = e.target.value);
+        document.getElementById('remDate').addEventListener('change', e => remDraft.dueDate = e.target.value);
+        document.getElementById('remRecPicker').addEventListener('click', () => {
+          openSheet({
+            title: 'Repeat Schedule',
+            options: RECURRENCE_OPTIONS,
+            value: remDraft.recurrence,
+            onSelect: (v) => { remDraft.recurrence = v; renderToday(); }
+          });
+        });
+        document.getElementById('remCatPicker').addEventListener('click', () => {
+          openSheet({
+            title: 'Category',
+            options: CATEGORY_OPTIONS,
+            value: remDraft.category,
+            onSelect: (v) => { remDraft.category = v; renderToday(); }
+          });
+        });
+        document.getElementById('saveRemBtn').addEventListener('click', async (e) => {
+          const btn = e.currentTarget;
+          const title = remDraft.title.trim();
+          const dueDate = remDraft.dueDate;
+          if (!title || !dueDate) { showToast('Add a title and date'); return; }
+          btn.disabled = true; btn.textContent = 'Saving…';
+          const res = await callApi({
+            appAction: 'addReminder', initData: tg.initData, title, dueDate,
+            recurrence: remDraft.recurrence, category: remDraft.category
+          });
           if (res.ok) {
             showRemForm = false;
             if (res.item && res.item.dueDate <= todayData.todayStr) todayData.reminders.push(res.item);
-            haptic(); renderToday(); showToast('Saved for ' + dueDate);
+            remDraft = { title: '', dueDate: todayData.todayStr, recurrence: 'One-time', category: 'Personal' };
+            saveLocalCache(); haptic(); renderToday(); showToast('Saved for ' + dueDate);
+          } else {
+            btn.disabled = false; btn.textContent = 'Save Reminder';
           }
         });
       }
@@ -727,7 +1135,10 @@
 
       let html = `
         <header>
-          <h1>${esc(state.prettyDate)}</h1>
+          <div class="head-left">
+            <h1>${esc(state.prettyDate)}</h1>
+            ${syncDotHtml()}
+          </div>
           <label class="date-picker-wrap">
             <span>${esc(ddmmyyyy)}</span>
             <span>📅</span>
@@ -736,7 +1147,6 @@
         </header>
       `;
 
-      // 7-Day Histogram
       if (state.histogram && state.histogram.bars) {
         const h = state.histogram;
         const doneToday = state.habits.filter(x => x.done).length;
@@ -816,24 +1226,14 @@
         <div class="section">
           <input id="noteInput" class="text-input" type="text" maxlength="160" placeholder="Quick note for today (optional)…" value="${esc(state.note || '')}" />
         </div>
-
-        <div class="footer">
-          <div class="summary-meta">
-            <span class="summary-count" id="selCount"></span>
-            <span class="summary-earn" id="selEarn"></span>
-          </div>
-          <button class="btn btn-primary" id="saveBtn">Save</button>
-        </div>
       `;
 
       document.getElementById('view').innerHTML = html;
 
-      // Calendar picker jump
       document.getElementById('datePicker').addEventListener('change', (e) => {
         if (e.target.value && e.target.value !== state.dateStr) loadCheckinDate(e.target.value);
       });
 
-      // Clicking any bar in the 7-day histogram jumps straight to that day!
       document.querySelectorAll('.hist-col[data-jump]').forEach(col => {
         col.addEventListener('click', () => {
           const dt = col.dataset.jump;
@@ -846,6 +1246,7 @@
           const item = state.habits.find(x => x.col === Number(el.dataset.col));
           if (!item) return;
           item.done = !item.done;
+          checkinDirty = true;
           el.classList.toggle('checked', item.done);
           haptic();
           updateFooter();
@@ -854,12 +1255,16 @@
 
       document.getElementById('passToggle').addEventListener('click', (e) => {
         state.shieldOn = !state.shieldOn;
+        checkinDirty = true;
         e.currentTarget.classList.toggle('checked', state.shieldOn);
         haptic();
       });
 
-      document.getElementById('noteInput').addEventListener('input', (e) => { state.note = e.target.value; });
-      document.getElementById('saveBtn').addEventListener('click', submitCheckinForm);
+      document.getElementById('noteInput').addEventListener('input', (e) => {
+        state.note = e.target.value;
+        checkinDirty = true;
+      });
+
       updateFooter();
     }
 
@@ -869,14 +1274,14 @@
       checkinData.habits.forEach(h => { if (h.done) { count++; earn += h.base; } });
       document.getElementById('selCount').textContent = `${count} of ${checkinData.habits.length} done`;
       document.getElementById('selEarn').textContent = `~₹${earn} base`;
-
-      // Live-update today's histogram bar as you tap!
       const curNum = document.getElementById('histCurNum');
       const curBar = document.getElementById('histCurBar');
       const ratio = document.getElementById('histDayRatio');
       if (curNum) curNum.textContent = count;
       if (curBar) curBar.style.height = Math.max(6, Math.round((count / total) * 100)) + '%';
       if (ratio) ratio.textContent = `${count}/${total}`;
+      const sb = document.getElementById('saveBtn');
+      if (sb) { sb.disabled = false; sb.textContent = 'Save'; }
     }
 
     async function submitCheckinForm() {
@@ -885,22 +1290,21 @@
       try {
         const doneCols = checkinData.habits.filter(h => h.done).map(h => h.col);
         const res = await callApi({
-          appAction: 'submit',
-          initData: tg.initData,
-          date: checkinData.dateStr,
-          shieldOn: checkinData.shieldOn,
-          doneCols,
-          note: checkinData.note || ''
+          appAction: 'submit', initData: tg.initData, date: checkinData.dateStr,
+          shieldOn: checkinData.shieldOn, doneCols, note: checkinData.note || ''
         });
         if (!res.ok) throw new Error(res.error || 'Save failed');
+        checkinDirty = false;
+        saveLocalCache();
         renderReceipt(res);
       } catch (err) {
         btn.disabled = false; btn.textContent = 'Save';
-        alert('Error: ' + err.message);
+        showToast('Save failed: ' + err.message);
       }
     }
 
     function renderReceipt(res) {
+      document.body.classList.remove('has-checkin-bar');
       const penCls = res.penalty > 0 ? 'alert' : 'clean';
       let html = `
         <header>
@@ -928,7 +1332,7 @@
         <div class="breakdown">${esc(res.breakdown)}</div>
       `;
       if (!res.isFutureTest && res.penalty > 0) html += `<button class="btn btn-rose" id="settleBtn">Mark ₹${res.penalty} Paid Today</button>`;
-      html += `<button class="btn btn-ghost" id="closeBtn">Done</button>`;
+      html += `<button class="btn btn-ghost" id="backCheckinBtn">Back to Check-in</button>`;
       document.getElementById('view').innerHTML = html;
 
       const settleBtn = document.getElementById('settleBtn');
@@ -943,17 +1347,35 @@
           }
         });
       }
-      document.getElementById('closeBtn').addEventListener('click', () => { if (tg) tg.close(); });
+      document.getElementById('backCheckinBtn').addEventListener('click', () => switchTab('checkin'));
     }
 
-    // ==================== STATUS & WEEKLY TAB ====================
+    // ==================== STATUS, REFLECTIONS & APPEARANCE ====================
+
+    function loadReflDraft(key) {
+      const existing = (reflectionsData && reflectionsData.entries && reflectionsData.entries[key]) || null;
+      reflDraft = existing
+        ? { periodKey: key, rating: existing.rating || 0, win: existing.win || '', lesson: existing.lesson || '', focus: existing.focus || '', body: existing.body || '', updatedAt: existing.updatedAt || '' }
+        : { periodKey: key, rating: 0, win: '', lesson: '', focus: '', body: '', updatedAt: '' };
+    }
+
+    function getCurrentPeriodOption() {
+      const pool = reflMode === 'quarterly' ? QUARTER_OPTIONS : MONTH_OPTIONS;
+      return pool.find(o => o.value === reflPeriodKey) || pool[0];
+    }
 
     function renderStatus() {
       const s = statusData;
       const unpaidCls = s.unpaid > 0 ? 'alert' : 'clean';
+      if (!reflDraft || reflDraft.periodKey !== reflPeriodKey) loadReflDraft(reflPeriodKey);
+      const pOpt = getCurrentPeriodOption();
+
       let html = `
         <header>
-          <h1>2027 Status</h1>
+          <div class="head-left">
+            <h1>2027 Status</h1>
+            ${syncDotHtml()}
+          </div>
           <span class="tag-pill">${esc(s.penaltyStatus)}</span>
         </header>
         <div class="receipt-grid">
@@ -975,61 +1397,202 @@
           </div>
         </div>
       `;
+
       if (s.unpaid > 0) html += `<div class="section"><button class="btn btn-rose" id="stSettleBtn">Mark ₹${s.unpaid} Paid Today</button></div>`;
+
+      // Sunday Check-In
       html += `
         <div class="section">
           <div class="section-head"><div class="section-title">Sunday Check-In · ${esc(s.sundayPretty)}</div></div>
-          <div class="weekly-box">
+          <div class="box-card">
             <div>
-              <div class="brief-kicker">Week Rating (1–5)</div>
-              <div class="rating-row" id="ratingRow">
-                ${[1, 2, 3, 4, 5].map(n => `<button class="rate-btn ${s.weekRating === n ? 'active' : ''}" data-rate="${n}">${n}</button>`).join('')}
+              <span class="field-lbl">Week Rating (1–5)</span>
+              <div class="rating-row">
+                ${[1, 2, 3, 4, 5].map(n => `<button class="rate-btn wk-rate ${s.weekRating === n ? 'active' : ''}" data-rate="${n}">${n}</button>`).join('')}
               </div>
             </div>
             <div>
-              <div class="brief-kicker">Mood & Chess Calm Check</div>
-              <select id="wkCalm" class="select-input">
-                <option value="">Select…</option>
-                ${s.calmOptions.map(o => `<option value="${esc(o)}" ${s.weekCalm === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}
-              </select>
+              <span class="field-lbl">Mood & Chess Calm Check</span>
+              <button type="button" class="picker-btn" id="calmPickerBtn">
+                <span class="${s.weekCalm ? 'val-text' : 'val-placeholder'}">${esc(s.weekCalm || 'Select mood & calm…')}</span>
+                ${CHEV_SVG}
+              </button>
             </div>
             <input id="wkWin" class="text-input" type="text" maxlength="160" placeholder="Biggest win this week…" value="${esc(s.weekWin)}" />
             <input id="wkFocus" class="text-input" type="text" maxlength="160" placeholder="Next week's main focus…" value="${esc(s.weekFocus)}" />
             <button class="btn btn-primary btn-full" id="saveWkBtn">Save Sunday Check-In</button>
           </div>
         </div>
+
+        <!-- Monthly & Quarterly Reflections -->
+        <div class="section" id="reflectionsSection">
+          <div class="section-head">
+            <div class="section-title">Reflections</div>
+            <div class="day-toggle">
+              <button id="rModeMonthly" class="${reflMode === 'monthly' ? 'active' : ''}">Monthly</button>
+              <button id="rModeQuarterly" class="${reflMode === 'quarterly' ? 'active' : ''}">Quarterly</button>
+            </div>
+          </div>
+          <div class="box-card">
+            <div>
+              <span class="field-lbl">${reflMode === 'quarterly' ? 'Select Quarter' : 'Select Month'}</span>
+              <button type="button" class="picker-btn" id="reflPeriodBtn">
+                <span class="val-text">${esc(pOpt.label)}</span>
+                ${CHEV_SVG}
+              </button>
+            </div>
+            <div>
+              <span class="field-lbl">${reflMode === 'quarterly' ? 'Quarter Rating (1–5)' : 'Month Rating (1–5)'}</span>
+              <div class="rating-row">
+                ${[1, 2, 3, 4, 5].map(n => `<button class="rate-btn rf-rate ${reflDraft.rating === n ? 'active' : ''}" data-rrate="${n}">${n}</button>`).join('')}
+              </div>
+            </div>
+            <input id="rfWin" class="text-input" type="text" maxlength="200" placeholder="Biggest win / highlight…" value="${esc(reflDraft.win)}" />
+            <input id="rfLesson" class="text-input" type="text" maxlength="200" placeholder="What didn't work / key lesson…" value="${esc(reflDraft.lesson)}" />
+            <input id="rfFocus" class="text-input" type="text" maxlength="200" placeholder="What I'm carrying forward…" value="${esc(reflDraft.focus)}" />
+            <div>
+              <span class="field-lbl">Open Reflection</span>
+              <textarea id="rfBody" class="textarea-input" placeholder="Write freely about how this ${reflMode === 'quarterly' ? 'quarter' : 'month'} felt, what shifted, and what matters next…">${esc(reflDraft.body)}</textarea>
+            </div>
+            <button class="btn btn-primary btn-full" id="saveReflBtn">Save ${esc(pOpt.label)} Reflection</button>
+            ${reflDraft.updatedAt ? `<div class="field-saved-note">Last saved: ${esc(reflDraft.updatedAt)}</div>` : ''}
+          </div>
+        </div>
+
+        <!-- Appearance / Live Font Switcher -->
+        <div class="section">
+          <div class="section-head"><div class="section-title">Appearance</div></div>
+          <div class="box-card">
+            <div>
+              <span class="field-lbl">App Font (live preview)</span>
+              <button type="button" class="picker-btn" id="fontPickerBtn">
+                <span class="val-text">${esc(getFontLabel())}</span>
+                ${CHEV_SVG}
+              </button>
+            </div>
+          </div>
+          <div class="version-foot">2027 OS · AMEX Blue · v8</div>
+        </div>
       `;
+
       document.getElementById('view').innerHTML = html;
 
+      // Settle Unpaid
       const stSettleBtn = document.getElementById('stSettleBtn');
       if (stSettleBtn) {
         stSettleBtn.addEventListener('click', async () => {
           stSettleBtn.disabled = true; stSettleBtn.textContent = 'Logging settlement…';
           const res = await callApi({ appAction: 'settle', initData: tg.initData, date: s.refDate, amount: s.unpaid });
-          if (res.ok) { s.unpaid = res.unpaidTotal; renderStatus(); showToast('Unpaid penalties cleared'); }
+          if (res.ok) { s.unpaid = res.unpaidTotal; saveLocalCache(); renderStatus(); showToast('Unpaid penalties cleared'); }
         });
       }
 
-      document.querySelectorAll('.rate-btn').forEach(btn => {
+      // Sunday Check-In Listeners
+      document.querySelectorAll('.wk-rate').forEach(btn => {
         btn.addEventListener('click', () => {
           s.weekRating = Number(btn.dataset.rate);
-          document.querySelectorAll('.rate-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.rate) === s.weekRating));
+          document.querySelectorAll('.wk-rate').forEach(b => b.classList.toggle('active', Number(b.dataset.rate) === s.weekRating));
           haptic();
         });
       });
 
+      document.getElementById('calmPickerBtn').addEventListener('click', () => {
+        openSheet({
+          title: 'Mood & Chess Calm Check',
+          options: s.calmOptions.map(o => ({ value: o, label: o })),
+          value: s.weekCalm,
+          onSelect: (v) => { s.weekCalm = v; renderStatus(); }
+        });
+      });
+
+      document.getElementById('wkWin').addEventListener('input', e => s.weekWin = e.target.value);
+      document.getElementById('wkFocus').addEventListener('input', e => s.weekFocus = e.target.value);
+
       document.getElementById('saveWkBtn').addEventListener('click', async (e) => {
         const btn = e.currentTarget;
         btn.disabled = true; btn.textContent = 'Saving…';
-        s.weekCalm = document.getElementById('wkCalm').value;
-        s.weekWin = document.getElementById('wkWin').value.trim();
-        s.weekFocus = document.getElementById('wkFocus').value.trim();
         const res = await callApi({
           appAction: 'saveWeekly', initData: tg.initData, sundayStr: s.sundayStr,
-          rating: s.weekRating, calm: s.weekCalm, win: s.weekWin, focus: s.weekFocus
+          rating: s.weekRating, calm: s.weekCalm, win: s.weekWin.trim(), focus: s.weekFocus.trim()
         });
         btn.disabled = false; btn.textContent = 'Save Sunday Check-In';
-        if (res.ok) { haptic(); showToast('Sunday Check-In saved'); }
+        if (res.ok) { saveLocalCache(); haptic(); showToast('Sunday Check-In saved'); }
+      });
+
+      // Reflections Listeners
+      document.getElementById('rModeMonthly').addEventListener('click', () => {
+        reflMode = 'monthly';
+        reflPeriodKey = reflectionsData.defaultMonthKey || '2027-01';
+        loadReflDraft(reflPeriodKey);
+        renderStatus();
+      });
+
+      document.getElementById('rModeQuarterly').addEventListener('click', () => {
+        reflMode = 'quarterly';
+        reflPeriodKey = reflectionsData.defaultQuarterKey || 'Q1-2027';
+        loadReflDraft(reflPeriodKey);
+        renderStatus();
+      });
+
+      document.getElementById('reflPeriodBtn').addEventListener('click', () => {
+        openSheet({
+          title: reflMode === 'quarterly' ? 'Choose Quarter' : 'Choose Month',
+          options: reflMode === 'quarterly' ? QUARTER_OPTIONS : MONTH_OPTIONS,
+          value: reflPeriodKey,
+          onSelect: (v) => { reflPeriodKey = v; loadReflDraft(v); renderStatus(); }
+        });
+      });
+
+      document.querySelectorAll('.rf-rate').forEach(btn => {
+        btn.addEventListener('click', () => {
+          reflDraft.rating = Number(btn.dataset.rrate);
+          document.querySelectorAll('.rf-rate').forEach(b => b.classList.toggle('active', Number(b.dataset.rrate) === reflDraft.rating));
+          haptic();
+        });
+      });
+
+      document.getElementById('rfWin').addEventListener('input', e => reflDraft.win = e.target.value);
+      document.getElementById('rfLesson').addEventListener('input', e => reflDraft.lesson = e.target.value);
+      document.getElementById('rfFocus').addEventListener('input', e => reflDraft.focus = e.target.value);
+      document.getElementById('rfBody').addEventListener('input', e => reflDraft.body = e.target.value);
+
+      document.getElementById('saveReflBtn').addEventListener('click', async (e) => {
+        const btn = e.currentTarget;
+        btn.disabled = true; btn.textContent = 'Saving…';
+        try {
+          const res = await callApi({
+            appAction: 'saveReflection', initData: tg.initData,
+            periodKey: reflPeriodKey,
+            periodType: reflMode === 'quarterly' ? 'Quarterly' : 'Monthly',
+            label: pOpt.label,
+            rating: reflDraft.rating,
+            win: reflDraft.win.trim(),
+            lesson: reflDraft.lesson.trim(),
+            focus: reflDraft.focus.trim(),
+            body: reflDraft.body.trim()
+          });
+          if (res.ok && res.item) {
+            if (!reflectionsData.entries) reflectionsData.entries = {};
+            reflectionsData.entries[reflPeriodKey] = res.item;
+            reflDraft.updatedAt = res.item.updatedAt;
+            saveLocalCache(); haptic(); renderStatus(); showToast(pOpt.label + ' reflection saved');
+          } else {
+            throw new Error(res.error || 'Could not save reflection');
+          }
+        } catch (err) {
+          btn.disabled = false; btn.textContent = 'Save ' + pOpt.label + ' Reflection';
+          showToast('Error: ' + err.message);
+        }
+      });
+
+      // Live Font Switcher
+      document.getElementById('fontPickerBtn').addEventListener('click', () => {
+        openSheet({
+          title: 'Choose App Font',
+          options: FONT_PRESETS.map(f => ({ value: f.id, label: f.label, sub: f.sub })),
+          value: currentFontId,
+          onSelect: (id) => { applyFont(id); renderStatus(); showToast('Font updated'); }
+        });
       });
     }
 
