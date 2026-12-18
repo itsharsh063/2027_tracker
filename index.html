@@ -103,7 +103,7 @@
     .sub-kicker + .stk-row { border-top: none; }
     .mini-link { background: none; border: none; color: var(--text-soft); font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; padding: 2px 4px; }
 
-    /* High-FPS Smoked Glass Cards (Zero GPU Overdraw on Scroll) */
+    /* High-FPS Smoked Glass Cards */
     .card, .box-card, .hist-card {
       background: var(--glass);
       border: 1px solid var(--glass-border);
@@ -355,7 +355,7 @@
     .slip-row + .slip-row { border-top: 1px solid var(--divider); }
     .slip-pct { font-weight: 700; font-variant-numeric: tabular-nums; } .slip-pct.low { color: var(--rose); } .slip-pct.ok { color: var(--green); }
 
-    /* Real Live Frosted Liquid Glass ONLY on Floating Overlays (Buttery 120fps!) */
+    /* Real Live Frosted Liquid Glass ONLY on Floating Overlays */
     .checkin-bar {
       position: fixed; left: 16px; right: 16px;
       bottom: calc(var(--dock-h) + 18px + env(safe-area-inset-bottom));
@@ -404,7 +404,7 @@
     body.dock-mini .nav-btn span { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.8); }
     .nav-btn.active { color: #FFFFFF; font-weight: 700; }
 
-    /* Smooth Bottom-Sheet Modal (Fast Scrim — Zero Viewport Blur Lag) */
+    /* Smooth Bottom-Sheet Modal */
     .sheet-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 100; opacity: 0; pointer-events: none; transition: opacity .18s ease; display: flex; align-items: flex-end; }
     .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
     .sheet-panel {
@@ -519,7 +519,6 @@
     function readCache() { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch(e){ return null; } }
     async function callApi(payload) { return (await fetch(API_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) })).json(); }
 
-    // Reliable external browser launch inside Telegram Mini App
     function openNewsUrl(rawUrl) {
       const url = String(rawUrl || '').trim();
       if (!/^https?:\/\//i.test(url)) { showToast('Invalid article link'); return; }
@@ -550,7 +549,6 @@
     }
 
     function setupGestures() {
-      // Single delegated click listener for all news cards (Today tab + bottom sheet)
       document.addEventListener('click', (e) => {
         const card = e.target.closest('[data-news-url]');
         if (card) {
@@ -808,13 +806,13 @@
         if (swTab === 'movers') {
           html += `<div class="card">`;
           if (sw.gainers && sw.gainers.length) {
-            html += `<div class="sub-kicker"><span>Top Gainers</span><span class="txt-up">${sw.gainers.length}</span></div>`;
+            html += `<div class="sub-kicker"><span>Top Gainers</span></div>`;
             sw.gainers.slice(0, 6).forEach(g => {
               html += `<div class="stk-row" data-sym="${esc(g.stock)}" data-note="${esc(g.comment||'')}"><div><div class="stk-sym">${esc(g.stock)} <span class="stk-tag">${esc(g.strategy)}</span></div><div class="stk-meta">${esc(g.broker)} · Overall ${g.gainPct>=0?'+':''}${g.gainPct}%</div></div><div class="stk-right"><div class="stk-chg txt-up">+${g.dayPct.toFixed(2)}%</div><div class="stk-cmp">${hideMoney ? '₹' + g.cmp : fmtMoneySigned(g.dayPnl) + ' · ₹' + g.cmp}</div></div></div>`;
             });
           }
           if (sw.losers && sw.losers.length) {
-            html += `<div class="sub-kicker"><span>Top Losers</span><span class="txt-down">${sw.losers.length}</span></div>`;
+            html += `<div class="sub-kicker"><span>Top Losers</span></div>`;
             sw.losers.slice(0, 6).forEach(l => {
               html += `<div class="stk-row" data-sym="${esc(l.stock)}" data-note="${esc(l.comment||'')}"><div><div class="stk-sym">${esc(l.stock)} <span class="stk-tag warn">${esc(l.strategy)}</span></div><div class="stk-meta">${esc(l.broker)} · Overall ${l.gainPct>=0?'+':''}${l.gainPct}%</div></div><div class="stk-right"><div class="stk-chg txt-down">${l.dayPct.toFixed(2)}%</div><div class="stk-cmp">${hideMoney ? '₹' + l.cmp : fmtMoneySigned(l.dayPnl) + ' · ₹' + l.cmp}</div></div></div>`;
             });
@@ -830,9 +828,9 @@
           const clubList = r.club67 || [];
 
           html += `<div class="card">`;
-          html += `<div class="sub-kicker"><span>Near Sell Target (Open Lots)</span><span class="txt-amber">${sellList.length}</span></div>`;
+          html += `<div class="sub-kicker"><span>Near Sell Target</span></div>`;
           if (!sellList.length) {
-            html += `<div class="empty-row">No open lots within 15% of target right now.</div>`;
+            html += `<div class="empty-row">No open trades within 15% of target right now.</div>`;
           } else {
             sellList.forEach(nt => {
               const hit = nt.remGainPct <= 0;
@@ -854,7 +852,7 @@
           }
 
           if (mmList.length) {
-            html += `<div class="sub-kicker"><span>20% Muh Meetha · Book Partial</span><span class="txt-up">${mmList.length}</span></div>`;
+            html += `<div class="sub-kicker"><span>20% Muh Meetha · Book Partial</span></div>`;
             mmList.forEach(mm => {
               html += `
                 <div class="stk-row" data-sym="${esc(mm.stock)}" data-note="${esc(mm.comment||'')}">
@@ -871,8 +869,7 @@
             });
           }
 
-          const expNote = r.expiredSuperStrat ? `${buyList.length} (${r.expiredSuperStrat} expired >1Y hidden)` : `${buyList.length}`;
-          html += `<div class="sub-kicker"><span>Fresh Entry Triggers (Not Held)</span><span class="txt-blue">${expNote}</span></div>`;
+          html += `<div class="sub-kicker"><span>Fresh Entry Triggers (Not Held)</span></div>`;
           if (!buyList.length) {
             html += `<div class="empty-row">No unheld watchlist stocks near Hit Price.</div>`;
           } else {
@@ -892,7 +889,7 @@
             });
           }
 
-          html += `<div class="sub-kicker"><span>67% Club &amp; Deep Value (Unheld)</span><span style="color:var(--violet);">${clubList.length}</span></div>`;
+          html += `<div class="sub-kicker"><span>67% Club &amp; Deep Value (Unheld)</span></div>`;
           if (!clubList.length) {
             html += `<div class="empty-row">No deep-value pullbacks found across Super45/Good45/Good200.</div>`;
           } else {
@@ -916,46 +913,26 @@
         } else if (swTab === 'abcd') {
           const ab = sw.abcd || { B:[], C:[], D:[] };
           const exits = sw.bcdExits || [];
-          const zones = sw.bcdZones || [];
           const gr = sw.guardrails || { topSectors:[], alerts:[] };
 
-          if (exits.length || zones.length) {
+          if (exits.length) {
             html += `<div class="card" style="margin-bottom:12px;">`;
-            if (exits.length) {
-              html += `<div class="sub-kicker"><span>Book ABCD Profit (10–15% Swing)</span><span class="txt-up">${exits.length}</span></div>`;
-              exits.forEach(x => {
-                const ready = x.gainPct >= 10;
-                html += `
-                  <div class="stk-row" data-sym="${esc(x.stock)}" data-note="${esc(x.comment||'')}">
-                    <div>
-                      <div class="stk-sym">${esc(x.stock)} <span class="stk-tag ${ready?'sell':'warn'}">${ready ? 'BOOK ' + x.stage : 'NEAR ' + x.stage}</span></div>
-                      <div class="stk-meta">Buy ₹${x.buyPrice} · ${esc(x.broker)} · Don't hold for RHS target</div>
-                    </div>
-                    <div class="stk-right">
-                      <div class="stk-chg txt-up">+${x.gainPct}%</div>
-                      <div class="stk-cmp">₹${x.cmp}</div>
-                    </div>
+            html += `<div class="sub-kicker"><span>Book ABCD Profit (10–15% Swing)</span></div>`;
+            exits.forEach(x => {
+              const ready = x.gainPct >= 10;
+              html += `
+                <div class="stk-row" data-sym="${esc(x.stock)}" data-note="${esc(x.comment||'')}">
+                  <div>
+                    <div class="stk-sym">${esc(x.stock)} <span class="stk-tag ${ready?'sell':'warn'}">${ready ? 'BOOK ' + x.stage : 'NEAR ' + x.stage}</span></div>
+                    <div class="stk-meta">Buy ₹${x.buyPrice} · ${esc(x.broker)} · Don't hold for RHS target</div>
                   </div>
-                `;
-              });
-            }
-            if (zones.length) {
-              html += `<div class="sub-kicker"><span>Auto-Detected Add Zones (&lt;3 Lots)</span><span class="txt-blue">${zones.length}</span></div>`;
-              zones.forEach(z => {
-                html += `
-                  <div class="stk-row" data-sym="${esc(z.stock)}" data-note="${esc(z.comment||'')}">
-                    <div>
-                      <div class="stk-sym">${esc(z.stock)} <span class="stk-tag">STAGE ${z.nextStage} ZONE</span></div>
-                      <div class="stk-meta">${esc(z.universe)} · ${esc(z.cap)} (-${z.step}% rule) · Last ₹${z.lastBuy} · ${z.lotCount}/3 lots</div>
-                    </div>
-                    <div class="stk-right">
-                      <div class="stk-chg txt-down">${z.dropPct}%</div>
-                      <div class="stk-cmp">₹${z.cmp}</div>
-                    </div>
+                  <div class="stk-right">
+                    <div class="stk-chg txt-up">+${x.gainPct}%</div>
+                    <div class="stk-cmp">₹${x.cmp}</div>
                   </div>
-                `;
-              });
-            }
+                </div>
+              `;
+            });
             html += `</div>`;
           }
 
@@ -966,7 +943,6 @@
               <div class="bcd-card">
                 <div class="bcd-head">
                   <span class="bcd-badge st-${k}">${stageMeta[k]}</span>
-                  <span style="font-size:11.5px;color:var(--muted);font-weight:600;">${arr.length} ${arr.length===1?'stock':'stocks'}</span>
                 </div>
                 <div class="chip-wrap">
                   ${arr.length ? arr.map(x => `<span class="sym-chip ${x.gainPct>=10?'book-ready':''}" data-sym="${esc(x.stock)}" data-note="${esc(x.comment||'')}"><span>${esc(x.stock)}</span><span class="${x.gainPct>=0?'txt-up':'txt-down'}" style="font-size:10.5px;">${x.gainPct>=0?'+':''}${x.gainPct}%</span></span>`).join('') : '<span style="font-size:12px;color:var(--muted);">None right now</span>'}
@@ -978,7 +954,7 @@
           if (sw.caps && sw.caps.length) {
             html += `
               <div class="box-card" style="margin-bottom:12px;">
-                <div class="brief-kicker" style="margin:0;"><span>Cap Allocation</span><span style="color:var(--muted);font-weight:500;">${s.count} unique</span></div>
+                <div class="brief-kicker" style="margin:0;"><span>Cap Allocation</span></div>
                 <div class="cap-bar">
                   ${sw.caps.map(c => `<div class="cap-seg" style="width:${Math.max(c.pct,2)}%;background:${CAP_COLORS[c.name]||CAP_COLORS.Other};"></div>`).join('')}
                 </div>
@@ -998,7 +974,7 @@
             `;
           }
 
-          html += `<div class="box-card"><div class="brief-kicker" style="margin:0;"><span>Risk Guardrails</span><span style="color:var(--muted);font-weight:500;">20% sector · 3 lots · 5/9% cap</span></div>`;
+          html += `<div class="box-card"><div class="brief-kicker" style="margin:0;"><span>Risk Guardrails</span><span style="color:var(--muted);font-weight:500;">20% sector · 3 trades · 5/9% cap</span></div>`;
           if (gr.topSectors && gr.topSectors.length) {
             gr.topSectors.forEach(sec => {
               const cls = sec.pct > 20 ? 'over' : (sec.pct >= 17 ? 'warn' : '');
@@ -1014,7 +990,10 @@
           if (!gr.alerts || !gr.alerts.length) {
             html += `<div class="guard-ok">✓ All stock weight caps &amp; 3-trade limits clear</div>`;
           } else {
-            html += `<div class="guard-alerts">${gr.alerts.map(a => `<span class="stk-tag ${a.level==='red'?'red':'warn'}" data-sym="${esc(a.stock)}" data-note="Risk Guardrail: ${esc(a.text)}">${esc(a.stock)} · ${esc(a.text)}</span>`).join('')}</div>`;
+            html += `<div class="guard-alerts">${gr.alerts.map(a => {
+              const cleanTxt = String(a.text || '').replace(/\blots\b/gi, 'trades');
+              return `<span class="stk-tag ${a.level==='red'?'red':'warn'}" data-sym="${esc(a.stock)}" data-note="Risk Guardrail: ${esc(cleanTxt)}">${esc(a.stock)} · ${esc(cleanTxt)}</span>`;
+            }).join('')}</div>`;
           }
           html += `</div>`;
 
@@ -1190,7 +1169,7 @@
       html += `</div></div>`;
 
       html += `<div class="section"><div class="section-head"><div class="section-title">Month &amp; Quarter Reflections</div><div class="day-toggle"><button id="rmM" class="${reflMode==='monthly'?'active':''}">Monthly</button><button id="rmQ" class="${reflMode==='quarterly'?'active':''}">Quarterly</button></div></div><div class="box-card"><button type="button" class="picker-btn" id="rpBtn"><span>${esc(pOpt.label)}</span>${CHEV_SVG}</button><div class="rating-row">${[1,2,3,4,5].map(n=>`<button class="rate-btn rf-r ${reflDraft.rating===n?'active':''}" data-r="${n}">${n}</button>`).join('')}</div><input id="rfW" class="text-input" placeholder="Biggest win…" value="${esc(reflDraft.win)}" /><input id="rfL" class="text-input" placeholder="What didn't work / lesson…" value="${esc(reflDraft.lesson)}" /><textarea id="rfB" class="textarea-input" placeholder="Open reflection…">${esc(reflDraft.body)}</textarea><button class="btn btn-primary btn-full" id="rfSave">Save Reflection</button></div></div>`;
-      html += `<div class="section"><div class="section-title">Appearance</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>${esc(fOpt.label)}</span>${CHEV_SVG}</button></div><div class="version-foot">2027 OS · Liquid Glass · v12.1</div></div>`;
+      html += `<div class="section"><div class="section-title">Appearance</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>${esc(fOpt.label)}</span>${CHEV_SVG}</button></div><div class="version-foot">2027 OS · Liquid Glass · v12.2</div></div>`;
       document.getElementById('view').innerHTML = html;
 
       document.getElementById('rmM').onclick = ()=>{ reflMode='monthly'; reflPeriodKey=reflectionsData.defaultMonthKey||'2027-01'; loadReflDraft(reflPeriodKey); renderReview(); };
