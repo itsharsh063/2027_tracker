@@ -14,13 +14,15 @@
       --bg: #0B0F17; --surface: #131A26; --surface-hover: #1A2333; --border: #1F2B3E;
       --text: #E8EEF7; --muted: #8496B0; --amex: #006FCF; --amex-bright: #4DA3FF;
       --amex-bar: #2F6DB5; --amex-soft: rgba(0, 111, 207, 0.18);
-      --green: #38B27B; --amber: #D4A052; --rose: #D16464; --rose-soft: rgba(209, 100, 100, 0.14);
+      --green: #38B27B; --green-soft: rgba(56, 178, 123, 0.14);
+      --amber: #D4A052; --amber-soft: rgba(212, 160, 82, 0.15);
+      --rose: #D16464; --rose-soft: rgba(209, 100, 100, 0.14);
       --dock-h: 64px; --chkbar-h: 60px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; padding: 16px 16px calc(var(--dock-h) + 34px + env(safe-area-inset-bottom)); background: var(--bg); color: var(--text); font-family: var(--font); font-size: 15px; line-height: 1.45; }
+    body { margin: 0; padding: 16px 16px calc(var(--dock-h) + 34px + env(safe-area-inset-bottom)); background: var(--bg); color: var(--text); font-family: var(--font); font-size: 15px; line-height: 1.45; overflow-x: hidden; }
     body.has-checkin-bar { padding-bottom: calc(var(--dock-h) + var(--chkbar-h) + 40px + env(safe-area-inset-bottom)); }
-    header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
     .head-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.025em; }
     .sync-dot { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); }
@@ -28,25 +30,97 @@
     .sync-dot.done .dot { background: var(--green); animation: none; }
     @keyframes pulse { 0%,100%{opacity:.3} 50%{opacity:1} }
     .tag-pill { font-size: 11px; font-weight: 600; color: var(--amex-bright); background: var(--amex-soft); border: 1px solid rgba(77,163,255,.25); padding: 4px 10px; border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .banner-card { background: linear-gradient(135deg, rgba(0,111,207,.22), rgba(19,26,38,.95)); border: 1px solid rgba(77,163,255,.4); border-radius: 14px; padding: 13px 15px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+    .icon-btn { border: 1px solid var(--border); background: var(--surface); color: var(--muted); border-radius: 999px; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px; }
+    .icon-btn:active { color: var(--text); border-color: var(--amex-bright); }
+    .head-actions { display: flex; align-items: center; gap: 7px; }
+
+    .banner-card { background: linear-gradient(135deg, rgba(0,111,207,.22), rgba(19,26,38,.95)); border: 1px solid rgba(77,163,255,.4); border-radius: 14px; padding: 13px 15px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
     .banner-title { font-size: 14px; font-weight: 700; } .banner-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .banner-cta { font-size: 12px; font-weight: 700; color: #fff; background: var(--amex); padding: 7px 12px; border-radius: 9px; }
+
     .date-picker-wrap { position: relative; display: inline-flex; align-items: center; gap: 6px; background: var(--surface); border: 1.5px solid var(--amex-bright); border-radius: 10px; padding: 6px 10px; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
     .date-picker-wrap input[type="date"] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; }
-    .section { margin-bottom: 18px; }
+
+    .section { margin-bottom: 16px; }
     .section-head { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 8px 4px; }
     .section-title { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--amex-bright); margin: 0 0 8px 4px; }
     .section-head .section-title { margin: 0; }
     .mini-link { background: none; border: none; color: var(--amex-bright); font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; padding: 2px 4px; }
     .card, .box-card, .hist-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
     .box-card, .hist-card { padding: 14px; display: flex; flex-direction: column; gap: 11px; }
-    .brief-block { padding: 14px 15px; } .brief-block + .brief-block { border-top: 1px solid var(--border); }
+
+    /* Daily Affirmation + Two Tappable Pills (Quote / WOTD) */
+    .brief-block { padding: 14px 15px; }
     .brief-kicker { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--amex-bright); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
-    .brief-affirm { font-size: 14px; white-space: pre-line; line-height: 1.58; }
-    .brief-affirm.collapsed { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
-    .brief-quote { font-size: 14px; font-style: italic; } .brief-author { font-size: 12px; color: var(--muted); margin-top: 4px; }
-    .brief-word { font-size: 16px; font-weight: 700; color: var(--amex-bright); } .brief-pos { font-size: 12px; color: var(--muted); font-style: italic; margin-left: 6px; }
-    .brief-meaning { font-size: 13.5px; margin-top: 3px; } .brief-example { font-size: 12.5px; color: var(--muted); margin-top: 4px; font-style: italic; }
+    .brief-affirm { font-size: 13.8px; white-space: pre-line; line-height: 1.56; }
+    .brief-affirm.collapsed { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+
+    .mind-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 10px; }
+    .mind-pill {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+      padding: 10px 14px; color: var(--text); font-family: inherit; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: all 0.16s ease;
+    }
+    .mind-pill.open { background: var(--amex-soft); border-color: rgba(77,163,255,.55); color: #fff; }
+    .mind-pill .p-sub { font-size: 11px; color: var(--muted); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mind-pill.open .p-sub { color: var(--amex-bright); }
+    .mind-reveal { margin-top: 10px; background: #101724; border: 1px solid rgba(77,163,255,.32); border-radius: 14px; padding: 14px 15px; animation: fadeIn .18s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+    .brief-quote { font-size: 14px; font-style: italic; line-height: 1.5; }
+    .brief-author { font-size: 12px; color: var(--muted); margin-top: 5px; }
+    .brief-word { font-size: 16px; font-weight: 700; color: var(--amex-bright); }
+    .brief-pos { font-size: 12px; color: var(--muted); font-style: italic; margin-left: 6px; }
+    .brief-meaning { font-size: 13.5px; margin-top: 4px; }
+    .brief-example { font-size: 12.5px; color: var(--muted); margin-top: 5px; font-style: italic; }
+
+    /* StockWatch Cockpit */
+    .sw-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 10px; }
+    .sw-tile { background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 12px 13px; }
+    .sw-tile.up { border-color: rgba(56,178,123,.35); background: linear-gradient(180deg, rgba(56,178,123,.09), var(--surface)); }
+    .sw-tile.down { border-color: rgba(209,100,100,.35); background: linear-gradient(180deg, rgba(209,100,100,.09), var(--surface)); }
+    .sw-lbl { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; }
+    .sw-val { font-size: 18px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .sw-sub { font-size: 11.5px; margin-top: 2px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .txt-up { color: var(--green); } .txt-down { color: var(--rose); } .txt-blue { color: var(--amex-bright); } .txt-amber { color: var(--amber); }
+
+    .broker-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; margin-bottom: 11px; }
+    .broker-card { background: var(--surface); border: 1px solid var(--border); border-radius: 11px; padding: 9px 10px; font-variant-numeric: tabular-nums; }
+    .broker-name { font-size: 11px; font-weight: 700; color: var(--muted); display: flex; justify-content: space-between; }
+    .broker-pnl { font-size: 13.5px; font-weight: 700; margin-top: 3px; }
+    .broker-pct { font-size: 11px; color: var(--muted); }
+
+    .sw-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 11px; padding: 3px; margin-bottom: 11px; }
+    .sw-tab { border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 12px; font-weight: 600; padding: 7px 4px; border-radius: 8px; cursor: pointer; }
+    .sw-tab.active { background: var(--amex); color: #fff; }
+
+    .stk-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 13px; cursor: pointer; }
+    .stk-row + .stk-row { border-top: 1px solid var(--border); }
+    .stk-row:active { background: var(--surface-hover); }
+    .stk-sym { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .stk-tag { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px; background: var(--amex-soft); color: var(--amex-bright); }
+    .stk-tag.trig { background: var(--green-soft); color: var(--green); }
+    .stk-tag.warn { background: var(--amber-soft); color: var(--amber); }
+    .stk-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .stk-right { text-align: right; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+    .stk-chg { font-size: 13.5px; font-weight: 700; }
+    .stk-cmp { font-size: 11.5px; color: var(--muted); }
+
+    .abcd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .abcd-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .abcd-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .abcd-badge { font-size: 11px; font-weight: 700; color: #fff; background: var(--amex); padding: 2px 8px; border-radius: 99px; }
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+    .sym-chip { font-size: 11px; font-weight: 600; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 3px 7px; border-radius: 7px; cursor: pointer; }
+
+    .news-item { display: block; text-decoration: none; color: inherit; padding: 12px 14px; }
+    .news-item + .news-item { border-top: 1px solid var(--border); }
+    .news-title { font-size: 13.5px; font-weight: 600; line-height: 1.4; color: var(--text); }
+    .news-meta { font-size: 11px; color: var(--muted); margin-top: 4px; display: flex; gap: 6px; align-items: center; }
+
+    .rule-note { margin-top: 10px; padding: 10px 13px; border-radius: 11px; background: rgba(19, 26, 38, 0.7); border: 1px dashed var(--border); font-size: 12px; color: var(--muted); font-style: italic; }
+
+    /* Shared Rows, Histogram, Inputs */
     .hist-bars { display: grid; grid-template-columns: repeat(7,1fr); gap: 8px; align-items: end; height: 96px; }
     .hist-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 5px; cursor: pointer; }
     .hist-num, .hist-lbl { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -56,6 +130,7 @@
     .hist-col.active .hist-bar { background: var(--amex-bright); }
     .hist-meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); padding-top: 8px; border-top: 1px solid var(--border); font-variant-numeric: tabular-nums; }
     .hist-meta b { color: var(--text); }
+
     .row { display: flex; align-items: center; justify-content: space-between; padding: 13px 14px; gap: 12px; cursor: pointer; user-select: none; }
     .row + .row { border-top: 1px solid var(--border); }
     .row-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
@@ -74,7 +149,7 @@
     .h7-dot.on { background: var(--amex-bright); }
     .h7-cnt { font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
     .del-btn { border: none; background: transparent; color: var(--muted); font-size: 18px; padding: 4px 6px; cursor: pointer; }
-    .empty-row { padding: 15px 14px; font-size: 13.5px; color: var(--muted); }
+    .empty-row { padding: 14px; font-size: 13px; color: var(--muted); }
     .add-bar { display: flex; gap: 8px; margin-top: 10px; }
     .text-input, .textarea-input, .picker-btn { background: var(--bg); border: 1px solid var(--border); border-radius: 11px; padding: 11px 13px; color: var(--text); font-family: inherit; font-size: 14px; outline: none; width: 100%; }
     .textarea-input { resize: vertical; min-height: 98px; }
@@ -97,6 +172,7 @@
     .slip-row + .slip-row { border-top: 1px solid var(--border); }
     .slip-pct { font-weight: 700; font-variant-numeric: tabular-nums; } .slip-pct.low { color: var(--rose); } .slip-pct.ok { color: var(--green); }
 
+    /* Sticky Check-in Bar */
     .checkin-bar {
       position: fixed; left: 16px; right: 16px;
       bottom: calc(var(--dock-h) + 18px + env(safe-area-inset-bottom));
@@ -105,48 +181,56 @@
       border: 1px solid #2A3A54; border-radius: 20px;
       padding: 0 14px 0 18px; display: none; align-items: center; justify-content: space-between;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); z-index: 30;
+      transition: bottom 0.22s ease;
     }
     body.has-checkin-bar .checkin-bar { display: flex; }
+    body.dock-mini.has-checkin-bar .checkin-bar { bottom: calc(52px + 14px + env(safe-area-inset-bottom)); }
     .summary-count { font-size: 12px; color: var(--muted); } .summary-earn { font-size: 15.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-    /* Floating 2027 Bubble Dock */
+    /* Floating WhatsApp-Style Bubble Dock with Scroll-Minimize & Finger-Slide */
     .bubble-wrap {
-      position: fixed; left: 0; right: 0; bottom: calc(8px + env(safe-area-inset-bottom));
+      position: fixed; left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom));
       display: flex; justify-content: center; padding: 0 14px; pointer-events: none; z-index: 40;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .bubble-nav {
       --idx: 0;
       position: relative; pointer-events: auto; width: 100%; max-width: 440px; height: 56px;
-      padding: 4px; border-radius: 999px;
-      background: rgba(19, 27, 41, 0.86); backdrop-filter: blur(20px) saturate(150%);
-      border: 1px solid rgba(132, 150, 176, 0.22);
+      padding: 4px; border-radius: 999px; touch-action: none;
+      background: rgba(19, 27, 41, 0.88); backdrop-filter: blur(20px) saturate(150%);
+      border: 1px solid rgba(132, 150, 176, 0.24);
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       display: grid; grid-template-columns: repeat(4, 1fr);
+      transition: height 0.22s cubic-bezier(0.22, 1, 0.36, 1), max-width 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    body.dock-mini .bubble-nav { height: 44px; max-width: 300px; }
     .bubble-thumb {
       position: absolute; top: 4px; bottom: 4px; left: 4px;
       width: calc((100% - 8px) / 4); border-radius: 999px;
       background: linear-gradient(180deg, #1684E6 0%, var(--amex) 100%);
       box-shadow: 0 4px 16px rgba(0, 111, 207, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.25);
       transform: translateX(calc(var(--idx) * 100%));
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); z-index: 0;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1); z-index: 0;
     }
     .nav-btn {
       position: relative; z-index: 1; border: none; background: transparent; color: var(--muted);
       font-family: inherit; font-size: 10.5px; font-weight: 600;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-      border-radius: 999px; cursor: pointer; transition: color 0.18s ease, transform 0.14s ease;
+      border-radius: 999px; cursor: pointer; transition: color 0.18s ease;
     }
-    .nav-btn:active { transform: scale(0.94); }
-    .nav-btn svg { width: 19px; height: 19px; stroke: currentColor; stroke-width: 1.9; fill: none; }
+    .nav-btn svg { width: 19px; height: 19px; stroke: currentColor; stroke-width: 1.9; fill: none; transition: transform 0.2s ease; }
+    .nav-btn span { transition: opacity 0.16s ease, max-height 0.16s ease; max-height: 14px; overflow: hidden; }
+    body.dock-mini .nav-btn span { opacity: 0; max-height: 0; }
+    body.dock-mini .nav-btn { gap: 0; }
     .nav-btn.active { color: #FFFFFF; font-weight: 700; }
 
-    .sheet-backdrop { position: fixed; inset: 0; background: rgba(5,8,13,.68); backdrop-filter: blur(5px); z-index: 100; opacity: 0; pointer-events: none; transition: opacity .2s; display: flex; align-items: flex-end; }
+    /* Bottom-Sheet Modal */
+    .sheet-backdrop { position: fixed; inset: 0; background: rgba(5,8,13,.7); backdrop-filter: blur(5px); z-index: 100; opacity: 0; pointer-events: none; transition: opacity .2s; display: flex; align-items: flex-end; }
     .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
-    .sheet-panel { width: 100%; max-height: 70vh; background: #131B29; border-top: 1px solid #2A3A54; border-radius: 20px 20px 0 0; padding: 10px 14px calc(20px + env(safe-area-inset-bottom)); transform: translateY(100%); transition: transform .24s; display: flex; flex-direction: column; }
+    .sheet-panel { width: 100%; max-height: 75vh; background: #131B29; border-top: 1px solid #2A3A54; border-radius: 20px 20px 0 0; padding: 10px 14px calc(22px + env(safe-area-inset-bottom)); transform: translateY(100%); transition: transform .24s; display: flex; flex-direction: column; }
     .sheet-backdrop.open .sheet-panel { transform: translateY(0); }
-    .sheet-handle { width: 38px; height: 4px; border-radius: 99px; background: #334663; margin: 0 auto 12px; }
-    .sheet-title { font-size: 12.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--amex-bright); padding: 0 6px 10px; }
+    .sheet-handle { width: 38px; height: 4px; border-radius: 99px; background: #334663; margin: 0 auto 12px; flex-shrink: 0; }
+    .sheet-title { font-size: 12.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--amex-bright); padding: 0 6px 10px; flex-shrink: 0; }
     .sheet-list { overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
     .sheet-opt { width: 100%; border: 1px solid transparent; background: transparent; color: var(--text); font-family: inherit; padding: 13px 14px; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; text-align: left; cursor: pointer; }
     .sheet-opt.selected { background: var(--amex-soft); border-color: rgba(77,163,255,.35); }
@@ -180,7 +264,7 @@
 
   <script>
     const API_URL = 'https://tracker-2027-proxy.dtu-harsh.workers.dev/api';
-    const CACHE_KEY = 'tracker_2027_v9_cache', FONT_KEY = 'tracker_2027_v8_font';
+    const CACHE_KEY = 'tracker_2027_v10_cache', FONT_KEY = 'tracker_2027_v8_font';
     const TABS = ['today', 'tasks', 'checkin', 'review'];
     const FONT_PRESETS = [
       { id: 'jakarta', label: 'Plus Jakarta Sans', sub: 'Default', css: '"Plus Jakarta Sans", -apple-system, sans-serif' },
@@ -203,10 +287,12 @@
     applyFont(currentFontId);
 
     let activeTab = resolveTab(), syncState = 'syncing';
-    let todayData = null, checkinData = null, statusData = null, reviewData = null, reflectionsData = null;
+    let todayData = null, stocksData = null, checkinData = null, statusData = null, reviewData = null, reflectionsData = null;
     let checkinByDate = {}, checkinDirty = false, todoTarget = 'today', showRemForm = false;
     let remDraft = { title: '', dueDate: '', recurrence: 'One-time', category: 'Personal' };
-    let affirmExpanded = false, reflMode = params.get('rtype') === 'quarterly' ? 'quarterly' : 'monthly', reflPeriodKey = '', reflDraft = null;
+    let affirmExpanded = false, openMindPill = null; // null | 'quote' | 'wotd'
+    let swTab = 'movers', newsArticles = null, newsLoading = false;
+    let reflMode = params.get('rtype') === 'quarterly' ? 'quarterly' : 'monthly', reflPeriodKey = '', reflDraft = null;
 
     function resolveTab() {
       const t = (params.get('tab') || '').toLowerCase();
@@ -220,19 +306,62 @@
       document.documentElement.style.setProperty('--font', p.css);
       try { localStorage.setItem(FONT_KEY, p.id); } catch(e){}
     }
-    function saveCache() { try { localStorage.setItem(CACHE_KEY, JSON.stringify({today:todayData,checkin:checkinData,status:statusData,review:reviewData,reflections:reflectionsData})); } catch(e){} }
+    function saveCache() { try { localStorage.setItem(CACHE_KEY, JSON.stringify({today:todayData,stocks:stocksData,checkin:checkinData,status:statusData,review:reviewData,reflections:reflectionsData})); } catch(e){} }
     function readCache() { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch(e){ return null; } }
     async function callApi(payload) { return (await fetch(API_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) })).json(); }
 
+    // Scroll-to-minimize dock + Finger-slide across dock + Page swipe
+    function setupGestures() {
+      let lastY = window.scrollY;
+      window.addEventListener('scroll', () => {
+        const y = window.scrollY;
+        if (y > 48 && y > lastY + 8) document.body.classList.add('dock-mini');
+        else if (y < lastY - 8 || y < 24) document.body.classList.remove('dock-mini');
+        lastY = y;
+      }, { passive: true });
+
+      // Slide finger directly on bottom bubble dock
+      const nav = document.getElementById('bubbleNav');
+      let dockDragging = false;
+      const pickDockTab = (clientX) => {
+        const rect = nav.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(0.999, (clientX - rect.left) / rect.width));
+        const idx = Math.floor(ratio * TABS.length);
+        if (TABS[idx] && TABS[idx] !== activeTab) { haptic(); switchTab(TABS[idx]); }
+      };
+      nav.addEventListener('touchstart', () => { dockDragging = true; }, { passive: true });
+      nav.addEventListener('touchmove', (e) => { if (dockDragging && e.touches[0]) pickDockTab(e.touches[0].clientX); }, { passive: true });
+      nav.addEventListener('touchend', () => { dockDragging = false; }, { passive: true });
+
+      // Horizontal swipe anywhere on page to switch tabs
+      let sx = 0, sy = 0, swiping = false;
+      document.addEventListener('touchstart', (e) => {
+        if (e.target.closest('.bubble-nav, .sheet-panel, input, textarea')) return;
+        sx = e.touches[0].clientX; sy = e.touches[0].clientY; swiping = true;
+      }, { passive: true });
+      document.addEventListener('touchend', (e) => {
+        if (!swiping || !e.changedTouches[0]) return;
+        swiping = false;
+        const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 68 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+          const cur = TABS.indexOf(activeTab);
+          const next = dx < 0 ? cur + 1 : cur - 1;
+          if (next >= 0 && next < TABS.length) { haptic(); switchTab(TABS[next]); }
+        }
+      }, { passive: true });
+    }
+
     async function boot() {
       if (!tg || !tg.initData) { document.getElementById('boot').innerHTML = '<div class="center-box">Open from Telegram bot.</div>'; return; }
-      TABS.forEach(k => document.getElementById('tab'+k[0].toUpperCase()+k.slice(1)).addEventListener('click', ()=>switchTab(k)));
+      TABS.forEach(k => document.getElementById('tab'+k[0].toUpperCase()+k.slice(1)).addEventListener('click', ()=>{ haptic(); switchTab(k); }));
       document.getElementById('saveBtn').addEventListener('click', submitCheckinForm);
       document.getElementById('sheetBackdrop').addEventListener('click', e => { if (e.target.id==='sheetBackdrop') closeSheet(); });
+      setupGestures();
 
       const cached = readCache();
       if (cached && cached.today && cached.checkin && cached.review) {
-        todayData = cached.today; checkinData = cached.checkin; statusData = cached.status; reviewData = cached.review; reflectionsData = cached.reflections || {entries:{}};
+        todayData = cached.today; stocksData = cached.stocks; checkinData = cached.checkin;
+        statusData = cached.status; reviewData = cached.review; reflectionsData = cached.reflections || {entries:{}};
         checkinByDate[checkinData.dateStr] = checkinData; initRefl();
         document.getElementById('boot').style.display='none'; document.getElementById('shell').style.display='block';
         switchTab(activeTab);
@@ -241,7 +370,7 @@
       try {
         const res = await callApi({ appAction:'bootAll', initData:tg.initData, date:params.get('date')||'', isTest:params.get('test')==='1' });
         if (!res.ok) throw new Error(res.error);
-        todayData = res.today; statusData = res.status; reviewData = res.review; reflectionsData = res.reflections || {entries:{}};
+        todayData = res.today; stocksData = res.stocks; statusData = res.status; reviewData = res.review; reflectionsData = res.reflections || {entries:{}};
         if (!checkinDirty || !checkinData) checkinData = res.checkin;
         checkinByDate[res.checkin.dateStr] = res.checkin; initRefl();
         syncState = 'done'; saveCache();
@@ -271,6 +400,7 @@
       document.getElementById('bubbleNav').style.setProperty('--idx', idx);
       TABS.forEach(k => document.getElementById('tab'+k[0].toUpperCase()+k.slice(1)).classList.toggle('active', k===tab));
       document.body.classList.toggle('has-checkin-bar', tab==='checkin');
+      document.body.classList.remove('dock-mini');
       if (tab==='today') renderToday();
       else if (tab==='tasks') renderTasks();
       else if (tab==='checkin') renderCheckin();
@@ -278,30 +408,212 @@
       window.scrollTo(0, keepScroll ? y : 0);
     }
 
-    function openSheet({ title, options, value, onSelect }) {
+    function openSheet({ title, options, value, onSelect, customHtml }) {
       document.getElementById('sheetTitle').textContent = title;
       const list = document.getElementById('sheetList');
-      list.innerHTML = options.map(o => `<button class="sheet-opt ${String(o.value)===String(value)?'selected':''}" data-val="${esc(o.value)}"><div><div>${esc(o.label)}</div>${o.sub?`<div class="sheet-opt-sub">${esc(o.sub)}</div>`:''}</div>${CHECK_SVG}</button>`).join('');
-      list.querySelectorAll('.sheet-opt').forEach(b => b.addEventListener('click', ()=>{ haptic(); closeSheet(); onSelect(b.dataset.val); }));
+      if (customHtml) {
+        list.innerHTML = customHtml;
+      } else {
+        list.innerHTML = options.map(o => `<button class="sheet-opt ${String(o.value)===String(value)?'selected':''}" data-val="${esc(o.value)}"><div><div>${esc(o.label)}</div>${o.sub?`<div class="sheet-opt-sub">${esc(o.sub)}</div>`:''}</div>${CHECK_SVG}</button>`).join('');
+        list.querySelectorAll('.sheet-opt').forEach(b => b.addEventListener('click', ()=>{ haptic(); closeSheet(); onSelect(b.dataset.val); }));
+      }
       document.getElementById('sheetBackdrop').classList.add('open');
     }
     function closeSheet() { document.getElementById('sheetBackdrop').classList.remove('open'); }
 
+    async function inspectStock(sym, note) {
+      openSheet({ title: sym + ' · Insights & News', customHtml: (note ? `<div class="rule-note" style="margin:0 0 10px;">Your note: ${esc(note)}</div>` : '') + '<div class="empty-row">Loading live headlines…</div>' });
+      try {
+        const res = await callApi({ appAction:'stockNews', initData:tg.initData, symbol:sym });
+        const arts = (res && res.articles) || [];
+        let inner = note ? `<div class="rule-note" style="margin:0 0 10px;">Your note: ${esc(note)}</div>` : '';
+        if (!arts.length) inner += '<div class="empty-row">No recent headlines found for ' + esc(sym) + '.</div>';
+        else inner += `<div class="card">${arts.map(a=>`<a class="news-item" href="${esc(a.link)}" target="_blank" rel="noopener"><div class="news-title">${esc(a.title)}</div><div class="news-meta"><span>${esc(a.source||'News')}</span>${a.pubDate?`<span>· ${esc(a.pubDate)}</span>`:''}</div></a>`).join('')}</div>`;
+        document.getElementById('sheetList').innerHTML = inner;
+      } catch(e) {
+        document.getElementById('sheetList').innerHTML = '<div class="empty-row">Could not fetch news right now.</div>';
+      }
+    }
+
+    async function ensureDefaultNews() {
+      if (newsLoading || newsArticles !== null) return;
+      const syms = (stocksData && stocksData.newsSymbols) || [];
+      if (!syms.length) { newsArticles = []; return; }
+      newsLoading = true;
+      try {
+        const res = await callApi({ appAction:'stockNews', initData:tg.initData, symbols:syms });
+        newsArticles = (res && res.articles) || [];
+      } catch(e) { newsArticles = []; }
+      newsLoading = false;
+      if (activeTab === 'today' && swTab === 'news') renderToday();
+    }
+
+    // ==================== 1. TODAY (AFFIRMATION + 2 PILLS + STOCKWATCH COCKPIT) ====================
+
     function renderToday() {
-      const m = todayData.morning;
-      let html = `<header><div class="head-left"><h1>${esc(todayData.prettyDate)}</h1>${syncHtml()}</div><span class="tag-pill">Morning Brief</span></header>`;
+      const m = todayData.morning || {};
+      const sw = stocksData;
+
+      let html = `
+        <header>
+          <div class="head-left"><h1>${esc(todayData.prettyDate)}</h1>${syncHtml()}</div>
+          <div class="head-actions">
+            <button class="icon-btn" id="refreshSwBtn" title="Refresh StockWatch">↻</button>
+            <span class="tag-pill">Morning OS</span>
+          </div>
+        </header>
+      `;
+
       if (todayData.isLastDayOfMonth) {
         html += `<div class="banner-card" id="meBanner"><div><div class="banner-title">${esc(todayData.monthLabel)} Wrap-Up</div><div class="banner-sub">Last day of month · log reflection</div></div><div class="banner-cta">Review</div></div>`;
       }
-      html += `<div class="section"><div class="card">`;
-      if (m && m.affirmation) html += `<div class="brief-block"><div class="brief-kicker"><span>Daily Affirmation</span><button class="mini-link" id="affToggle">${affirmExpanded?'Collapse':'Read full'}</button></div><div class="brief-affirm ${affirmExpanded?'':'collapsed'}">${esc(m.affirmation)}</div></div>`;
-      if (m && m.quote) html += `<div class="brief-block"><div class="brief-kicker">Quote</div><div class="brief-quote">“${esc(m.quote)}”</div>${m.author?`<div class="brief-author">— ${esc(m.author)}</div>`:''}</div>`;
-      if (m && m.word) html += `<div class="brief-block"><div class="brief-kicker">Word of the Day</div><div><span class="brief-word">${esc(m.word)}</span>${m.pos?`<span class="brief-pos">${esc(m.pos)}</span>`:''}</div><div class="brief-meaning">${esc(m.meaning)}</div>${m.example?`<div class="brief-example">“${esc(m.example)}”</div>`:''}</div>`;
-      html += `</div></div>`;
+
+      // Block 1: Daily Affirmation + Two Tappable Pills (Quote & WOTD)
+      html += `
+        <div class="section">
+          <div class="card">
+            <div class="brief-block">
+              <div class="brief-kicker"><span>Daily Affirmation</span><button class="mini-link" id="affToggle">${affirmExpanded?'Collapse':'Read full'}</button></div>
+              <div class="brief-affirm ${affirmExpanded?'':'collapsed'}">${esc(m.affirmation||'')}</div>
+            </div>
+          </div>
+          <div class="mind-pills">
+            <button class="mind-pill ${openMindPill==='quote'?'open':''}" id="pillQuote">
+              <span>✦ Quote</span>
+              <span class="p-sub">${openMindPill==='quote'?'Hide':'Tap'}</span>
+            </button>
+            <button class="mind-pill ${openMindPill==='wotd'?'open':''}" id="pillWotd">
+              <span>◈ Word</span>
+              <span class="p-sub">${esc(m.word||'Tap')}</span>
+            </button>
+          </div>
+      `;
+
+      if (openMindPill === 'quote' && m.quote) {
+        html += `<div class="mind-reveal"><div class="brief-kicker">Quote of the Day</div><div class="brief-quote">“${esc(m.quote)}”</div>${m.author?`<div class="brief-author">— ${esc(m.author)}</div>`:''}</div>`;
+      } else if (openMindPill === 'wotd' && m.word) {
+        html += `<div class="mind-reveal"><div class="brief-kicker">Word of the Day</div><div><span class="brief-word">${esc(m.word)}</span>${m.pos?`<span class="brief-pos">${esc(m.pos)}</span>`:''}</div><div class="brief-meaning">${esc(m.meaning)}</div>${m.example?`<div class="brief-example">“${esc(m.example)}”</div>`:''}</div>`;
+      }
+      html += `</div>`;
+
+      // Block 2: StockWatch Cockpit
+      html += `<div class="section"><div class="section-head"><div class="section-title">StockWatch Brief</div>${sw && sw.updatedAt ? `<span style="font-size:11px;color:var(--muted);">as of ${esc(sw.updatedAt)}</span>` : ''}</div>`;
+
+      if (!sw || !sw.connected) {
+        html += `<div class="box-card"><div class="empty-row" style="padding:4px 0;">${esc((sw && sw.error) || 'Connect StockWatch in Apps Script line 10 to unlock your live morning market cockpit.')}</div></div>`;
+      } else {
+        const s = sw.summary, n = sw.nifty || {};
+        const dayUp = s.dayPnl >= 0, nifUp = (n.chgPct || 0) >= 0;
+        html += `
+          <div class="sw-hero">
+            <div class="sw-tile ${dayUp?'up':'down'}">
+              <div class="sw-lbl"><span>Day P&amp;L</span><span>${s.upCount}↑ ${s.downCount}↓</span></div>
+              <div class="sw-val ${dayUp?'txt-up':'txt-down'}">${dayUp?'+':'-'}₹${fmtInt(Math.abs(s.dayPnl))}</div>
+              <div class="sw-sub">${dayUp?'+':''}${s.dayPct.toFixed(2)}% · ₹${fmtInt(s.curVal)}</div>
+            </div>
+            <div class="sw-tile ${nifUp?'up':'down'}">
+              <div class="sw-lbl"><span>${esc(n.label||'NIFTY 50')}</span><span>${s.count} stocks</span></div>
+              <div class="sw-val">${n.price ? fmtNum(n.price) : '—'}</div>
+              <div class="sw-sub ${nifUp?'txt-up':'txt-down'}">${n.price ? ((nifUp?'▲ +':'▼ ') + Math.abs(n.chgPct).toFixed(2) + '% today') : 'Market closed'}</div>
+            </div>
+          </div>
+        `;
+
+        if (sw.brokers && sw.brokers.length) {
+          html += `<div class="broker-strip">${sw.brokers.map(b => {
+            const up = b.dayPnl >= 0;
+            return `<div class="broker-card"><div class="broker-name"><span>${esc(b.name)}</span><span>${b.count}</span></div><div class="broker-pnl ${up?'txt-up':'txt-down'}">${up?'+':'-'}₹${fmtInt(Math.abs(b.dayPnl))}</div><div class="broker-pct">${up?'+':''}${b.dayPct.toFixed(2)}%</div></div>`;
+          }).join('')}</div>`;
+        }
+
+        html += `
+          <div class="sw-tabs">
+            <button class="sw-tab ${swTab==='movers'?'active':''}" data-sw="movers">Movers</button>
+            <button class="sw-tab ${swTab==='radar'?'active':''}" data-sw="radar">Radar</button>
+            <button class="sw-tab ${swTab==='abcd'?'active':''}" data-sw="abcd">ABCD</button>
+            <button class="sw-tab ${swTab==='news'?'active':''}" data-sw="news">News</button>
+          </div>
+        `;
+
+        if (swTab === 'movers') {
+          html += `<div class="card">`;
+          if (sw.gainers && sw.gainers.length) {
+            sw.gainers.slice(0, 3).forEach(g => {
+              html += `<div class="stk-row" data-sym="${esc(g.stock)}" data-note="${esc(g.comment||'')}"><div><div class="stk-sym">${esc(g.stock)} <span class="stk-tag">${esc(g.strategy)}</span></div><div class="stk-meta">${esc(g.broker)} · Overall ${g.gainPct>=0?'+':''}${g.gainPct}%</div></div><div class="stk-right"><div class="stk-chg txt-up">+${g.dayPct.toFixed(2)}%</div><div class="stk-cmp">+₹${fmtInt(Math.abs(g.dayPnl))} · ₹${g.cmp}</div></div></div>`;
+            });
+          }
+          if (sw.losers && sw.losers.length) {
+            sw.losers.slice(0, 3).forEach(l => {
+              html += `<div class="stk-row" data-sym="${esc(l.stock)}" data-note="${esc(l.comment||'')}"><div><div class="stk-sym">${esc(l.stock)} <span class="stk-tag warn">${esc(l.strategy)}</span></div><div class="stk-meta">${esc(l.broker)} · Overall ${l.gainPct>=0?'+':''}${l.gainPct}%</div></div><div class="stk-right"><div class="stk-chg txt-down">${l.dayPct.toFixed(2)}%</div><div class="stk-cmp">-₹${fmtInt(Math.abs(l.dayPnl))} · ₹${l.cmp}</div></div></div>`;
+            });
+          }
+          if (!sw.gainers.length && !sw.losers.length) html += `<div class="empty-row">No intraday movers logged yet.</div>`;
+          html += `</div>`;
+        } else if (swTab === 'radar') {
+          const r = sw.radar || {};
+          html += `<div class="card">`;
+          let any = false;
+          (r.entryTriggers || []).slice(0, 4).forEach(t => {
+            any = true;
+            html += `<div class="stk-row" data-sym="${esc(t.stock)}" data-note="${esc(t.comment||'')}"><div><div class="stk-sym">${esc(t.stock)} <span class="stk-tag trig">${t.triggered?'HIT PRICE':'NEAR ENTRY'}</span></div><div class="stk-meta">${esc(t.strategy||'Watchlist')} · Hit ₹${t.hitPrice} (${t.distPct>=0?'+':''}${t.distPct}%)</div></div><div class="stk-right"><div class="stk-chg txt-blue">₹${t.cmp}</div><div class="stk-cmp">${esc(t.broker)}</div></div></div>`;
+          });
+          (r.nearTarget || []).slice(0, 3).forEach(nt => {
+            any = true;
+            html += `<div class="stk-row" data-sym="${esc(nt.stock)}" data-note="${esc(nt.comment||'')}"><div><div class="stk-sym">${esc(nt.stock)} <span class="stk-tag warn">NEAR TARGET</span></div><div class="stk-meta">Target ₹${nt.target} · ${nt.remGainPct}% left</div></div><div class="stk-right"><div class="stk-chg txt-amber">₹${nt.cmp}</div><div class="stk-cmp">${esc(nt.strategy)}</div></div></div>`;
+          });
+          (r.momUp || []).slice(0, 2).forEach(mo => {
+            any = true;
+            html += `<div class="stk-row" data-sym="${esc(mo.stock)}" data-note="${esc(mo.comment||'')}"><div><div class="stk-sym">${esc(mo.stock)} <span class="stk-tag">15D RUN</span></div><div class="stk-meta">${esc(mo.strategy)} · ${esc(mo.sector||mo.cap)}</div></div><div class="stk-right"><div class="stk-chg txt-up">+${mo.move15d}%</div><div class="stk-cmp">₹${mo.cmp}</div></div></div>`;
+          });
+          if (!any) html += `<div class="empty-row">No stocks near Hit Price or Target right now.</div>`;
+          html += `</div>`;
+        } else if (swTab === 'abcd') {
+          const ab = sw.abcd || { A:[], B:[], C:[], D:[] };
+          html += `<div class="abcd-grid">${['A','B','C','D'].map(k => {
+            const arr = ab[k] || [];
+            return `<div class="abcd-box"><div class="abcd-head"><span class="abcd-badge">Stage ${k}</span><span style="font-size:11px;color:var(--muted);">${arr.length}</span></div><div class="chip-wrap">${arr.length ? arr.map(x => `<span class="sym-chip" data-sym="${esc(x.stock)}" data-note="${esc(x.comment||'')}">${esc(x.stock)}</span>`).join('') : '<span style="font-size:11.5px;color:var(--muted);">None</span>'}</div></div>`;
+          }).join('')}</div>`;
+          if (sw.caps && sw.caps.length) {
+            html += `<div class="box-card"><div class="brief-kicker" style="margin:0;">Cap Allocation</div><div class="chip-wrap">${sw.caps.map(c => `<span class="sym-chip">${esc(c.name)}: ${c.pct}% (${c.count})</span>`).join('')}</div></div>`;
+          }
+        } else if (swTab === 'news') {
+          html += `<div class="card">`;
+          if (newsLoading || newsArticles === null) {
+            html += `<div class="empty-row">Fetching headlines for ${(sw.newsSymbols||[]).join(', ') || 'your top movers'}…</div>`;
+            ensureDefaultNews();
+          } else if (!newsArticles.length) {
+            html += `<div class="empty-row">Tap any stock in Movers, Radar, or ABCD to view live news.</div>`;
+          } else {
+            newsArticles.forEach(a => {
+              html += `<a class="news-item" href="${esc(a.link)}" target="_blank" rel="noopener"><div class="news-title">${esc(a.title)}</div><div class="news-meta"><span class="stk-tag">${esc(a.symbol)}</span><span>${esc(a.source||'News')}</span>${a.pubDate?`<span>· ${esc(a.pubDate)}</span>`:''}</div></a>`;
+            });
+          }
+          html += `</div>`;
+        }
+
+        if (sw.ruleOfDay) html += `<div class="rule-note">Rule: ${esc(sw.ruleOfDay)}</div>`;
+      }
+      html += `</div>`;
+
       document.getElementById('view').innerHTML = html;
-      const b = document.getElementById('meBanner'); if (b) b.addEventListener('click', ()=>switchTab('review'));
-      const t = document.getElementById('affToggle'); if (t) t.addEventListener('click', ()=>{ affirmExpanded=!affirmExpanded; renderToday(); });
+
+      // Wire Today listeners
+      const b = document.getElementById('meBanner'); if (b) b.onclick = ()=>switchTab('review');
+      document.getElementById('affToggle').onclick = ()=>{ affirmExpanded=!affirmExpanded; renderToday(); };
+      document.getElementById('pillQuote').onclick = ()=>{ haptic(); openMindPill = openMindPill==='quote' ? null : 'quote'; renderToday(); };
+      document.getElementById('pillWotd').onclick = ()=>{ haptic(); openMindPill = openMindPill==='wotd' ? null : 'wotd'; renderToday(); };
+      document.getElementById('refreshSwBtn').onclick = async (e) => {
+        e.currentTarget.textContent = '…';
+        try {
+          const res = await callApi({ appAction:'refreshStocks', initData:tg.initData });
+          if (res.ok && res.stocks) { stocksData = res.stocks; newsArticles = null; saveCache(); haptic(); showToast('StockWatch refreshed'); renderToday(); }
+        } catch(err) { renderToday(); }
+      };
+      document.querySelectorAll('.sw-tab').forEach(btn => btn.onclick = () => { haptic(); swTab = btn.dataset.sw; renderToday(); });
+      document.querySelectorAll('[data-sym]').forEach(el => el.onclick = () => { haptic(); inspectStock(el.dataset.sym, el.dataset.note); });
     }
+
+    // ==================== 2. TASKS ====================
 
     function renderTasks() {
       const list = todoTarget==='today' ? todayData.todos : todayData.tomorrowTodos;
@@ -360,6 +672,8 @@
       }
     }
 
+    // ==================== 3. CHECK-IN ====================
+
     function renderCheckin() {
       const state = checkinData, dp = state.dateStr.split('-'), ddmmyyyy = dp.length===3?`${dp[2]}/${dp[1]}/${dp[0]}`:state.dateStr;
       const groups = [], seen = {};
@@ -412,8 +726,10 @@
       if (res.ok) { checkinDirty=false; saveCache(); showToast('Saved · ₹'+res.earnings); }
     }
 
+    // ==================== 4. REVIEW ====================
+
     function renderReview() {
-      const s = statusData || {spendable:0,earned:0,unpaid:0,penaltyStatus:'ALL CLEAR',shieldsUsed:0,shieldLimit:2,sundayPretty:'',weekRating:0,weekCalm:'',weekWin:'',weekFocus:'',calmOptions:CALM_OPTIONS};
+      const s = statusData || {spendable:0,earned:0,unpaid:0,penaltyStatus:'ALL CLEAR',shieldsUsed:0,shieldLimit:2,sundayPretty:'',weekRating:0,weekCalm:'',weekWin:'',weekFocus:'',calmOptions:[]};
       const rv = reviewData || {currentMonthLabel:'Jan',currentEfficiencyPct:0,currentPerfectDays:0,months:[],slipping:[]};
       const pool = reflMode==='quarterly' ? QUARTER_OPTIONS : MONTH_OPTIONS;
       const pOpt = pool.find(o=>o.value===reflPeriodKey) || pool[0];
@@ -427,7 +743,6 @@
 
       let html = `<header><div class="head-left"><h1>Performance Review</h1>${syncHtml()}</div><span class="tag-pill">${esc(rv.currentMonthLabel)} · ${rv.currentEfficiencyPct}%</span></header>`;
       html += `<div class="receipt-grid"><div class="metric clean"><div class="metric-label">Efficiency</div><div class="metric-val">${rv.currentEfficiencyPct}%</div></div><div class="metric"><div class="metric-label">Perfect Days</div><div class="metric-val">${rv.currentPerfectDays}</div></div><div class="metric"><div class="metric-label">Wallet</div><div class="metric-val">₹${s.spendable}</div></div><div class="metric ${s.unpaid>0?'alert':'clean'}"><div class="metric-label">Unpaid Penalty</div><div class="metric-val">₹${s.unpaid}</div></div></div>`;
-
       html += `<div class="section"><div class="section-title">Monthly Efficiency Trend</div><div class="box-card"><svg viewBox="0 0 308 98" style="width:100%;height:auto;"><line x1="14" y1="84" x2="294" y2="84" stroke="#1F2B3E" stroke-width="1"/>${pts?`<polyline fill="none" stroke="#4DA3FF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>`:''}</svg></div></div>`;
 
       html += `<div class="section"><div class="section-title">30-Day Habit Consistency (Watchlist)</div><div class="card">`;
@@ -436,7 +751,6 @@
       html += `</div></div>`;
 
       html += `<div class="section"><div class="section-head"><div class="section-title">Month &amp; Quarter Reflections</div><div class="day-toggle"><button id="rmM" class="${reflMode==='monthly'?'active':''}">Monthly</button><button id="rmQ" class="${reflMode==='quarterly'?'active':''}">Quarterly</button></div></div><div class="box-card"><button type="button" class="picker-btn" id="rpBtn"><span>${esc(pOpt.label)}</span>${CHEV_SVG}</button><div class="rating-row">${[1,2,3,4,5].map(n=>`<button class="rate-btn rf-r ${reflDraft.rating===n?'active':''}" data-r="${n}">${n}</button>`).join('')}</div><input id="rfW" class="text-input" placeholder="Biggest win…" value="${esc(reflDraft.win)}" /><input id="rfL" class="text-input" placeholder="What didn't work / lesson…" value="${esc(reflDraft.lesson)}" /><textarea id="rfB" class="textarea-input" placeholder="Open reflection…">${esc(reflDraft.body)}</textarea><button class="btn btn-primary btn-full" id="rfSave">Save Reflection</button></div></div>`;
-
       html += `<div class="section"><div class="section-title">Appearance</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>${esc(fOpt.label)}</span>${CHEV_SVG}</button></div></div>`;
       document.getElementById('view').innerHTML = html;
 
@@ -454,6 +768,8 @@
       document.getElementById('fontBtn').onclick = ()=>openSheet({title:'App Font',options:FONT_PRESETS.map(f=>({value:f.id,label:f.label,sub:f.sub})),value:currentFontId,onSelect:id=>{applyFont(id);renderReview();}});
     }
 
+    function fmtInt(n) { return Math.round(Number(n)||0).toLocaleString('en-IN'); }
+    function fmtNum(n) { return (Number(n)||0).toLocaleString('en-IN', {maximumFractionDigits:1}); }
     function showToast(m) { const el=document.getElementById('toast'); el.textContent=m; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2200); }
     function haptic() { try { tg.HapticFeedback.selectionChanged(); } catch(e){} }
     function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
