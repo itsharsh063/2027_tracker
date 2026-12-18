@@ -32,6 +32,11 @@
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
+    html.sheet-open, body.sheet-open {
+      overflow: hidden !important;
+      overscroll-behavior: none;
+    }
+
     body {
       margin: 0;
       padding: 16px 16px calc(var(--dock-h) + 36px + env(safe-area-inset-bottom));
@@ -437,21 +442,32 @@
     body.dock-mini .nav-btn span { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.8); }
     .nav-btn.active { color: #FFFFFF; font-weight: 700; }
 
-    /* Smooth Bottom-Sheet Modal */
-    .sheet-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 100; opacity: 0; pointer-events: none; transition: opacity .18s ease; display: flex; align-items: flex-end; }
+    /* Smooth Scroll-Locked Bottom-Sheet Modal */
+    .sheet-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 100;
+      opacity: 0; pointer-events: none; transition: opacity .18s ease;
+      display: flex; align-items: flex-end; overscroll-behavior: contain;
+    }
     .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
     .sheet-panel {
-      width: 100%; max-height: 82vh;
+      width: 100%; max-height: 82vh; max-height: 82dvh;
       background: linear-gradient(180deg, #1A1D24 0%, #111318 100%);
       border-top: 1px solid rgba(255, 255, 255, 0.18);
       box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.24);
       border-radius: 24px 24px 0 0; padding: 10px 14px calc(22px + env(safe-area-inset-bottom));
-      transform: translate3d(0, 100%, 0); transition: transform .24s cubic-bezier(0.22, 1, 0.36, 1); display: flex; flex-direction: column;
+      transform: translate3d(0, 100%, 0); transition: transform .24s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex; flex-direction: column; overscroll-behavior: contain;
     }
     .sheet-backdrop.open .sheet-panel { transform: translate3d(0, 0, 0); }
     .sheet-handle { width: 38px; height: 4px; border-radius: 99px; background: rgba(255,255,255,0.22); margin: 0 auto 12px; flex-shrink: 0; }
     .sheet-title { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 0 6px 10px; flex-shrink: 0; }
-    .sheet-list { overflow-y: auto; display: flex; flex-direction: column; gap: 4px; -webkit-overflow-scrolling: touch; min-height: 0; flex: 1; }
+    .sheet-list {
+      overflow-y: auto; -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain; touch-action: pan-y;
+      display: flex; flex-direction: column; gap: 4px;
+      min-height: 0; flex: 1; padding-bottom: 12px;
+    }
+    .sheet-list > * { flex-shrink: 0; }
     .sheet-opt { width: 100%; border: 1px solid transparent; background: transparent; color: var(--text); font-family: inherit; padding: 13px 14px; border-radius: 14px; display: flex; align-items: center; justify-content: space-between; text-align: left; cursor: pointer; }
     .sheet-opt.selected { background: rgba(255,255,255,0.11); border-color: rgba(255,255,255,0.20); }
     .sheet-opt svg { width: 16px; height: 16px; stroke: #fff; stroke-width: 2.5; fill: none; opacity: 0; }
@@ -554,7 +570,6 @@
       try {
         const t = ctx.currentTime;
         if (kind === 'tick') {
-          // Crisp glass tap (18ms)
           const osc = ctx.createOscillator(), g = ctx.createGain();
           osc.type = 'sine';
           osc.frequency.setValueAtTime(920, t);
@@ -565,7 +580,6 @@
           osc.connect(g); g.connect(ctx.destination);
           osc.start(t); osc.stop(t + 0.024);
         } else if (kind === 'pop') {
-          // Tactile upward bubble pop (34ms)
           const osc = ctx.createOscillator(), g = ctx.createGain();
           osc.type = 'sine';
           osc.frequency.setValueAtTime(420, t);
@@ -576,7 +590,6 @@
           osc.connect(g); g.connect(ctx.destination);
           osc.start(t); osc.stop(t + 0.042);
         } else if (kind === 'unpop') {
-          // Soft muted release (26ms)
           const osc = ctx.createOscillator(), g = ctx.createGain();
           osc.type = 'sine';
           osc.frequency.setValueAtTime(440, t);
@@ -587,7 +600,6 @@
           osc.connect(g); g.connect(ctx.destination);
           osc.start(t); osc.stop(t + 0.034);
         } else if (kind === 'chime') {
-          // Clean 2-note harmonic save confirmation (135ms)
           [[587.33, 0], [880, 0.055]].forEach(([freq, delay]) => {
             const osc = ctx.createOscillator(), g = ctx.createGain();
             osc.type = 'triangle';
@@ -683,9 +695,15 @@
         if (card) { e.preventDefault(); openNewsUrl(card.dataset.newsUrl); }
       });
 
+      // Block background scroll bleed when dragging on sheet backdrop or sticky header
+      const backdrop = document.getElementById('sheetBackdrop');
+      backdrop.addEventListener('touchmove', (e) => {
+        if (!e.target.closest('.sheet-list')) e.preventDefault();
+      }, { passive: false });
+
       let anchorY = window.scrollY, isMini = false, rafPending = false;
       window.addEventListener('scroll', () => {
-        if (rafPending) return;
+        if (document.body.classList.contains('sheet-open') || rafPending) return;
         rafPending = true;
         requestAnimationFrame(() => {
           rafPending = false;
@@ -715,7 +733,7 @@
 
       let sx = 0, sy = 0, swiping = false;
       document.addEventListener('touchstart', (e) => {
-        if (e.target.closest('.bubble-nav, .sheet-panel, input, textarea')) return;
+        if (document.body.classList.contains('sheet-open') || e.target.closest('.bubble-nav, .sheet-panel, input, textarea')) return;
         sx = e.touches[0].clientX; sy = e.touches[0].clientY; swiping = true;
       }, { passive: true });
       document.addEventListener('touchend', (e) => {
@@ -795,9 +813,16 @@
         list.innerHTML = options.map(o => `<button class="sheet-opt ${String(o.value)===String(value)?'selected':''}" data-val="${esc(o.value)}"><div><div>${esc(o.label)}</div>${o.sub?`<div class="sheet-opt-sub">${esc(o.sub)}</div>`:''}</div>${CHECK_SVG}</button>`).join('');
         list.querySelectorAll('.sheet-opt').forEach(b => b.addEventListener('click', ()=>{ feedback('tick'); closeSheet(); onSelect(b.dataset.val); }));
       }
+      list.scrollTop = 0;
+      document.documentElement.classList.add('sheet-open');
+      document.body.classList.add('sheet-open');
       document.getElementById('sheetBackdrop').classList.add('open');
     }
-    function closeSheet() { document.getElementById('sheetBackdrop').classList.remove('open'); }
+    function closeSheet() {
+      document.getElementById('sheetBackdrop').classList.remove('open');
+      document.documentElement.classList.remove('sheet-open');
+      document.body.classList.remove('sheet-open');
+    }
 
     // ==================== BROKER HOLDINGS INTERACTIVE SHEET ====================
 
@@ -873,6 +898,8 @@
         return ra - rb;
       });
       else items.sort((a, b) => a.s.localeCompare(b.s));
+
+      listEl.scrollTop = 0;
 
       if (!items.length) {
         listEl.innerHTML = `<div class="empty-row">No matching trades in ${esc(brokerSheetState.name)}.</div>`;
@@ -987,7 +1014,6 @@
         html += `<div class="banner-card" id="meBanner"><div><div class="banner-title">${esc(todayData.monthLabel)} Wrap-Up</div><div class="banner-sub">Last day of month · log reflection</div></div><div class="banner-cta">Review</div></div>`;
       }
 
-      // Daily Affirmation + Two Glass Pills (Quote & WOTD)
       html += `
         <div class="section">
           <div class="card">
@@ -1015,7 +1041,6 @@
       }
       html += `</div>`;
 
-      // StockWatch Cockpit
       html += `
         <div class="section">
           <div class="section-head">
@@ -1444,7 +1469,7 @@
       html += `</div></div>`;
 
       html += `<div class="section"><div class="section-head"><div class="section-title">Month &amp; Quarter Reflections</div><div class="day-toggle"><button id="rmM" class="${reflMode==='monthly'?'active':''}">Monthly</button><button id="rmQ" class="${reflMode==='quarterly'?'active':''}">Quarterly</button></div></div><div class="box-card"><button type="button" class="picker-btn" id="rpBtn"><span>${esc(pOpt.label)}</span>${CHEV_SVG}</button><div class="rating-row">${[1,2,3,4,5].map(n=>`<button class="rate-btn rf-r ${reflDraft.rating===n?'active':''}" data-r="${n}">${n}</button>`).join('')}</div><input id="rfW" class="text-input" placeholder="Biggest win…" value="${esc(reflDraft.win)}" /><input id="rfL" class="text-input" placeholder="What didn't work / lesson…" value="${esc(reflDraft.lesson)}" /><textarea id="rfB" class="textarea-input" placeholder="Open reflection…">${esc(reflDraft.body)}</textarea><button class="btn btn-primary btn-full" id="rfSave">Save Reflection</button></div></div>`;
-      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Subtle glass ticks &amp; pops on taps</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div></div><div class="version-foot">2027 OS · Liquid Glass · v13</div></div>`;
+      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Subtle glass ticks &amp; pops on taps</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div></div><div class="version-foot">2027 OS · Liquid Glass · v13.1</div></div>`;
       document.getElementById('view').innerHTML = html;
 
       document.getElementById('rmM').onclick = ()=>{ feedback('tick'); reflMode='monthly'; reflPeriodKey=reflectionsData.defaultMonthKey||'2027-01'; loadReflDraft(reflPeriodKey); renderReview(); };
