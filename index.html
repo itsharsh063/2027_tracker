@@ -202,24 +202,32 @@
     .slip-row + .slip-row { border-top: 1px solid var(--border); }
     .slip-pct { font-weight: 700; font-variant-numeric: tabular-nums; } .slip-pct.low { color: var(--rose); } .slip-pct.ok { color: var(--green); }
 
-    /* Sticky Check-in Bar (GPU-animated lift when dock minimizes) */
+    /* Sticky Check-in Bar (Matching Frosted Liquid Glass) */
     .checkin-bar {
       position: fixed; left: 16px; right: 16px;
       bottom: calc(var(--dock-h) + 18px + env(safe-area-inset-bottom));
       height: var(--chkbar-h);
-      background: rgba(19, 27, 41, 0.94); backdrop-filter: blur(16px);
-      border: 1px solid #2A3A54; border-radius: 20px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(16, 24, 38, 0.38) 100%);
+      -webkit-backdrop-filter: blur(26px) saturate(190%) brightness(1.08);
+      backdrop-filter: blur(26px) saturate(190%) brightness(1.08);
+      border: 1px solid rgba(255, 255, 255, 0.17);
+      border-radius: 22px;
       padding: 0 14px 0 18px; display: none; align-items: center; justify-content: space-between;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); z-index: 30;
+      box-shadow:
+        0 12px 30px rgba(0, 0, 0, 0.45),
+        inset 0 1px 1px rgba(255, 255, 255, 0.28),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.25);
+      z-index: 30;
       will-change: transform;
       transform: translate3d(0, 0, 0);
       transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
     }
     body.has-checkin-bar .checkin-bar { display: flex; }
     body.dock-mini.has-checkin-bar .checkin-bar { transform: translate3d(0, 12px, 0); }
-    .summary-count { font-size: 12px; color: var(--muted); } .summary-earn { font-size: 15.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .summary-count { font-size: 12px; color: rgba(232, 238, 247, 0.72); }
+    .summary-earn { font-size: 15.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-    /* Apple-Grade GPU-Only Liquid Smooth Floating Bubble Dock */
+    /* Apple-Style Liquid Glass Floating Bubble Dock */
     .bubble-wrap {
       position: fixed; left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom));
       display: flex; justify-content: center; padding: 0 14px; pointer-events: none; z-index: 40;
@@ -228,9 +236,14 @@
       --idx: 0;
       position: relative; pointer-events: auto; width: 100%; max-width: 440px; height: 56px;
       padding: 4px; border-radius: 999px; touch-action: none;
-      background: rgba(19, 27, 41, 0.86); backdrop-filter: blur(22px) saturate(160%);
-      border: 1px solid rgba(132, 150, 176, 0.24);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 48%, rgba(14, 22, 36, 0.34) 100%);
+      -webkit-backdrop-filter: blur(28px) saturate(210%) brightness(1.12);
+      backdrop-filter: blur(28px) saturate(210%) brightness(1.12);
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      box-shadow:
+        0 16px 40px rgba(0, 0, 0, 0.50),
+        inset 0 1.2px 1px rgba(255, 255, 255, 0.34),
+        inset 0 -1px 1.5px rgba(0, 0, 0, 0.30);
       display: grid; grid-template-columns: repeat(4, 1fr);
       transform-origin: center bottom;
       will-change: transform;
@@ -239,33 +252,38 @@
     }
     body.dock-mini .bubble-nav {
       transform: translate3d(0, 4px, 0) scale(0.76, 0.78);
-      background: rgba(19, 27, 41, 0.76);
     }
     .bubble-thumb {
       position: absolute; top: 4px; bottom: 4px; left: 4px;
       width: calc((100% - 8px) / 4); border-radius: 999px;
-      background: linear-gradient(180deg, #1684E6 0%, var(--amex) 100%);
-      box-shadow: 0 4px 16px rgba(0, 111, 207, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      background: linear-gradient(180deg, rgba(77, 163, 255, 0.52) 0%, rgba(0, 111, 207, 0.42) 100%);
+      border: 1px solid rgba(155, 208, 255, 0.42);
+      box-shadow:
+        0 4px 18px rgba(0, 111, 207, 0.42),
+        inset 0 1px 1.5px rgba(255, 255, 255, 0.48),
+        inset 0 -1px 1px rgba(0, 45, 95, 0.35);
       will-change: transform;
       transform: translate3d(calc(var(--idx) * 100%), 0, 0);
       transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1); z-index: 0;
     }
     .nav-btn {
-      position: relative; z-index: 1; border: none; background: transparent; color: var(--muted);
+      position: relative; z-index: 1; border: none; background: transparent;
+      color: rgba(226, 235, 248, 0.68);
       font-family: inherit; font-size: 10.5px; font-weight: 600;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
       border-radius: 999px; cursor: pointer; transition: color 0.18s ease;
     }
     .nav-btn svg {
       width: 19px; height: 19px; stroke: currentColor; stroke-width: 1.9; fill: none;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
       will-change: transform;
       transform: translate3d(0, 0, 0) scale(1);
       transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .nav-btn span {
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
       will-change: transform, opacity;
-      transform: translate3d(0, 0, 0);
-      opacity: 1;
+      transform: translate3d(0, 0, 0); opacity: 1;
       transition: opacity 0.22s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
     body.dock-mini .nav-btn svg { transform: translate3d(0, 6px, 0) scale(1.24, 1.2); }
