@@ -54,6 +54,13 @@
     }
     body.has-checkin-bar { padding-bottom: calc(var(--dock-h) + var(--chkbar-h) + 42px + env(safe-area-inset-bottom)); }
 
+    /* Fluid GPU Directional Transitions (Pages & Lists) */
+    @keyframes slideFromRight { from { opacity: 0.25; transform: translate3d(26px, 0, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+    @keyframes slideFromLeft  { from { opacity: 0.25; transform: translate3d(-26px, 0, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+    @keyframes fadeIn { from { opacity: 0; transform: translate3d(0, -4px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+    .anim-right { animation: slideFromRight 0.23s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .anim-left  { animation: slideFromLeft  0.23s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
     header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
     .head-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     h1 { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -0.028em; }
@@ -75,8 +82,7 @@
       color: var(--text-soft); border-radius: 999px; height: 32px; width: 32px; padding: 0;
       display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit; font-size: 14px;
     }
-    .icon-btn svg { width: 15px; height: 15px; stroke: currentColor; stroke-width: 2; fill: none; }
-    .icon-btn:active { background: var(--glass-hover); }
+    .icon-btn:active { background: var(--glass-hover); transform: scale(0.94); }
     .head-actions { display: flex; align-items: center; gap: 7px; }
 
     .banner-card {
@@ -100,7 +106,7 @@
     .section { margin-bottom: 16px; }
     .section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 2px 9px 4px; }
     .section-title { font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin: 0 0 9px 4px; }
-    .section-head .section-title { margin: 0; }
+    .section-head .section-title { margin: 0; white-space: nowrap; }
     .sub-kicker {
       font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted);
       padding: 10px 14px 7px; background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--divider);
@@ -120,11 +126,10 @@
     }
     .box-card, .hist-card { padding: 15px; display: flex; flex-direction: column; gap: 11px; }
 
-    /* Compact Morning Pills: Affirmation Popup Pill + Quote/WOTD Pills */
+    /* Compact Morning Pills */
     .brief-kicker { font-size: 10px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin-bottom: 7px; display: flex; justify-content: space-between; align-items: center; }
     .affirm-pill {
-      width: 100%;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
       background: var(--glass); border: 1px solid var(--glass-border);
       box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255,255,255,0.15);
       border-radius: 999px; padding: 10px 15px; color: var(--text);
@@ -156,7 +161,6 @@
       box-shadow: var(--glass-shadow), var(--glass-rim);
       border-radius: 18px; padding: 14px 16px; animation: fadeIn .16s ease;
     }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
     .brief-quote { font-size: 14px; font-style: italic; line-height: 1.52; }
     .brief-author { font-size: 12px; color: var(--muted); margin-top: 6px; }
     .brief-word { font-size: 16.5px; font-weight: 700; color: var(--text); }
@@ -164,11 +168,25 @@
     .brief-meaning { font-size: 13.5px; color: var(--text-soft); margin-top: 4px; }
     .brief-example { font-size: 12.5px; color: var(--muted); margin-top: 6px; font-style: italic; }
 
-    /* StockWatch Glass Cockpit */
-    .sw-head-right { display: flex; align-items: center; gap: 7px; }
+    /* Apple Home-Screen Style StockWatch Search Pill + Eye Icon */
+    .sw-head-right { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .apple-search-pill {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      height: 26px; padding: 0 11px; border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.045) 100%);
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.18);
+      color: var(--text-soft); font-family: inherit; font-size: 11px; font-weight: 600;
+      letter-spacing: 0.01em; cursor: pointer; white-space: nowrap;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease, border-color 0.16s ease;
+    }
+    .apple-search-pill svg { width: 11.5px; height: 11.5px; stroke: currentColor; stroke-width: 2.3; fill: none; opacity: 0.85; }
+    .apple-search-pill:active { transform: scale(1.1); background: rgba(255,255,255,0.17); border-color: rgba(255,255,255,0.28); color: #fff; }
+    .apple-search-pill.launching { transform: scale(1.16); background: rgba(255,255,255,0.22); color: #fff; }
+
     .eye-btn {
       display: inline-flex; align-items: center; justify-content: center;
-      width: 26px; height: 26px; padding: 0;
+      width: 26px; height: 26px; padding: 0; flex-shrink: 0;
       border: 1px solid var(--glass-border); background: var(--glass);
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.14);
       color: var(--muted); border-radius: 999px; cursor: pointer;
@@ -176,12 +194,15 @@
     .eye-btn.masked { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.24); color: var(--text); }
     .eye-btn svg { width: 13px; height: 13px; stroke: currentColor; stroke-width: 2; fill: none; }
 
+    /* Compact Tappable Hero Tiles (Nifty 50 + Day P&L) */
     .sw-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
     .sw-tile {
       background: var(--glass); border: 1px solid var(--glass-border);
       box-shadow: var(--glass-shadow), var(--glass-rim);
-      border-radius: 18px; padding: 13px 14px; contain: layout style;
+      border-radius: 17px; padding: 11px 13px; contain: layout style;
+      cursor: pointer; transition: transform 0.14s ease, border-color 0.14s ease;
     }
+    .sw-tile:active { transform: scale(0.97); border-color: rgba(255,255,255,0.28); }
     .sw-tile.up {
       background: linear-gradient(155deg, rgba(52, 211, 153, 0.11) 0%, rgba(255, 255, 255, 0.032) 55%, rgba(255, 255, 255, 0.015) 100%);
       border-color: rgba(52, 211, 153, 0.22);
@@ -190,13 +211,13 @@
       background: linear-gradient(155deg, rgba(248, 113, 113, 0.11) 0%, rgba(255, 255, 255, 0.032) 55%, rgba(255, 255, 255, 0.015) 100%);
       border-color: rgba(248, 113, 113, 0.22);
     }
-    .sw-lbl { font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; }
-    .sw-val { font-size: 19px; font-weight: 700; margin-top: 5px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-    .sw-sub { font-size: 11.5px; margin-top: 3px; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .dma-pill { display: inline-block; margin-top: 6px; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; letter-spacing: .03em; font-variant-numeric: tabular-nums; }
-    .dma-pill.load { background: var(--green-soft); color: var(--green); border: 1px solid rgba(52,211,153,.35); }
-    .dma-pill.near { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(245,185,82,.3); }
-    .dma-pill.norm { background: rgba(255,255,255,.06); color: var(--muted); border: 1px solid rgba(255,255,255,.08); }
+    .sw-lbl { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+    .sw-val { font-size: 18px; font-weight: 700; margin-top: 4px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .sw-sub { font-size: 11px; margin-top: 3px; color: var(--muted); font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .dma-inline { font-size: 9.8px; font-weight: 700; padding: 1px 6px; border-radius: 999px; letter-spacing: .02em; }
+    .dma-inline.load { background: var(--green-soft); color: var(--green); border: 1px solid rgba(52,211,153,.35); }
+    .dma-inline.near { background: var(--amber-soft); color: var(--amber); }
+    .dma-inline.norm { background: rgba(255,255,255,.07); color: var(--muted); }
     .txt-up { color: var(--green); } .txt-down { color: var(--rose); } .txt-blue { color: var(--accent-text); } .txt-amber { color: var(--amber); }
 
     /* Interactive Broker Bubbles */
@@ -214,6 +235,37 @@
     .broker-pnl { font-size: 14px; font-weight: 700; margin-top: 4px; }
     .broker-pct { font-size: 10.5px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
 
+    /* Fluid Sliding-Pill Segmented Bars (StockWatch Tabs + Broker Sort Tabs + Chart Range) */
+    .sw-tabs, .bh-sorts, .ch-ranges {
+      --sidx: 0;
+      position: relative;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: var(--glass); border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+      border-radius: 999px; padding: 3px;
+    }
+    .sw-tabs { margin-bottom: 12px; }
+    .seg-thumb {
+      position: absolute; top: 3px; bottom: 3px; left: 3px;
+      width: calc((100% - 6px) / 4); border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.19) 0%, rgba(255,255,255,0.09) 100%);
+      border: 1px solid rgba(255,255,255,0.24);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.34);
+      will-change: transform;
+      transform: translate3d(calc(var(--sidx) * 100%), 0, 0);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 0; pointer-events: none;
+    }
+    .sw-tab, .bh-sort, .ch-range {
+      position: relative; z-index: 1;
+      border: none; background: transparent; color: var(--muted);
+      font-family: inherit; font-weight: 600; border-radius: 999px; cursor: pointer;
+      transition: color 0.18s ease;
+    }
+    .sw-tab { font-size: 12px; padding: 7px 4px; }
+    .bh-sort, .ch-range { font-size: 11px; padding: 6px 2px; }
+    .sw-tab.active, .bh-sort.active, .ch-range.active { color: #FFFFFF; }
+
     /* Broker Holdings & Global Search Sheet Controls */
     .bh-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; flex-shrink: 0; }
     .bh-stat { background: rgba(255,255,255,0.045); border: 1px solid var(--glass-border); border-radius: 13px; padding: 9px 11px; font-variant-numeric: tabular-nums; }
@@ -222,9 +274,6 @@
     .bh-controls { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; flex-shrink: 0; }
     .bh-search { background: rgba(255,255,255,0.055); border: 1px solid var(--glass-border); border-radius: 11px; padding: 9px 12px; color: var(--text); font-family: inherit; font-size: 13.5px; outline: none; width: 100%; }
     .bh-search::placeholder { color: var(--muted); }
-    .bh-sorts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: rgba(255,255,255,0.04); border: 1px solid var(--glass-border); border-radius: 999px; padding: 2px; }
-    .bh-sort { border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 600; padding: 6px 2px; border-radius: 999px; cursor: pointer; }
-    .bh-sort.active { background: rgba(255,255,255,0.16); color: #fff; }
     .bh-item { border-bottom: 1px solid var(--divider); }
     .bh-item:last-child { border-bottom: none; }
     .bh-detail { padding: 0 14px 12px; display: none; flex-direction: column; gap: 8px; background: rgba(255,255,255,0.02); }
@@ -240,10 +289,24 @@
       color: var(--text); border-radius: 999px; padding: 5px 11px;
       font-family: inherit; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap;
     }
-    .bh-pill-btn.info {
-      background: rgba(10, 122, 255, 0.16); border-color: rgba(110, 180, 255, 0.34); color: #8AC4FF;
-    }
+    .bh-pill-btn.info { background: rgba(10, 122, 255, 0.16); border-color: rgba(110, 180, 255, 0.34); color: #8AC4FF; }
     .bh-pill-btn:active { opacity: 0.78; }
+
+    /* Interactive Performance Chart Sheet (Nifty 50 & Day P&L) */
+    .ch-hero { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; padding: 0 2px; font-variant-numeric: tabular-nums; }
+    .ch-big { font-size: 24px; font-weight: 700; letter-spacing: -0.025em; }
+    .ch-delta { font-size: 12.5px; font-weight: 600; margin-top: 2px; }
+    .ch-date { font-size: 11.5px; color: var(--muted); text-align: right; }
+    .ch-box {
+      position: relative; background: rgba(255,255,255,0.035); border: 1px solid var(--glass-border);
+      border-radius: 16px; padding: 12px 10px 8px; margin-bottom: 10px; touch-action: none; user-select: none;
+    }
+    .ch-svg { width: 100%; height: 158px; display: block; overflow: visible; }
+    .ch-axis { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-top: 4px; padding: 0 2px; font-variant-numeric: tabular-nums; }
+    .ch-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .breadth-bar { display: flex; height: 8px; border-radius: 99px; overflow: hidden; background: rgba(255,255,255,0.08); gap: 2px; margin: 6px 0; }
+    .breadth-up { background: var(--green); border-radius: 3px; }
+    .breadth-dn { background: var(--rose); border-radius: 3px; }
 
     .sheet-head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 6px 10px; flex-shrink: 0; }
     .sheet-head-row .sheet-title { padding: 0; }
@@ -252,21 +315,6 @@
     .sheet-close-btn { border: none; background: rgba(255,255,255,0.09); color: var(--text-soft); border-radius: 999px; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; cursor: pointer; }
     .inspect-actions { display: flex; gap: 8px; margin-bottom: 10px; }
     .inspect-actions .bh-pill-btn { padding: 7px 13px; font-size: 12px; }
-
-    /* Neutral Smoked Glass Segmented Tabs */
-    .sw-tabs {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px;
-      background: var(--glass); border: 1px solid var(--glass-border);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
-      border-radius: 999px; padding: 3px; margin-bottom: 12px;
-    }
-    .sw-tab { border: 1px solid transparent; background: transparent; color: var(--muted); font-family: inherit; font-size: 12px; font-weight: 600; padding: 7px 4px; border-radius: 999px; cursor: pointer; }
-    .sw-tab.active {
-      background: linear-gradient(180deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.09) 100%);
-      border-color: rgba(255,255,255,0.22);
-      box-shadow: 0 2px 8px rgba(0,0,0,0.26), inset 0 1px 0 rgba(255,255,255,0.34);
-      color: #FFFFFF;
-    }
 
     .stk-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; cursor: pointer; }
     .stk-row + .stk-row { border-top: 1px solid var(--divider); }
@@ -465,29 +513,39 @@
     body.dock-mini .nav-btn span { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.8); }
     .nav-btn.active { color: #FFFFFF; font-weight: 700; }
 
-    /* Expandable Full-Screen + Swipe-to-Close Bottom-Sheet Modal */
+    /* Zero-Jitter GPU-Only Bottom Sheet (Never Animates Height!) */
     .sheet-backdrop {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 100;
-      opacity: 0; pointer-events: none; transition: opacity .18s ease;
+      opacity: 0; pointer-events: none; transition: opacity .2s ease;
       display: flex; align-items: flex-end; overscroll-behavior: contain;
     }
     .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
     .sheet-panel {
-      width: 100%; max-height: 82vh; max-height: 82dvh;
+      width: 100%; max-height: 82dvh;
       background: linear-gradient(180deg, #1A1D24 0%, #111318 100%);
       border-top: 1px solid rgba(255, 255, 255, 0.18);
       box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.24);
       border-radius: 24px 24px 0 0; padding: 10px 14px calc(22px + env(safe-area-inset-bottom));
+      will-change: transform;
       transform: translate3d(0, 100%, 0);
-      transition: transform .26s cubic-bezier(0.22, 1, 0.36, 1), max-height .28s cubic-bezier(0.22, 1, 0.36, 1), height .28s cubic-bezier(0.22, 1, 0.36, 1), border-radius .24s ease;
+      transition: transform .28s cubic-bezier(0.22, 1, 0.36, 1), border-radius .2s ease;
       display: flex; flex-direction: column; overscroll-behavior: contain;
     }
     .sheet-backdrop.open .sheet-panel { transform: translate3d(0, 0, 0); }
-    .sheet-panel.sheet-full {
+
+    /* Expandable sheets live at fixed 100dvh and slide smoothly via GPU translate3d only */
+    .sheet-panel.expandable {
       height: 100vh; height: 100dvh; max-height: 100vh; max-height: 100dvh;
+    }
+    .sheet-backdrop.open .sheet-panel.expandable { transform: translate3d(0, 15vh, 0); }
+    .sheet-backdrop.open .sheet-panel.expandable.sheet-full {
+      transform: translate3d(0, 0, 0);
       border-radius: 0; border-top-color: transparent;
       padding-top: calc(12px + env(safe-area-inset-top));
     }
+    .sheet-panel.expandable .sheet-list { padding-bottom: calc(18vh + 24px); }
+    .sheet-panel.expandable.sheet-full .sheet-list { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+
     .sheet-handle-zone { padding: 2px 0 10px; flex-shrink: 0; cursor: grab; }
     .sheet-handle { width: 40px; height: 4px; border-radius: 99px; background: rgba(255,255,255,0.24); margin: 0 auto; }
     .sheet-title { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 0 6px 10px; flex-shrink: 0; }
@@ -552,9 +610,11 @@
 
   <script>
     const API_URL = 'https://tracker-2027-proxy.dtu-harsh.workers.dev/api';
-    const CACHE_KEY = 'tracker_2027_v14_cache', FONT_KEY = 'tracker_2027_v8_font', PRIV_KEY = 'tracker_2027_hide_money', SOUND_KEY = 'tracker_2027_sound';
+    const CACHE_KEY = 'tracker_2027_v15_cache', FONT_KEY = 'tracker_2027_v8_font', PRIV_KEY = 'tracker_2027_hide_money', SOUND_KEY = 'tracker_2027_sound';
     const TABS = ['today', 'tasks', 'checkin', 'review'];
+    const SW_TABS = ['movers', 'radar', 'abcd', 'news'];
     const BH_SORTS = ['day', 'overall', 'target', 'alpha'];
+    const NIFTY_RANGES = [{ k: '1M', n: 22 }, { k: '3M', n: 65 }, { k: '6M', n: 130 }, { k: '1Y', n: 260 }];
     const CAP_COLORS = { Large: '#6EB4FF', Mid: '#2DD4BF', Small: '#F5B952', Micro: '#B69DF8', Other: '#8E98A8' };
     const FONT_PRESETS = [
       { id: 'jakarta', label: 'Plus Jakarta Sans', sub: 'Default', css: '"Plus Jakarta Sans", -apple-system, sans-serif' },
@@ -581,7 +641,7 @@
     let soundOn = localStorage.getItem(SOUND_KEY) !== '0';
     applyFont(currentFontId);
 
-    // ==================== V14 LAYERED MICRO-ACOUSTIC ENGINE ====================
+    // ==================== LAYERED MICRO-ACOUSTIC ENGINE ====================
     let audioCtx = null, noiseBuf = null, lastSoundAt = 0;
     function getAudioCtx() {
       try {
@@ -614,7 +674,6 @@
       try {
         const t = ctx.currentTime;
         if (kind === 'tick') {
-          // Layered mechanical glass click: 6ms filtered transient + woody harmonic ping
           const src = ctx.createBufferSource(); src.buffer = getNoiseBuffer(ctx);
           const flt = ctx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.setValueAtTime(2400, t); flt.Q.setValueAtTime(2.6, t);
           const ng = ctx.createGain(); ng.gain.setValueAtTime(0.055, t); ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.011);
@@ -630,7 +689,6 @@
           osc.connect(g); g.connect(ctx.destination);
           osc.start(t); osc.stop(t + 0.028);
         } else if (kind === 'swipe') {
-          // Airy glass glide for tab/sort swipes
           const osc = ctx.createOscillator(), g = ctx.createGain();
           osc.type = 'sine';
           osc.frequency.setValueAtTime(540, t);
@@ -641,7 +699,6 @@
           osc.connect(g); g.connect(ctx.destination);
           osc.start(t); osc.stop(t + 0.036);
         } else if (kind === 'pop') {
-          // Warm marimba-glass upward pop (fundamental + octave shimmer)
           [[390, 680, 0.052, 'sine'], [780, 1360, 0.018, 'triangle']].forEach(([f1, f2, amp, type]) => {
             const osc = ctx.createOscillator(), g = ctx.createGain();
             osc.type = type;
@@ -654,7 +711,6 @@
             osc.start(t); osc.stop(t + 0.056);
           });
         } else if (kind === 'unpop') {
-          // Soft damped low release
           const osc = ctx.createOscillator(), g = ctx.createGain();
           osc.type = 'sine';
           osc.frequency.setValueAtTime(380, t);
@@ -665,7 +721,6 @@
           osc.connect(g); g.connect(ctx.destination);
           osc.start(t); osc.stop(t + 0.04);
         } else if (kind === 'chime') {
-          // Warm C5 -> G5 crystal bell confirmation
           [[523.25, 0, 0.045], [783.99, 0.06, 0.048], [1567.98, 0.06, 0.014]].forEach(([freq, delay, amp]) => {
             const osc = ctx.createOscillator(), g = ctx.createGain();
             osc.type = 'sine';
@@ -696,10 +751,12 @@
     let openMindPill = null;
     let swTab = 'movers', newsArticles = null, newsLoading = false;
     let reflMode = params.get('rtype') === 'quarterly' ? 'quarterly' : 'monthly', reflPeriodKey = '', reflDraft = null;
-    let sheetMode = ''; // '' | 'broker' | 'search' | 'affirm' | 'news' | 'select'
+    let sheetMode = ''; // '' | 'broker' | 'search' | 'affirm' | 'news' | 'nifty' | 'pnl' | 'select'
     let sheetExpandable = false;
     let brokerSheetState = { name: '', sort: 'day', query: '', expandedIdx: -1 };
     let searchState = { query: '', expandedIdx: -1 };
+    let niftyChartRangeIdx = 1; // default 3M
+    let pnlChartMetric = 'ov'; // 'ov' | 'dp'
 
     function resolveTab() {
       const t = (params.get('tab') || '').toLowerCase();
@@ -770,7 +827,14 @@
       `;
     }
 
-    // ==================== GESTURES: DOCK, PAGE SWIPE, FULL-SCREEN SHEET & SWIPE SORT ====================
+    function animateEl(el, dir) {
+      if (!el || !dir) return;
+      el.classList.remove('anim-right', 'anim-left');
+      void el.offsetWidth;
+      el.classList.add(dir > 0 ? 'anim-right' : 'anim-left');
+    }
+
+    // ==================== GESTURES (ZERO-JITTER GPU SHEET + FLUID SWIPES) ====================
 
     function setupGestures() {
       document.addEventListener('click', (e) => {
@@ -782,23 +846,29 @@
       const panel = document.getElementById('sheetPanel');
       const sheetList = document.getElementById('sheetList');
 
-      // Auto-expand Broker/Search sheets to full screen when scrolling the list
+      // GPU-only full-screen expansion when scrolling list (zero height reflow!)
+      let listScrollRaf = false;
       sheetList.addEventListener('scroll', () => {
-        if (!sheetExpandable) return;
-        if (sheetList.scrollTop > 18 && !panel.classList.contains('sheet-full')) {
-          panel.classList.add('sheet-full');
-        }
+        if (!sheetExpandable || listScrollRaf) return;
+        listScrollRaf = true;
+        requestAnimationFrame(() => {
+          listScrollRaf = false;
+          if (sheetList.scrollTop > 14 && !panel.classList.contains('sheet-full')) {
+            panel.classList.add('sheet-full');
+          }
+        });
       }, { passive: true });
 
-      // Sheet drag-down-to-close + horizontal swipe between sort tabs (Day % -> Overall % -> Target -> A-Z)
-      let psx = 0, psy = 0, lastDy = 0, fromList = false, startAtTop = false, draggingClose = false, trackingSheet = false;
+      // Sheet drag-down-to-close + horizontal swipe for Broker Sort Tabs & Nifty Chart Ranges
+      let psx = 0, psy = 0, baseOffsetPx = 0, lastDy = 0, startAtTop = false, draggingClose = false, trackingSheet = false;
       panel.addEventListener('touchstart', (e) => {
-        if (!backdrop.classList.contains('open') || e.target.closest('input, textarea')) { trackingSheet = false; return; }
+        if (!backdrop.classList.contains('open') || e.target.closest('input, textarea, .ch-box')) { trackingSheet = false; return; }
         psx = e.touches[0].clientX;
         psy = e.touches[0].clientY;
         lastDy = 0;
-        fromList = Boolean(e.target.closest('.sheet-list'));
+        const fromList = Boolean(e.target.closest('.sheet-list'));
         startAtTop = !fromList || sheetList.scrollTop <= 1;
+        baseOffsetPx = (sheetExpandable && !panel.classList.contains('sheet-full')) ? Math.round(window.innerHeight * 0.15) : 0;
         draggingClose = false;
         trackingSheet = true;
       }, { passive: true });
@@ -808,6 +878,13 @@
         const dx = e.touches[0].clientX - psx;
         const dy = e.touches[0].clientY - psy;
 
+        // Dragging up on handle expands to full screen smoothly
+        if (!draggingClose && dy < -28 && sheetExpandable && !panel.classList.contains('sheet-full') && Math.abs(dy) > Math.abs(dx) * 1.4) {
+          panel.classList.add('sheet-full');
+          trackingSheet = false;
+          return;
+        }
+        // Dragging down from top follows finger 1:1 on GPU
         if (!draggingClose && dy > 10 && startAtTop && Math.abs(dy) > Math.abs(dx) * 1.25) {
           draggingClose = true;
           panel.style.transition = 'none';
@@ -815,7 +892,7 @@
         if (draggingClose) {
           e.preventDefault();
           lastDy = Math.max(0, dy);
-          panel.style.transform = `translate3d(0, ${lastDy}px, 0)`;
+          panel.style.transform = `translate3d(0, ${baseOffsetPx + lastDy}px, 0)`;
         }
       }, { passive: false });
 
@@ -825,7 +902,7 @@
         if (draggingClose) {
           draggingClose = false;
           panel.style.transition = '';
-          if (lastDy > 90) {
+          if (lastDy > 88) {
             panel.style.transform = '';
             feedback('unpop');
             closeSheet();
@@ -834,14 +911,22 @@
           }
           return;
         }
-        if (sheetMode === 'broker' && e.changedTouches[0]) {
+        if (e.changedTouches[0]) {
           const dx = e.changedTouches[0].clientX - psx;
           const dy = e.changedTouches[0].clientY - psy;
-          if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-            const cur = BH_SORTS.indexOf(brokerSheetState.sort);
-            const next = dx < 0 ? cur + 1 : cur - 1;
-            if (next >= 0 && next < BH_SORTS.length) {
-              setBrokerSort(BH_SORTS[next], 'swipe');
+          if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+            const dir = dx < 0 ? 1 : -1;
+            if (sheetMode === 'broker') {
+              const cur = BH_SORTS.indexOf(brokerSheetState.sort);
+              const next = cur + dir;
+              if (next >= 0 && next < BH_SORTS.length) setBrokerSort(BH_SORTS[next], 'swipe', dir);
+            } else if (sheetMode === 'nifty') {
+              const next = niftyChartRangeIdx + dir;
+              if (next >= 0 && next < NIFTY_RANGES.length) {
+                niftyChartRangeIdx = next;
+                feedback('swipe');
+                renderNiftyChartSheet(dir);
+              }
             }
           }
         }
@@ -869,18 +954,24 @@
         });
       }, { passive: true });
 
+      // Fluid finger-slide across bottom dock
       const nav = document.getElementById('bubbleNav');
       let dockDragging = false;
       const pickDockTab = (clientX) => {
         const rect = nav.getBoundingClientRect();
         const ratio = Math.max(0, Math.min(0.999, (clientX - rect.left) / rect.width));
         const idx = Math.floor(ratio * TABS.length);
-        if (TABS[idx] && TABS[idx] !== activeTab) { feedback('swipe'); switchTab(TABS[idx]); }
+        if (TABS[idx] && TABS[idx] !== activeTab) {
+          const dir = idx > TABS.indexOf(activeTab) ? 1 : -1;
+          feedback('swipe');
+          switchTab(TABS[idx], false, dir);
+        }
       };
       nav.addEventListener('touchstart', () => { dockDragging = true; }, { passive: true });
       nav.addEventListener('touchmove', (e) => { if (dockDragging && e.touches[0]) pickDockTab(e.touches[0].clientX); }, { passive: true });
       nav.addEventListener('touchend', () => { dockDragging = false; }, { passive: true });
 
+      // Horizontal page swipe between main tabs (with directional slide)
       let sx = 0, sy = 0, swiping = false;
       document.addEventListener('touchstart', (e) => {
         if (document.body.classList.contains('sheet-open') || e.target.closest('.bubble-nav, .sheet-panel, input, textarea')) return;
@@ -891,15 +982,20 @@
         swiping = false;
         const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
         if (Math.abs(dx) > 68 && Math.abs(dx) > Math.abs(dy) * 1.6) {
-          const cur = TABS.indexOf(activeTab), next = dx < 0 ? cur + 1 : cur - 1;
-          if (next >= 0 && next < TABS.length) { feedback('swipe'); switchTab(TABS[next]); }
+          const dir = dx < 0 ? 1 : -1;
+          const cur = TABS.indexOf(activeTab), next = cur + dir;
+          if (next >= 0 && next < TABS.length) { feedback('swipe'); switchTab(TABS[next], false, dir); }
         }
       }, { passive: true });
     }
 
     async function boot() {
       if (!tg || !tg.initData) { document.getElementById('boot').innerHTML = '<div class="center-box">Open from Telegram bot.</div>'; return; }
-      TABS.forEach(k => document.getElementById('tab'+k[0].toUpperCase()+k.slice(1)).addEventListener('click', ()=>{ feedback('tick'); switchTab(k); }));
+      TABS.forEach(k => document.getElementById('tab'+k[0].toUpperCase()+k.slice(1)).addEventListener('click', ()=>{
+        if (k === activeTab) return;
+        const dir = TABS.indexOf(k) > TABS.indexOf(activeTab) ? 1 : -1;
+        feedback('tick'); switchTab(k, false, dir);
+      }));
       document.getElementById('saveBtn').addEventListener('click', submitCheckinForm);
       document.getElementById('sheetBackdrop').addEventListener('click', e => { if (e.target.id==='sheetBackdrop') { feedback('unpop'); closeSheet(); } });
       document.getElementById('sheetCloseBtn').addEventListener('click', () => { feedback('unpop'); closeSheet(); });
@@ -911,7 +1007,7 @@
         statusData = cached.status; reviewData = cached.review; reflectionsData = cached.reflections || {entries:{}};
         checkinByDate[checkinData.dateStr] = checkinData; initRefl();
         document.getElementById('boot').style.display='none'; document.getElementById('shell').style.display='block';
-        switchTab(activeTab);
+        switchTab(activeTab, false, 0);
       }
 
       try {
@@ -923,8 +1019,8 @@
         syncState = 'done'; saveCache();
         if (document.getElementById('shell').style.display==='none') {
           document.getElementById('boot').style.display='none'; document.getElementById('shell').style.display='block';
-          switchTab(activeTab);
-        } else if (!(activeTab==='checkin' && checkinDirty)) switchTab(activeTab, true);
+          switchTab(activeTab, false, 0);
+        } else if (!(activeTab==='checkin' && checkinDirty)) switchTab(activeTab, true, 0);
       } catch(err) {
         syncState='done';
         if (document.getElementById('shell').style.display==='none') document.getElementById('boot').innerHTML='<div class="center-box">'+esc(err.message)+'</div>';
@@ -941,7 +1037,7 @@
     }
     function syncHtml() { return `<div class="sync-dot ${syncState==='done'?'done':''}"><span class="dot"></span><span>${syncState==='done'?'Synced':'Syncing…'}</span></div>`; }
 
-    function switchTab(tab, keepScroll) {
+    function switchTab(tab, keepScroll, dir) {
       activeTab = tab; const y = keepScroll ? window.scrollY : 0;
       document.getElementById('bubbleNav').style.setProperty('--idx', Math.max(0, TABS.indexOf(tab)));
       TABS.forEach(k => document.getElementById('tab'+k[0].toUpperCase()+k.slice(1)).classList.toggle('active', k===tab));
@@ -951,6 +1047,7 @@
       else if (tab==='tasks') renderTasks();
       else if (tab==='checkin') renderCheckin();
       else renderReview();
+      if (dir) animateEl(document.getElementById('view'), dir);
       window.scrollTo(0, keepScroll ? y : 0);
     }
 
@@ -958,6 +1055,7 @@
       sheetMode = mode || 'select';
       sheetExpandable = Boolean(expandable);
       const panel = document.getElementById('sheetPanel');
+      panel.classList.toggle('expandable', sheetExpandable);
       panel.classList.remove('sheet-full');
       panel.style.transform = '';
       document.getElementById('sheetTitle').textContent = title;
@@ -979,7 +1077,7 @@
       sheetMode = '';
       sheetExpandable = false;
       const panel = document.getElementById('sheetPanel');
-      panel.classList.remove('sheet-full');
+      panel.classList.remove('sheet-full', 'expandable');
       panel.style.transform = '';
       document.getElementById('sheetBackdrop').classList.remove('open');
       document.documentElement.classList.remove('sheet-open');
@@ -996,14 +1094,285 @@
       });
     }
 
+    // ==================== INTERACTIVE PERFORMANCE CHARTS (NIFTY 50 & DAY P&L) ====================
+
+    function buildInteractiveChartSvg({ points, refLine, color, gradId }) {
+      const W = 320, H = 152, padX = 4, padY = 12;
+      const vals = points.map(p => p.v);
+      if (refLine && refLine.v) vals.push(refLine.v);
+      let minV = Math.min.apply(null, vals), maxV = Math.max.apply(null, vals);
+      if (maxV - minV < 0.001) { maxV += 1; minV -= 1; }
+      const range = maxV - minV;
+      const coords = points.map((p, i) => ({
+        x: padX + (points.length > 1 ? (i / (points.length - 1)) * (W - padX * 2) : (W - padX * 2) / 2),
+        y: padY + (1 - (p.v - minV) / range) * (H - padY * 2),
+        label: p.l, val: p.v
+      }));
+      const poly = coords.map(c => c.x.toFixed(1) + ',' + c.y.toFixed(1)).join(' ');
+      const area = `${coords[0].x.toFixed(1)},${H} ${poly} ${coords[coords.length-1].x.toFixed(1)},${H}`;
+      let refSvg = '';
+      if (refLine && refLine.v >= minV && refLine.v <= maxV) {
+        const ry = (padY + (1 - (refLine.v - minV) / range) * (H - padY * 2)).toFixed(1);
+        refSvg = `
+          <line x1="${padX}" y1="${ry}" x2="${W - padX}" y2="${ry}" stroke="#F5B952" stroke-opacity="0.65" stroke-width="1.2" stroke-dasharray="4 4"/>
+          <text x="${W - padX - 2}" y="${Math.max(10, Number(ry) - 4)}" text-anchor="end" fill="#F5B952" font-size="9.5" font-weight="700">${esc(refLine.label)}</text>
+        `;
+      }
+      const last = coords[coords.length - 1];
+      const svg = `
+        <svg class="ch-svg" id="chSvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${color}" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="${color}" stop-opacity="0.01"/>
+            </linearGradient>
+          </defs>
+          ${refSvg}
+          <polygon points="${area}" fill="url(#${gradId})"/>
+          <polyline fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${poly}"/>
+          <line id="chGuide" x1="${last.x.toFixed(1)}" y1="4" x2="${last.x.toFixed(1)}" y2="${H}" stroke="rgba(255,255,255,0.28)" stroke-width="1" stroke-dasharray="3 3" style="opacity:0;"/>
+          <circle id="chDot" cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="4.5" fill="${color}" stroke="#07080A" stroke-width="2"/>
+        </svg>
+      `;
+      return { svg, coords };
+    }
+
+    function wireChartScrub(boxId, coords, onPoint, onReset) {
+      const box = document.getElementById(boxId);
+      if (!box || !coords.length) return;
+      const dot = document.getElementById('chDot');
+      const guide = document.getElementById('chGuide');
+      let lastIdx = -1;
+      const updateFromX = (clientX) => {
+        const rect = box.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        const idx = Math.round(ratio * (coords.length - 1));
+        if (idx === lastIdx) return;
+        lastIdx = idx;
+        const c = coords[idx];
+        if (dot) { dot.setAttribute('cx', c.x.toFixed(1)); dot.setAttribute('cy', c.y.toFixed(1)); }
+        if (guide) { guide.setAttribute('x1', c.x.toFixed(1)); guide.setAttribute('x2', c.x.toFixed(1)); guide.style.opacity = '1'; }
+        onPoint(c, idx);
+      };
+      box.addEventListener('touchstart', (e) => { if (e.touches[0]) { e.stopPropagation(); updateFromX(e.touches[0].clientX); } }, { passive: true });
+      box.addEventListener('touchmove', (e) => { if (e.touches[0]) { e.stopPropagation(); e.preventDefault(); updateFromX(e.touches[0].clientX); } }, { passive: false });
+      box.addEventListener('touchend', () => {
+        lastIdx = -1;
+        const last = coords[coords.length - 1];
+        if (dot) { dot.setAttribute('cx', last.x.toFixed(1)); dot.setAttribute('cy', last.y.toFixed(1)); }
+        if (guide) guide.style.opacity = '0';
+        onReset();
+      }, { passive: true });
+    }
+
+    function openNiftyChartSheet() {
+      const n = stocksData && stocksData.nifty;
+      if (!n || !n.series || n.series.length < 2) {
+        showToast('Tap ↻ on Today to load Nifty chart');
+        return;
+      }
+      const stickyHtml = `
+        <div class="ch-ranges" id="niftyRanges" style="--sidx:${niftyChartRangeIdx};margin-bottom:10px;">
+          <div class="seg-thumb" aria-hidden="true"></div>
+          ${NIFTY_RANGES.map((r, i) => `<button class="ch-range ${i===niftyChartRangeIdx?'active':''}" data-ridx="${i}">${r.k}</button>`).join('')}
+        </div>
+      `;
+      openSheet({ title: 'NIFTY 50 · Performance', mode: 'nifty', expandable: false, stickyHtml, customHtml: '' });
+      document.querySelectorAll('#niftyRanges .ch-range').forEach(btn => btn.addEventListener('click', () => {
+        const next = Number(btn.dataset.ridx);
+        if (next === niftyChartRangeIdx) return;
+        const dir = next > niftyChartRangeIdx ? 1 : -1;
+        niftyChartRangeIdx = next;
+        feedback('tick');
+        renderNiftyChartSheet(dir);
+      }));
+      renderNiftyChartSheet(0);
+    }
+
+    function renderNiftyChartSheet(dir) {
+      const n = stocksData.nifty;
+      const bar = document.getElementById('niftyRanges');
+      if (bar) {
+        bar.style.setProperty('--sidx', niftyChartRangeIdx);
+        bar.querySelectorAll('.ch-range').forEach((b, i) => b.classList.toggle('active', i === niftyChartRangeIdx));
+      }
+      const spec = NIFTY_RANGES[niftyChartRangeIdx] || NIFTY_RANGES[1];
+      const raw = n.series.slice(-spec.n);
+      const pts = raw.map(p => ({ l: p[0], v: Number(p[1]) }));
+      const firstV = pts[0].v, lastV = pts[pts.length - 1].v;
+      const diff = lastV - firstV, diffPct = firstV > 0 ? ((diff / firstV) * 100) : 0;
+      const isUp = diff >= 0;
+      const color = isUp ? '#34D399' : '#F87171';
+
+      const { svg, coords } = buildInteractiveChartSvg({
+        points: pts,
+        refLine: n.dma200 ? { v: n.dma200, label: '200 DMA · ' + fmtNum(n.dma200) } : null,
+        color,
+        gradId: 'nifGrad'
+      });
+
+      const listEl = document.getElementById('sheetList');
+      listEl.innerHTML = `
+        <div id="chWrap">
+          <div class="ch-hero">
+            <div>
+              <div class="ch-big" id="chVal">${fmtNum(n.price)}</div>
+              <div class="ch-delta ${isUp?'txt-up':'txt-down'}" id="chDelta">${isUp?'▲ +':'▼ '}${Math.abs(diffPct).toFixed(2)}% (${spec.k})</div>
+            </div>
+            <div class="ch-date" id="chDate">Scrub chart<br>${esc(pts[0].l)} – ${esc(pts[pts.length-1].l)}</div>
+          </div>
+          <div class="ch-box" id="niftyChartBox">
+            ${svg}
+            <div class="ch-axis"><span>${esc(pts[0].l)}</span><span>${esc(pts[Math.floor(pts.length/2)].l)}</span><span>${esc(pts[pts.length-1].l)}</span></div>
+          </div>
+          <div class="ch-stats">
+            <div class="bh-cell"><div class="bh-c-lbl">200 DMA</div><div class="bh-c-val ${n.below200?'txt-up':''}">${n.dma200 ? fmtNum(n.dma200) : '—'}</div></div>
+            <div class="bh-cell"><div class="bh-c-lbl">1Y High</div><div class="bh-c-val">${n.high1Y ? fmtNum(n.high1Y) : '—'}</div></div>
+            <div class="bh-cell"><div class="bh-c-lbl">1Y Low</div><div class="bh-c-val">${n.low1Y ? fmtNum(n.low1Y) : '—'}</div></div>
+          </div>
+          ${n.below200 ? `<div class="rule-note" style="color:var(--green);border-color:rgba(52,211,153,0.35);">Rule triggered: Nifty is ${n.dist200Pct}% below 200 DMA — Bhar lo zone active.</div>` : `<div class="rule-note">Nifty is +${n.dist200Pct}% above its 200 DMA (${fmtNum(n.dma200)}).</div>`}
+        </div>
+      `;
+      if (dir) animateEl(document.getElementById('chWrap'), dir);
+
+      wireChartScrub('niftyChartBox', coords, (c) => {
+        const dPct = firstV > 0 ? ((c.val - firstV) / firstV) * 100 : 0;
+        document.getElementById('chVal').textContent = fmtNum(c.val);
+        const de = document.getElementById('chDelta');
+        de.textContent = (dPct >= 0 ? '▲ +' : '▼ ') + Math.abs(dPct).toFixed(2) + '% since ' + pts[0].l;
+        de.className = 'ch-delta ' + (dPct >= 0 ? 'txt-up' : 'txt-down');
+        document.getElementById('chDate').innerHTML = esc(c.label) + '<br>Close';
+      }, () => {
+        document.getElementById('chVal').textContent = fmtNum(n.price);
+        const de = document.getElementById('chDelta');
+        de.textContent = (isUp ? '▲ +' : '▼ ') + Math.abs(diffPct).toFixed(2) + '% (' + spec.k + ')';
+        de.className = 'ch-delta ' + (isUp ? 'txt-up' : 'txt-down');
+        document.getElementById('chDate').innerHTML = 'Scrub chart<br>' + esc(pts[0].l) + ' – ' + esc(pts[pts.length-1].l);
+      });
+    }
+
+    function openPnlChartSheet() {
+      const sw = stocksData;
+      if (!sw || !sw.summary) return;
+      openSheet({ title: 'Portfolio · Performance', mode: 'pnl', expandable: true, customHtml: '' });
+      renderPnlChartSheet();
+    }
+
+    function renderPnlChartSheet() {
+      const sw = stocksData, s = sw.summary;
+      const hist = sw.portHist || [];
+      const dayUp = s.dayPnl >= 0, ovUp = (s.totalGainPct || 0) >= 0;
+      const totMoves = Math.max((s.upCount || 0) + (s.downCount || 0), 1);
+      const upBarPct = Math.round(((s.upCount || 0) / totMoves) * 100);
+
+      let chartBlock = '';
+      let chartCoords = [];
+      if (hist.length >= 2) {
+        const isOv = pnlChartMetric === 'ov';
+        const pts = hist.map(h => ({ l: h.d.slice(5), v: Number(isOv ? h.ov : h.dp) }));
+        const last = pts[pts.length - 1].v;
+        const color = last >= 0 ? '#34D399' : '#F87171';
+        const built = buildInteractiveChartSvg({ points: pts, refLine: { v: 0, label: '0%' }, color, gradId: 'pnlGrad' });
+        chartCoords = built.coords;
+        chartBlock = `
+          <div class="box-card" style="margin-bottom:10px;">
+            <div class="brief-kicker" style="margin:0;">
+              <span>Daily Snapshot Trend (${hist.length}d)</span>
+              <div class="day-toggle">
+                <button id="pmOv" class="${isOv?'active':''}">Overall %</button>
+                <button id="pmDp" class="${!isOv?'active':''}">Day %</button>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;font-variant-numeric:tabular-nums;">
+              <div id="pChVal" style="font-size:18px;font-weight:700;" class="${last>=0?'txt-up':'txt-down'}">${last>=0?'+':''}${last.toFixed(2)}%</div>
+              <div id="pChDate" style="font-size:11px;color:var(--muted);">${esc(hist[hist.length-1].d)}</div>
+            </div>
+            <div class="ch-box" id="pnlChartBox" style="margin-bottom:0;">
+              ${built.svg}
+              <div class="ch-axis"><span>${esc(pts[0].l)}</span><span>${esc(pts[pts.length-1].l)}</span></div>
+            </div>
+          </div>
+        `;
+      } else {
+        chartBlock = `<div class="rule-note" style="margin:0 0 10px;">Daily snapshot tracker armed — Day 1 logged today (${hist[0] ? esc(hist[0].d) : 'today'}). Your multi-day portfolio curve builds automatically every trading day.</div>`;
+      }
+
+      const upList = sw.impactUp || [];
+      const dnList = sw.impactDown || [];
+
+      const listEl = document.getElementById('sheetList');
+      listEl.innerHTML = `
+        <div class="bh-summary" style="margin-bottom:10px;">
+          <div class="bh-stat">
+            <div class="bh-stat-lbl">Today</div>
+            <div class="bh-stat-val ${dayUp?'txt-up':'txt-down'}">${hideMoney ? ((dayUp?'+':'') + s.dayPct.toFixed(2) + '%') : (fmtMoneySigned(s.dayPnl) + ' (' + (dayUp?'+':'') + s.dayPct.toFixed(2) + '%)')}</div>
+          </div>
+          <div class="bh-stat">
+            <div class="bh-stat-lbl">Overall Return</div>
+            <div class="bh-stat-val ${ovUp?'txt-up':'txt-down'}">${ovUp?'+':''}${(s.totalGainPct||0).toFixed(2)}%</div>
+          </div>
+        </div>
+        ${chartBlock}
+        <div class="box-card" style="margin-bottom:10px;">
+          <div class="brief-kicker" style="margin:0;"><span>Today's Breadth</span><span style="color:var(--text-soft);">${s.upCount}↑ · ${s.downCount}↓</span></div>
+          <div class="breadth-bar"><div class="breadth-up" style="width:${upBarPct}%;"></div><div class="breadth-dn" style="width:${100 - upBarPct}%;"></div></div>
+          <div class="broker-strip" style="margin:4px 0 0;">
+            ${(sw.brokers || []).map(b => {
+              const u = b.dayPnl >= 0;
+              return `<div class="bh-cell"><div class="bh-c-lbl">${esc(b.name)}</div><div class="bh-c-val ${u?'txt-up':'txt-down'}">${hideMoney ? ((u?'+':'') + b.dayPct.toFixed(2) + '%') : fmtMoneySigned(b.dayPnl)}</div></div>`;
+            }).join('')}
+          </div>
+        </div>
+        ${(upList.length || dnList.length) ? `
+          <div class="card">
+            ${upList.length ? `<div class="sub-kicker"><span>Biggest Positive Impact</span></div>` + upList.map(x => `<div class="stk-row" data-p-sym="${esc(x.stock)}" data-p-brk="${esc(x.broker)}"><div><div class="stk-sym">${esc(x.stock)} <span class="stk-tag">${esc(x.broker)}</span></div><div class="stk-meta">Weight ${x.weightPct}%</div></div><div class="stk-right"><div class="stk-chg txt-up">+${x.dayPct.toFixed(2)}%</div><div class="stk-cmp">${hideMoney ? 'top driver' : fmtMoneySigned(x.dayPnl)}</div></div></div>`).join('') : ''}
+            ${dnList.length ? `<div class="sub-kicker"><span>Biggest Drag Today</span></div>` + dnList.map(x => `<div class="stk-row" data-p-sym="${esc(x.stock)}" data-p-brk="${esc(x.broker)}"><div><div class="stk-sym">${esc(x.stock)} <span class="stk-tag warn">${esc(x.broker)}</span></div><div class="stk-meta">Weight ${x.weightPct}%</div></div><div class="stk-right"><div class="stk-chg txt-down">${x.dayPct.toFixed(2)}%</div><div class="stk-cmp">${hideMoney ? 'top drag' : fmtMoneySigned(x.dayPnl)}</div></div></div>`).join('') : ''}
+          </div>
+        ` : ''}
+      `;
+
+      const pmOv = document.getElementById('pmOv');
+      const pmDp = document.getElementById('pmDp');
+      if (pmOv) pmOv.onclick = () => { feedback('tick'); pnlChartMetric = 'ov'; renderPnlChartSheet(); };
+      if (pmDp) pmDp.onclick = () => { feedback('tick'); pnlChartMetric = 'dp'; renderPnlChartSheet(); };
+
+      if (chartCoords.length) {
+        const lastH = hist[hist.length - 1];
+        const lastVal = pnlChartMetric === 'ov' ? lastH.ov : lastH.dp;
+        wireChartScrub('pnlChartBox', chartCoords, (c, idx) => {
+          const el = document.getElementById('pChVal');
+          el.textContent = (c.val >= 0 ? '+' : '') + c.val.toFixed(2) + '%';
+          el.className = c.val >= 0 ? 'txt-up' : 'txt-down';
+          document.getElementById('pChDate').textContent = hist[idx].d;
+        }, () => {
+          const el = document.getElementById('pChVal');
+          el.textContent = (lastVal >= 0 ? '+' : '') + Number(lastVal).toFixed(2) + '%';
+          el.className = lastVal >= 0 ? 'txt-up' : 'txt-down';
+          document.getElementById('pChDate').textContent = lastH.d;
+        });
+      }
+
+      listEl.querySelectorAll('[data-p-sym]').forEach(row => row.addEventListener('click', () => {
+        feedback('tick');
+        inspectStock(row.dataset.pSym, '', { type: 'pnl' }, row.dataset.pBrk);
+      }));
+    }
+
     // ==================== BROKER HOLDINGS INTERACTIVE SHEET ====================
 
-    function setBrokerSort(sortKey, soundKind) {
+    function setBrokerSort(sortKey, soundKind, dir) {
+      const prevIdx = BH_SORTS.indexOf(brokerSheetState.sort);
+      const nextIdx = BH_SORTS.indexOf(sortKey);
+      const slideDir = dir || (nextIdx >= prevIdx ? 1 : -1);
       feedback(soundKind || 'tick');
       brokerSheetState.sort = sortKey;
       brokerSheetState.expandedIdx = -1;
-      document.querySelectorAll('.bh-sort').forEach(b => b.classList.toggle('active', b.dataset.sort === sortKey));
-      renderBrokerRows();
+      const bar = document.getElementById('bhSortBar');
+      if (bar) {
+        bar.style.setProperty('--sidx', nextIdx);
+        bar.querySelectorAll('.bh-sort').forEach(b => b.classList.toggle('active', b.dataset.sort === sortKey));
+      }
+      renderBrokerRows(slideDir);
     }
 
     function openBrokerSheet(brokerName) {
@@ -1029,7 +1398,8 @@
         </div>
         <div class="bh-controls">
           <input id="bhSearch" class="bh-search" placeholder="Search ticker, strategy, sector…" autocomplete="off" />
-          <div class="bh-sorts">
+          <div class="bh-sorts" id="bhSortBar" style="--sidx:0;">
+            <div class="seg-thumb" aria-hidden="true"></div>
             <button class="bh-sort active" data-sort="day">Day %</button>
             <button class="bh-sort" data-sort="overall">Overall %</button>
             <button class="bh-sort" data-sort="target">Target</button>
@@ -1049,10 +1419,12 @@
       document.getElementById('bhSearch').addEventListener('input', (e) => {
         brokerSheetState.query = e.target.value.trim().toLowerCase();
         brokerSheetState.expandedIdx = -1;
-        renderBrokerRows();
+        renderBrokerRows(0);
       });
-      document.querySelectorAll('.bh-sort').forEach(btn => btn.addEventListener('click', () => setBrokerSort(btn.dataset.sort, 'tick')));
-      renderBrokerRows();
+      document.querySelectorAll('.bh-sort').forEach(btn => btn.addEventListener('click', () => {
+        if (btn.dataset.sort !== brokerSheetState.sort) setBrokerSort(btn.dataset.sort, 'tick');
+      }));
+      renderBrokerRows(0);
     }
 
     function holdingRowHtml(h, idx, brokerName, expanded, showBrokerTag) {
@@ -1097,7 +1469,7 @@
       `;
     }
 
-    function renderBrokerRows() {
+    function renderBrokerRows(slideDir) {
       const listEl = document.getElementById('sheetList');
       const raw = (stocksData && stocksData.brokerHoldings && stocksData.brokerHoldings[brokerSheetState.name]) || [];
       const q = brokerSheetState.query;
@@ -1123,7 +1495,8 @@
         return;
       }
 
-      listEl.innerHTML = `<div class="card">${items.map((h, idx) => holdingRowHtml(h, idx, brokerSheetState.name, brokerSheetState.expandedIdx === idx, false)).join('')}</div>`;
+      listEl.innerHTML = `<div class="card" id="bhCard">${items.map((h, idx) => holdingRowHtml(h, idx, brokerSheetState.name, brokerSheetState.expandedIdx === idx, false)).join('')}</div>`;
+      if (slideDir) animateEl(document.getElementById('bhCard'), slideDir);
 
       listEl.querySelectorAll('.bh-item > .stk-row').forEach(row => row.addEventListener('click', () => {
         const idx = Number(row.parentElement.dataset.bhIdx);
@@ -1140,7 +1513,7 @@
       }));
     }
 
-    // ==================== QUICK GLOBAL STOCK SEARCH SHEET ====================
+    // ==================== APPLE-STYLE GLOBAL STOCK SEARCH SHEET ====================
 
     function openGlobalSearchSheet() {
       searchState = { query: '', expandedIdx: -1 };
@@ -1163,7 +1536,7 @@
         renderGlobalSearchRows();
       });
       renderGlobalSearchRows();
-      setTimeout(() => { try { inp.focus(); } catch(e){} }, 120);
+      setTimeout(() => { try { inp.focus(); } catch(e){} }, 130);
     }
 
     function renderGlobalSearchRows() {
@@ -1196,7 +1569,6 @@
         html += `<div class="empty-row">Tap ↻ on Today to sync your holdings first.</div>`;
       }
 
-      // Instant Screener.in & News lookup for ANY NSE ticker (zero scraping overhead)
       const cleanTicker = qRaw.toUpperCase().replace(/[^A-Z0-9&-]/g, '');
       if (cleanTicker.length >= 2 && cleanTicker.length <= 18) {
         const scrUrl = 'https://www.screener.in/company/' + encodeURIComponent(cleanTicker) + '/consolidated/';
@@ -1235,7 +1607,12 @@
     }
 
     async function inspectStock(sym, note, returnCtx, brokerHint) {
-      const backLabel = returnCtx ? (returnCtx.type === 'broker' ? '← ' + returnCtx.name : '← Search') : '';
+      let backLabel = '';
+      if (returnCtx) {
+        if (returnCtx.type === 'broker') backLabel = '← ' + returnCtx.name;
+        else if (returnCtx.type === 'pnl') backLabel = '← Portfolio';
+        else backLabel = '← Search';
+      }
       const backHtml = backLabel ? `<button class="sheet-back-btn" id="sheetBackBtn">${esc(backLabel)}</button>` : '';
       const infoLink = stockInfoUrl(sym, brokerHint);
       const actionBar = `<div class="inspect-actions"><button class="bh-pill-btn info" data-ext-url="${esc(infoLink)}">Info (${isUsStock(sym, brokerHint) ? 'Yahoo' : 'Screener'}) ↗</button></div>`;
@@ -1253,6 +1630,7 @@
         document.getElementById('sheetBackBtn').onclick = () => {
           feedback('tick');
           if (returnCtx.type === 'broker') openBrokerSheet(returnCtx.name);
+          else if (returnCtx.type === 'pnl') openPnlChartSheet();
           else openGlobalSearchSheet();
         };
       }
@@ -1276,10 +1654,106 @@
         newsArticles = (res && res.articles) || [];
       } catch(e) { newsArticles = []; }
       newsLoading = false;
-      if (activeTab === 'today' && swTab === 'news') renderToday();
+      if (activeTab === 'today' && swTab === 'news') renderSwBody(0);
     }
 
     // ==================== 1. TODAY ====================
+
+    function buildSwBodyHtml() {
+      const sw = stocksData, s = sw.summary;
+      let html = '';
+      if (swTab === 'movers') {
+        html += `<div class="card">`;
+        if (sw.gainers && sw.gainers.length) {
+          html += `<div class="sub-kicker"><span>Top Gainers</span></div>`;
+          sw.gainers.slice(0, 6).forEach(g => {
+            html += `<div class="stk-row" data-sym="${esc(g.stock)}" data-note="${esc(g.comment||'')}" data-brk="${esc(g.broker||'')}"><div><div class="stk-sym">${esc(g.stock)} <span class="stk-tag">${esc(g.strategy)}</span></div><div class="stk-meta">${esc(g.broker)} · Overall ${g.gainPct>=0?'+':''}${g.gainPct}%</div></div><div class="stk-right"><div class="stk-chg txt-up">+${g.dayPct.toFixed(2)}%</div><div class="stk-cmp">${hideMoney ? '₹' + g.cmp : fmtMoneySigned(g.dayPnl) + ' · ₹' + g.cmp}</div></div></div>`;
+          });
+        }
+        if (sw.losers && sw.losers.length) {
+          html += `<div class="sub-kicker"><span>Top Losers</span></div>`;
+          sw.losers.slice(0, 6).forEach(l => {
+            html += `<div class="stk-row" data-sym="${esc(l.stock)}" data-note="${esc(l.comment||'')}" data-brk="${esc(l.broker||'')}"><div><div class="stk-sym">${esc(l.stock)} <span class="stk-tag warn">${esc(l.strategy)}</span></div><div class="stk-meta">${esc(l.broker)} · Overall ${l.gainPct>=0?'+':''}${l.gainPct}%</div></div><div class="stk-right"><div class="stk-chg txt-down">${l.dayPct.toFixed(2)}%</div><div class="stk-cmp">${hideMoney ? '₹' + l.cmp : fmtMoneySigned(l.dayPnl) + ' · ₹' + l.cmp}</div></div></div>`;
+          });
+        }
+        if ((!sw.gainers || !sw.gainers.length) && (!sw.losers || !sw.losers.length)) html += `<div class="empty-row">No intraday movers logged yet.</div>`;
+        html += `</div>`;
+      } else if (swTab === 'radar') {
+        const r = sw.radar || {};
+        const sellList = r.nearTarget || [], mmList = r.muhMeetha || [], buyList = r.entryTriggers || [], clubList = r.club67 || [];
+        html += `<div class="card">`;
+        html += `<div class="sub-kicker"><span>Near Sell Target</span></div>`;
+        if (!sellList.length) html += `<div class="empty-row">No open trades within 15% of target right now.</div>`;
+        else sellList.forEach(nt => {
+          const hit = nt.remGainPct <= 0;
+          const remText = hit ? (Math.abs(nt.remGainPct) + '% above target') : (nt.remGainPct + '% to target');
+          const subExtra = nt.fundaNote ? (' · ' + nt.fundaNote) : '';
+          html += `<div class="stk-row" data-sym="${esc(nt.stock)}" data-note="${esc(nt.comment||'')}" data-brk="${esc(nt.broker||'')}"><div><div class="stk-sym">${esc(nt.stock)} <span class="stk-tag ${hit?'sell':'warn'}">${esc(nt.strategy)}</span></div><div class="stk-meta">${hit ? 'TARGET HIT · ' : ''}${remText} · Tgt ₹${nt.target}${esc(subExtra)}</div></div><div class="stk-right"><div class="stk-chg ${hit?'txt-up':'txt-amber'}">₹${nt.cmp}</div><div class="stk-cmp">${nt.gainPct>=0?'+':''}${nt.gainPct}% P&amp;L</div></div></div>`;
+        });
+        if (mmList.length) {
+          html += `<div class="sub-kicker"><span>20% Muh Meetha · Book Partial</span></div>`;
+          mmList.forEach(mm => {
+            html += `<div class="stk-row" data-sym="${esc(mm.stock)}" data-note="${esc(mm.comment||'')}" data-brk="${esc(mm.broker||'')}"><div><div class="stk-sym">${esc(mm.stock)} <span class="stk-tag trig">${esc(mm.strategy)}</span></div><div class="stk-meta">Buy ₹${mm.buyPrice} · ${mm.daysHeld}d held · ${esc(mm.broker)}</div></div><div class="stk-right"><div class="stk-chg txt-up">+${mm.gainPct}%</div><div class="stk-cmp">₹${mm.cmp}</div></div></div>`;
+          });
+        }
+        html += `<div class="sub-kicker"><span>Fresh Entry Triggers (Not Held)</span></div>`;
+        if (!buyList.length) html += `<div class="empty-row">No unheld watchlist stocks near Hit Price.</div>`;
+        else buyList.forEach(t => {
+          html += `<div class="stk-row" data-sym="${esc(t.stock)}" data-note="${esc(t.comment||'')}" data-brk="${esc(t.broker||'')}"><div><div class="stk-sym">${esc(t.stock)} <span class="stk-tag trig">${t.triggered?'HIT PRICE':'NEAR ENTRY'}</span></div><div class="stk-meta">${esc(t.strategy)} · Hit ₹${t.hitPrice} (${t.distPct>=0?'+':''}${t.distPct}%) · ${t.obsDays||0}d obs</div></div><div class="stk-right"><div class="stk-chg txt-blue">₹${t.cmp}</div><div class="stk-cmp">${esc(t.broker)}</div></div></div>`;
+        });
+        html += `<div class="sub-kicker"><span>67% Club &amp; Deep Value (Unheld)</span></div>`;
+        if (!clubList.length) html += `<div class="empty-row">No deep-value pullbacks found across Super45/Good45/Good200.</div>`;
+        else clubList.forEach(c => {
+          html += `<div class="stk-row" data-sym="${esc(c.stock)}" data-note="${esc(c.list + ' · ' + c.cap + ' Cap · High ₹' + c.refHigh)}" data-brk=""><div><div class="stk-sym">${esc(c.stock)} <span class="stk-tag ${c.is67?'funda':''}">${c.is67 ? '67% FUNDA' : esc(c.list)}</span></div><div class="stk-meta">${esc(c.list)} · ${esc(c.cap)} Cap · High ₹${c.refHigh}</div></div><div class="stk-right"><div class="stk-chg txt-down">${c.dropPct}%</div><div class="stk-cmp">₹${c.cmp}</div></div></div>`;
+        });
+        html += `</div>`;
+      } else if (swTab === 'abcd') {
+        const ab = sw.abcd || { B:[], C:[], D:[] }, exits = sw.bcdExits || [], gr = sw.guardrails || { topSectors:[], alerts:[] };
+        if (exits.length) {
+          html += `<div class="card" style="margin-bottom:12px;"><div class="sub-kicker"><span>Book ABCD Profit (10–15% Swing)</span></div>`;
+          exits.forEach(x => {
+            const ready = x.gainPct >= 10;
+            html += `<div class="stk-row" data-sym="${esc(x.stock)}" data-note="${esc(x.comment||'')}" data-brk="${esc(x.broker||'')}"><div><div class="stk-sym">${esc(x.stock)} <span class="stk-tag ${ready?'sell':'warn'}">${ready ? 'BOOK ' + x.stage : 'NEAR ' + x.stage}</span></div><div class="stk-meta">Buy ₹${x.buyPrice} · ${esc(x.broker)} · Don't hold for RHS target</div></div><div class="stk-right"><div class="stk-chg txt-up">+${x.gainPct}%</div><div class="stk-cmp">₹${x.cmp}</div></div></div>`;
+          });
+          html += `</div>`;
+        }
+        const stageMeta = { B: 'Stage B · First Add', C: 'Stage C · Deep Add', D: 'Stage D · Final Tranche' };
+        html += `<div class="bcd-stack">${['B','C','D'].map(k => {
+          const arr = ab[k] || [];
+          return `<div class="bcd-card"><div class="bcd-head"><span class="bcd-badge st-${k}">${stageMeta[k]}</span></div><div class="chip-wrap">${arr.length ? arr.map(x => `<span class="sym-chip ${x.gainPct>=10?'book-ready':''}" data-sym="${esc(x.stock)}" data-note="${esc(x.comment||'')}" data-brk="${esc(x.broker||'')}"><span>${esc(x.stock)}</span><span class="${x.gainPct>=0?'txt-up':'txt-down'}" style="font-size:10.5px;">${x.gainPct>=0?'+':''}${x.gainPct}%</span></span>`).join('') : '<span style="font-size:12px;color:var(--muted);">None right now</span>'}</div></div>`;
+        }).join('')}</div>`;
+        if (sw.caps && sw.caps.length) {
+          html += `<div class="box-card" style="margin-bottom:12px;"><div class="brief-kicker" style="margin:0;"><span>Cap Allocation</span></div><div class="cap-bar">${sw.caps.map(c => `<div class="cap-seg" style="width:${Math.max(c.pct,2)}%;background:${CAP_COLORS[c.name]||CAP_COLORS.Other};"></div>`).join('')}</div><div class="cap-list">${sw.caps.map(c => `<div class="cap-item"><div class="cap-left"><span class="cap-dot" style="background:${CAP_COLORS[c.name]||CAP_COLORS.Other};"></span><span>${esc(c.name)}</span><span class="cap-cnt">(${c.count})</span></div><span class="cap-pct">${c.pct}%</span></div>`).join('')}</div></div>`;
+        }
+        html += `<div class="box-card"><div class="brief-kicker" style="margin:0;"><span>Risk Guardrails</span><span style="color:var(--muted);font-weight:500;">20% sector · 3 trades · 5/9% cap</span></div>`;
+        if (gr.topSectors && gr.topSectors.length) {
+          gr.topSectors.forEach(sec => {
+            const cls = sec.pct > 20 ? 'over' : (sec.pct >= 17 ? 'warn' : ''), txtCls = sec.pct > 20 ? 'txt-down' : (sec.pct >= 17 ? 'txt-amber' : '');
+            html += `<div class="sec-row"><div class="sec-top"><span>${esc(sec.name)}</span><span class="${txtCls}" style="font-weight:700;">${sec.pct}% / 20%</span></div><div class="sec-track"><div class="sec-fill ${cls}" style="width:${Math.min(100, Math.round((sec.pct/20)*100))}%;"></div></div></div>`;
+          });
+        }
+        if (!gr.alerts || !gr.alerts.length) html += `<div class="guard-ok">✓ All stock weight caps &amp; 3-trade limits clear</div>`;
+        else html += `<div class="guard-alerts">${gr.alerts.map(a => { const cleanTxt = String(a.text || '').replace(/\blots\b/gi, 'trades'); return `<span class="stk-tag ${a.level==='red'?'red':'warn'}" data-sym="${esc(a.stock)}" data-note="Risk Guardrail: ${esc(cleanTxt)}" data-brk="${esc(a.broker||'')}">${esc(a.stock)} · ${esc(cleanTxt)}</span>`; }).join('')}</div>`;
+        html += `</div>`;
+      } else if (swTab === 'news') {
+        html += `<div class="card">`;
+        if (newsLoading || newsArticles === null) {
+          html += `<div class="empty-row">Fetching headlines for ${(sw.newsSymbols||[]).join(', ') || 'your top movers'}…</div>`;
+          ensureDefaultNews();
+        } else if (!newsArticles.length) html += `<div class="empty-row">Tap any stock in Movers, Radar, or BCD to view live news.</div>`;
+        else newsArticles.forEach(a => { html += newsCardHtml(a, true); });
+        html += `</div>`;
+      }
+      return html;
+    }
+
+    function renderSwBody(slideDir) {
+      const box = document.getElementById('swBody');
+      if (!box) return;
+      box.innerHTML = buildSwBodyHtml();
+      if (slideDir) animateEl(box, slideDir);
+      box.querySelectorAll('[data-sym]').forEach(el => el.onclick = () => { feedback('tick'); inspectStock(el.dataset.sym, el.dataset.note, null, el.dataset.brk); });
+    }
 
     function renderToday() {
       const m = todayData.morning || {}, sw = stocksData;
@@ -1288,7 +1762,6 @@
         <header>
           <div class="head-left"><h1>${esc(todayData.prettyDate)}</h1>${syncHtml()}</div>
           <div class="head-actions">
-            <button class="icon-btn" id="searchStockBtn" title="Search Stocks" aria-label="Search Stocks">${SEARCH_SVG}</button>
             <button class="icon-btn" id="refreshSwBtn" title="Refresh StockWatch" aria-label="Refresh StockWatch">↻</button>
             <span class="tag-pill">Morning OS</span>
           </div>
@@ -1299,7 +1772,6 @@
         html += `<div class="banner-card" id="meBanner"><div><div class="banner-title">${esc(todayData.monthLabel)} Wrap-Up</div><div class="banner-sub">Last day of month · log reflection</div></div><div class="banner-cta">Review</div></div>`;
       }
 
-      // Compact Pills: Affirmation Popup Pill + Quote & WOTD Pills (Max Space for Stocks!)
       html += `
         <div class="section">
           <button class="affirm-pill" id="pillAffirm">
@@ -1325,12 +1797,13 @@
       }
       html += `</div>`;
 
-      // StockWatch Cockpit (Icon-Only Eye Next to Updated Time)
+      // StockWatch Brief Header: Title + Apple Home-Screen Search Pill + Eye Icon + Time
       html += `
         <div class="section">
           <div class="section-head">
             <div class="section-title">StockWatch Brief</div>
             <div class="sw-head-right">
+              ${sw && sw.connected ? `<button class="apple-search-pill" id="searchStockBtn" aria-label="Search Stocks">${SEARCH_SVG}<span>Search</span></button>` : ''}
               ${sw && sw.connected ? `<button class="eye-btn ${hideMoney?'masked':''}" id="privToggle" aria-label="Toggle amounts">${hideMoney ? EYE_OFF : EYE_OPEN}</button>` : ''}
               ${sw && sw.updatedAt ? `<span style="font-size:11px;color:var(--muted);">${esc(sw.updatedAt)}</span>` : ''}
             </div>
@@ -1343,26 +1816,28 @@
         const s = sw.summary, n = sw.nifty || {};
         const dayUp = s.dayPnl >= 0, nifUp = (n.chgPct || 0) >= 0, ovUp = (s.totalGainPct || 0) >= 0;
 
-        let dmaBadge = '';
+        let dmaInline = '';
         if (n.dma200 && n.dist200Pct !== null && n.dist200Pct !== undefined) {
-          if (n.below200) dmaBadge = `<div class="dma-pill load">BELOW 200D (${n.dist200Pct}%) · BHAR LO</div>`;
-          else if (n.dist200Pct <= 1.5) dmaBadge = `<div class="dma-pill near">NEAR 200D (+${n.dist200Pct}%)</div>`;
-          else dmaBadge = `<div class="dma-pill norm">200 DMA: +${n.dist200Pct}%</div>`;
+          if (n.below200) dmaInline = `<span class="dma-inline load">BHAR LO (${n.dist200Pct}%)</span>`;
+          else if (n.dist200Pct <= 1.5) dmaInline = `<span class="dma-inline near">200D +${n.dist200Pct}%</span>`;
+          else dmaInline = `<span class="dma-inline norm">200D +${n.dist200Pct}%</span>`;
         }
 
         html += `
           <div class="sw-hero">
-            <div class="sw-tile ${nifUp?'up':'down'}">
-              <div class="sw-lbl"><span>${esc(n.label||'NIFTY 50')}</span><span>${s.count} stocks</span></div>
+            <div class="sw-tile ${nifUp?'up':'down'}" id="niftyTile">
+              <div class="sw-lbl"><span>${esc(n.label||'NIFTY 50')}</span><span>${s.count} stocks <span class="broker-caret">›</span></span></div>
               <div class="sw-val">${n.price ? fmtNum(n.price) : '—'}</div>
-              <div class="sw-sub ${nifUp?'txt-up':'txt-down'}">${n.price ? ((nifUp?'▲ +':'▼ ') + Math.abs(n.chgPct).toFixed(2) + '% today') : 'Market closed'}</div>
-              ${dmaBadge}
+              <div class="sw-sub">
+                <span class="${nifUp?'txt-up':'txt-down'}">${n.price ? ((nifUp?'▲ +':'▼ ') + Math.abs(n.chgPct).toFixed(2) + '%') : 'Closed'}</span>
+                ${dmaInline}
+              </div>
             </div>
-            <div class="sw-tile ${dayUp?'up':'down'}">
-              <div class="sw-lbl"><span>Day P&amp;L</span><span>${s.upCount}↑ ${s.downCount}↓</span></div>
+            <div class="sw-tile ${dayUp?'up':'down'}" id="pnlTile">
+              <div class="sw-lbl"><span>Day P&amp;L</span><span>${s.upCount}↑ ${s.downCount}↓ <span class="broker-caret">›</span></span></div>
               <div class="sw-val ${dayUp?'txt-up':'txt-down'}">${hideMoney ? ((dayUp?'+':'') + s.dayPct.toFixed(2) + '%') : fmtMoneySigned(s.dayPnl)}</div>
               <div class="sw-sub">
-                ${hideMoney ? '' : `<span>${dayUp?'+':''}${s.dayPct.toFixed(2)}% · </span>`}
+                ${hideMoney ? '' : `<span>${dayUp?'+':''}${s.dayPct.toFixed(2)}% ·</span>`}
                 <span class="${ovUp?'txt-up':'txt-down'}">Overall ${ovUp?'+':''}${(s.totalGainPct||0).toFixed(1)}%</span>
               </div>
             </div>
@@ -1376,221 +1851,17 @@
           }).join('')}</div>`;
         }
 
+        const swIdx = Math.max(0, SW_TABS.indexOf(swTab));
         html += `
-          <div class="sw-tabs">
+          <div class="sw-tabs" id="swTabBar" style="--sidx:${swIdx};">
+            <div class="seg-thumb" aria-hidden="true"></div>
             <button class="sw-tab ${swTab==='movers'?'active':''}" data-sw="movers">Movers</button>
             <button class="sw-tab ${swTab==='radar'?'active':''}" data-sw="radar">Radar</button>
             <button class="sw-tab ${swTab==='abcd'?'active':''}" data-sw="abcd">BCD</button>
             <button class="sw-tab ${swTab==='news'?'active':''}" data-sw="news">News</button>
           </div>
+          <div id="swBody"></div>
         `;
-
-        if (swTab === 'movers') {
-          html += `<div class="card">`;
-          if (sw.gainers && sw.gainers.length) {
-            html += `<div class="sub-kicker"><span>Top Gainers</span></div>`;
-            sw.gainers.slice(0, 6).forEach(g => {
-              html += `<div class="stk-row" data-sym="${esc(g.stock)}" data-note="${esc(g.comment||'')}" data-brk="${esc(g.broker||'')}"><div><div class="stk-sym">${esc(g.stock)} <span class="stk-tag">${esc(g.strategy)}</span></div><div class="stk-meta">${esc(g.broker)} · Overall ${g.gainPct>=0?'+':''}${g.gainPct}%</div></div><div class="stk-right"><div class="stk-chg txt-up">+${g.dayPct.toFixed(2)}%</div><div class="stk-cmp">${hideMoney ? '₹' + g.cmp : fmtMoneySigned(g.dayPnl) + ' · ₹' + g.cmp}</div></div></div>`;
-            });
-          }
-          if (sw.losers && sw.losers.length) {
-            html += `<div class="sub-kicker"><span>Top Losers</span></div>`;
-            sw.losers.slice(0, 6).forEach(l => {
-              html += `<div class="stk-row" data-sym="${esc(l.stock)}" data-note="${esc(l.comment||'')}" data-brk="${esc(l.broker||'')}"><div><div class="stk-sym">${esc(l.stock)} <span class="stk-tag warn">${esc(l.strategy)}</span></div><div class="stk-meta">${esc(l.broker)} · Overall ${l.gainPct>=0?'+':''}${l.gainPct}%</div></div><div class="stk-right"><div class="stk-chg txt-down">${l.dayPct.toFixed(2)}%</div><div class="stk-cmp">${hideMoney ? '₹' + l.cmp : fmtMoneySigned(l.dayPnl) + ' · ₹' + l.cmp}</div></div></div>`;
-            });
-          }
-          if ((!sw.gainers || !sw.gainers.length) && (!sw.losers || !sw.losers.length)) html += `<div class="empty-row">No intraday movers logged yet.</div>`;
-          html += `</div>`;
-
-        } else if (swTab === 'radar') {
-          const r = sw.radar || {};
-          const sellList = r.nearTarget || [];
-          const mmList = r.muhMeetha || [];
-          const buyList = r.entryTriggers || [];
-          const clubList = r.club67 || [];
-
-          html += `<div class="card">`;
-          html += `<div class="sub-kicker"><span>Near Sell Target</span></div>`;
-          if (!sellList.length) {
-            html += `<div class="empty-row">No open trades within 15% of target right now.</div>`;
-          } else {
-            sellList.forEach(nt => {
-              const hit = nt.remGainPct <= 0;
-              const remText = hit ? (Math.abs(nt.remGainPct) + '% above target') : (nt.remGainPct + '% to target');
-              const subExtra = nt.fundaNote ? (' · ' + nt.fundaNote) : '';
-              html += `
-                <div class="stk-row" data-sym="${esc(nt.stock)}" data-note="${esc(nt.comment||'')}" data-brk="${esc(nt.broker||'')}">
-                  <div>
-                    <div class="stk-sym">${esc(nt.stock)} <span class="stk-tag ${hit?'sell':'warn'}">${esc(nt.strategy)}</span></div>
-                    <div class="stk-meta">${hit ? 'TARGET HIT · ' : ''}${remText} · Tgt ₹${nt.target}${esc(subExtra)}</div>
-                  </div>
-                  <div class="stk-right">
-                    <div class="stk-chg ${hit?'txt-up':'txt-amber'}">₹${nt.cmp}</div>
-                    <div class="stk-cmp">${nt.gainPct>=0?'+':''}${nt.gainPct}% P&amp;L</div>
-                  </div>
-                </div>
-              `;
-            });
-          }
-
-          if (mmList.length) {
-            html += `<div class="sub-kicker"><span>20% Muh Meetha · Book Partial</span></div>`;
-            mmList.forEach(mm => {
-              html += `
-                <div class="stk-row" data-sym="${esc(mm.stock)}" data-note="${esc(mm.comment||'')}" data-brk="${esc(mm.broker||'')}">
-                  <div>
-                    <div class="stk-sym">${esc(mm.stock)} <span class="stk-tag trig">${esc(mm.strategy)}</span></div>
-                    <div class="stk-meta">Buy ₹${mm.buyPrice} · ${mm.daysHeld}d held · ${esc(mm.broker)}</div>
-                  </div>
-                  <div class="stk-right">
-                    <div class="stk-chg txt-up">+${mm.gainPct}%</div>
-                    <div class="stk-cmp">₹${mm.cmp}</div>
-                  </div>
-                </div>
-              `;
-            });
-          }
-
-          html += `<div class="sub-kicker"><span>Fresh Entry Triggers (Not Held)</span></div>`;
-          if (!buyList.length) {
-            html += `<div class="empty-row">No unheld watchlist stocks near Hit Price.</div>`;
-          } else {
-            buyList.forEach(t => {
-              html += `
-                <div class="stk-row" data-sym="${esc(t.stock)}" data-note="${esc(t.comment||'')}" data-brk="${esc(t.broker||'')}">
-                  <div>
-                    <div class="stk-sym">${esc(t.stock)} <span class="stk-tag trig">${t.triggered?'HIT PRICE':'NEAR ENTRY'}</span></div>
-                    <div class="stk-meta">${esc(t.strategy)} · Hit ₹${t.hitPrice} (${t.distPct>=0?'+':''}${t.distPct}%) · ${t.obsDays||0}d obs</div>
-                  </div>
-                  <div class="stk-right">
-                    <div class="stk-chg txt-blue">₹${t.cmp}</div>
-                    <div class="stk-cmp">${esc(t.broker)}</div>
-                  </div>
-                </div>
-              `;
-            });
-          }
-
-          html += `<div class="sub-kicker"><span>67% Club &amp; Deep Value (Unheld)</span></div>`;
-          if (!clubList.length) {
-            html += `<div class="empty-row">No deep-value pullbacks found across Super45/Good45/Good200.</div>`;
-          } else {
-            clubList.forEach(c => {
-              html += `
-                <div class="stk-row" data-sym="${esc(c.stock)}" data-note="${esc(c.list + ' · ' + c.cap + ' Cap · High ₹' + c.refHigh)}" data-brk="">
-                  <div>
-                    <div class="stk-sym">${esc(c.stock)} <span class="stk-tag ${c.is67?'funda':''}">${c.is67 ? '67% FUNDA' : esc(c.list)}</span></div>
-                    <div class="stk-meta">${esc(c.list)} · ${esc(c.cap)} Cap · High ₹${c.refHigh}</div>
-                  </div>
-                  <div class="stk-right">
-                    <div class="stk-chg txt-down">${c.dropPct}%</div>
-                    <div class="stk-cmp">₹${c.cmp}</div>
-                  </div>
-                </div>
-              `;
-            });
-          }
-          html += `</div>`;
-
-        } else if (swTab === 'abcd') {
-          const ab = sw.abcd || { B:[], C:[], D:[] };
-          const exits = sw.bcdExits || [];
-          const gr = sw.guardrails || { topSectors:[], alerts:[] };
-
-          if (exits.length) {
-            html += `<div class="card" style="margin-bottom:12px;">`;
-            html += `<div class="sub-kicker"><span>Book ABCD Profit (10–15% Swing)</span></div>`;
-            exits.forEach(x => {
-              const ready = x.gainPct >= 10;
-              html += `
-                <div class="stk-row" data-sym="${esc(x.stock)}" data-note="${esc(x.comment||'')}" data-brk="${esc(x.broker||'')}">
-                  <div>
-                    <div class="stk-sym">${esc(x.stock)} <span class="stk-tag ${ready?'sell':'warn'}">${ready ? 'BOOK ' + x.stage : 'NEAR ' + x.stage}</span></div>
-                    <div class="stk-meta">Buy ₹${x.buyPrice} · ${esc(x.broker)} · Don't hold for RHS target</div>
-                  </div>
-                  <div class="stk-right">
-                    <div class="stk-chg txt-up">+${x.gainPct}%</div>
-                    <div class="stk-cmp">₹${x.cmp}</div>
-                  </div>
-                </div>
-              `;
-            });
-            html += `</div>`;
-          }
-
-          const stageMeta = { B: 'Stage B · First Add', C: 'Stage C · Deep Add', D: 'Stage D · Final Tranche' };
-          html += `<div class="bcd-stack">${['B','C','D'].map(k => {
-            const arr = ab[k] || [];
-            return `
-              <div class="bcd-card">
-                <div class="bcd-head">
-                  <span class="bcd-badge st-${k}">${stageMeta[k]}</span>
-                </div>
-                <div class="chip-wrap">
-                  ${arr.length ? arr.map(x => `<span class="sym-chip ${x.gainPct>=10?'book-ready':''}" data-sym="${esc(x.stock)}" data-note="${esc(x.comment||'')}" data-brk="${esc(x.broker||'')}"><span>${esc(x.stock)}</span><span class="${x.gainPct>=0?'txt-up':'txt-down'}" style="font-size:10.5px;">${x.gainPct>=0?'+':''}${x.gainPct}%</span></span>`).join('') : '<span style="font-size:12px;color:var(--muted);">None right now</span>'}
-                </div>
-              </div>
-            `;
-          }).join('')}</div>`;
-
-          if (sw.caps && sw.caps.length) {
-            html += `
-              <div class="box-card" style="margin-bottom:12px;">
-                <div class="brief-kicker" style="margin:0;"><span>Cap Allocation</span></div>
-                <div class="cap-bar">
-                  ${sw.caps.map(c => `<div class="cap-seg" style="width:${Math.max(c.pct,2)}%;background:${CAP_COLORS[c.name]||CAP_COLORS.Other};"></div>`).join('')}
-                </div>
-                <div class="cap-list">
-                  ${sw.caps.map(c => `
-                    <div class="cap-item">
-                      <div class="cap-left">
-                        <span class="cap-dot" style="background:${CAP_COLORS[c.name]||CAP_COLORS.Other};"></span>
-                        <span>${esc(c.name)}</span>
-                        <span class="cap-cnt">(${c.count})</span>
-                      </div>
-                      <span class="cap-pct">${c.pct}%</span>
-                    </div>
-                  `).join('')}
-                </div>
-              </div>
-            `;
-          }
-
-          html += `<div class="box-card"><div class="brief-kicker" style="margin:0;"><span>Risk Guardrails</span><span style="color:var(--muted);font-weight:500;">20% sector · 3 trades · 5/9% cap</span></div>`;
-          if (gr.topSectors && gr.topSectors.length) {
-            gr.topSectors.forEach(sec => {
-              const cls = sec.pct > 20 ? 'over' : (sec.pct >= 17 ? 'warn' : '');
-              const txtCls = sec.pct > 20 ? 'txt-down' : (sec.pct >= 17 ? 'txt-amber' : '');
-              html += `
-                <div class="sec-row">
-                  <div class="sec-top"><span>${esc(sec.name)}</span><span class="${txtCls}" style="font-weight:700;">${sec.pct}% / 20%</span></div>
-                  <div class="sec-track"><div class="sec-fill ${cls}" style="width:${Math.min(100, Math.round((sec.pct/20)*100))}%;"></div></div>
-                </div>
-              `;
-            });
-          }
-          if (!gr.alerts || !gr.alerts.length) {
-            html += `<div class="guard-ok">✓ All stock weight caps &amp; 3-trade limits clear</div>`;
-          } else {
-            html += `<div class="guard-alerts">${gr.alerts.map(a => {
-              const cleanTxt = String(a.text || '').replace(/\blots\b/gi, 'trades');
-              return `<span class="stk-tag ${a.level==='red'?'red':'warn'}" data-sym="${esc(a.stock)}" data-note="Risk Guardrail: ${esc(cleanTxt)}" data-brk="${esc(a.broker||'')}">${esc(a.stock)} · ${esc(cleanTxt)}</span>`;
-            }).join('')}</div>`;
-          }
-          html += `</div>`;
-
-        } else if (swTab === 'news') {
-          html += `<div class="card">`;
-          if (newsLoading || newsArticles === null) {
-            html += `<div class="empty-row">Fetching headlines for ${(sw.newsSymbols||[]).join(', ') || 'your top movers'}…</div>`;
-            ensureDefaultNews();
-          } else if (!newsArticles.length) {
-            html += `<div class="empty-row">Tap any stock in Movers, Radar, or BCD to view live news.</div>`;
-          } else {
-            newsArticles.forEach(a => { html += newsCardHtml(a, true); });
-          }
-          html += `</div>`;
-        }
 
         if (sw.ruleOfDay) html += `<div class="rule-note">Rule: ${esc(sw.ruleOfDay)}</div>`;
       }
@@ -1598,12 +1869,21 @@
 
       document.getElementById('view').innerHTML = html;
 
-      const b = document.getElementById('meBanner'); if (b) b.onclick = ()=>{ feedback('tick'); switchTab('review'); };
-      document.getElementById('searchStockBtn').onclick = ()=>{ feedback('pop'); openGlobalSearchSheet(); };
+      if (sw && sw.connected) renderSwBody(0);
+
+      const b = document.getElementById('meBanner'); if (b) b.onclick = ()=>{ feedback('tick'); switchTab('review', false, 1); };
       document.getElementById('pillAffirm').onclick = ()=>{ feedback('pop'); openAffirmationSheet(); };
       document.getElementById('pillQuote').onclick = ()=>{ feedback('tick'); openMindPill = openMindPill==='quote' ? null : 'quote'; renderToday(); };
       document.getElementById('pillWotd').onclick = ()=>{ feedback('tick'); openMindPill = openMindPill==='wotd' ? null : 'wotd'; renderToday(); };
       const pt = document.getElementById('privToggle'); if (pt) pt.onclick = togglePrivacy;
+      const sb = document.getElementById('searchStockBtn');
+      if (sb) sb.onclick = () => {
+        sb.classList.add('launching');
+        feedback('pop');
+        setTimeout(() => { sb.classList.remove('launching'); openGlobalSearchSheet(); }, 95);
+      };
+      const nt = document.getElementById('niftyTile'); if (nt) nt.onclick = () => { feedback('pop'); openNiftyChartSheet(); };
+      const pn = document.getElementById('pnlTile'); if (pn) pn.onclick = () => { feedback('pop'); openPnlChartSheet(); };
       document.getElementById('refreshSwBtn').onclick = async (e) => {
         feedback('tick');
         e.currentTarget.textContent = '…';
@@ -1613,8 +1893,19 @@
         } catch(err) { renderToday(); }
       };
       document.querySelectorAll('.broker-card[data-broker]').forEach(el => el.onclick = () => { feedback('pop'); openBrokerSheet(el.dataset.broker); });
-      document.querySelectorAll('.sw-tab').forEach(btn => btn.onclick = () => { feedback('tick'); swTab = btn.dataset.sw; renderToday(); });
-      document.querySelectorAll('[data-sym]').forEach(el => el.onclick = () => { feedback('tick'); inspectStock(el.dataset.sym, el.dataset.note, null, el.dataset.brk); });
+      document.querySelectorAll('.sw-tab').forEach(btn => btn.onclick = () => {
+        const next = btn.dataset.sw;
+        if (next === swTab) return;
+        const prevIdx = SW_TABS.indexOf(swTab), nextIdx = SW_TABS.indexOf(next);
+        swTab = next;
+        feedback('tick');
+        const bar = document.getElementById('swTabBar');
+        if (bar) {
+          bar.style.setProperty('--sidx', nextIdx);
+          bar.querySelectorAll('.sw-tab').forEach(t => t.classList.toggle('active', t.dataset.sw === swTab));
+        }
+        renderSwBody(nextIdx > prevIdx ? 1 : -1);
+      });
     }
 
     // ==================== 2. TASKS ====================
@@ -1755,7 +2046,7 @@
       html += `</div></div>`;
 
       html += `<div class="section"><div class="section-head"><div class="section-title">Month &amp; Quarter Reflections</div><div class="day-toggle"><button id="rmM" class="${reflMode==='monthly'?'active':''}">Monthly</button><button id="rmQ" class="${reflMode==='quarterly'?'active':''}">Quarterly</button></div></div><div class="box-card"><button type="button" class="picker-btn" id="rpBtn"><span>${esc(pOpt.label)}</span>${CHEV_SVG}</button><div class="rating-row">${[1,2,3,4,5].map(n=>`<button class="rate-btn rf-r ${reflDraft.rating===n?'active':''}" data-r="${n}">${n}</button>`).join('')}</div><input id="rfW" class="text-input" placeholder="Biggest win…" value="${esc(reflDraft.win)}" /><input id="rfL" class="text-input" placeholder="What didn't work / lesson…" value="${esc(reflDraft.lesson)}" /><textarea id="rfB" class="textarea-input" placeholder="Open reflection…">${esc(reflDraft.body)}</textarea><button class="btn btn-primary btn-full" id="rfSave">Save Reflection</button></div></div>`;
-      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Layered glass clicks, pops &amp; swipes</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div></div><div class="version-foot">2027 OS · Liquid Glass · v14</div></div>`;
+      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Layered glass clicks, pops &amp; swipes</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div></div><div class="version-foot">2027 OS · Liquid Glass · v15</div></div>`;
       document.getElementById('view').innerHTML = html;
 
       document.getElementById('rmM').onclick = ()=>{ feedback('tick'); reflMode='monthly'; reflPeriodKey=reflectionsData.defaultMonthKey||'2027-01'; loadReflDraft(reflPeriodKey); renderReview(); };
