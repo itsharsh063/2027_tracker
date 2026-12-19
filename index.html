@@ -15,8 +15,7 @@
       --glass: linear-gradient(160deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.032) 55%, rgba(255, 255, 255, 0.018) 100%);
       --glass-hover: rgba(255, 255, 255, 0.08);
       --glass-border: rgba(255, 255, 255, 0.095);
-      --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.15), inset 0 -1px 0 rgba(0, 0, 0, 0.30);
-      --glass-shadow: 0 4px 16px rgba(0, 0, 0, 0.30);
+      --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.14);
       --divider: rgba(255, 255, 255, 0.07);
       --text: #F4F6F9;
       --text-soft: rgba(244, 246, 249, 0.78);
@@ -54,12 +53,12 @@
     }
     body.has-checkin-bar { padding-bottom: calc(var(--dock-h) + var(--chkbar-h) + 42px + env(safe-area-inset-bottom)); }
 
-    /* Fluid GPU Directional Transitions (Pages & Lists) */
-    @keyframes slideFromRight { from { opacity: 0.25; transform: translate3d(26px, 0, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
-    @keyframes slideFromLeft  { from { opacity: 0.25; transform: translate3d(-26px, 0, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+    /* Fluid GPU Directional Transitions */
+    @keyframes slideFromRight { from { opacity: 0.25; transform: translate3d(24px, 0, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+    @keyframes slideFromLeft  { from { opacity: 0.25; transform: translate3d(-24px, 0, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
     @keyframes fadeIn { from { opacity: 0; transform: translate3d(0, -4px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
-    .anim-right { animation: slideFromRight 0.23s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .anim-left  { animation: slideFromLeft  0.23s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .anim-right { animation: slideFromRight 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .anim-left  { animation: slideFromLeft  0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
     header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
     .head-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -72,13 +71,13 @@
     .tag-pill {
       font-size: 11px; font-weight: 600; color: var(--text-soft);
       background: var(--glass); border: 1px solid var(--glass-border);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.15);
+      box-shadow: var(--glass-rim);
       padding: 5px 11px; border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums;
     }
 
     .icon-btn {
       border: 1px solid var(--glass-border); background: var(--glass);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.15);
+      box-shadow: var(--glass-rim);
       color: var(--text-soft); border-radius: 999px; height: 32px; width: 32px; padding: 0;
       display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit; font-size: 14px;
     }
@@ -88,7 +87,7 @@
     .banner-card {
       background: linear-gradient(135deg, rgba(255,255,255,0.11), rgba(255,255,255,0.03));
       border: 1px solid rgba(255,255,255,0.18);
-      box-shadow: var(--glass-shadow), var(--glass-rim);
+      box-shadow: var(--glass-rim);
       border-radius: 18px; padding: 13px 15px; margin-bottom: 14px;
       display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer;
     }
@@ -98,7 +97,7 @@
     .date-picker-wrap {
       position: relative; display: inline-flex; align-items: center; gap: 6px;
       background: var(--glass); border: 1px solid rgba(255,255,255,0.18);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.16);
+      box-shadow: var(--glass-rim);
       border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums;
     }
     .date-picker-wrap input[type="date"] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; }
@@ -115,11 +114,11 @@
     .sub-kicker + .stk-row { border-top: none; }
     .mini-link { background: none; border: none; color: var(--text-soft); font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; padding: 2px 4px; }
 
-    /* High-FPS Smoked Glass Cards */
+    /* Ultra-Clean 120fps Smoked Glass Cards (Zero Shadow Overdraw) */
     .card, .box-card, .hist-card {
       background: var(--glass);
       border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-shadow), var(--glass-rim);
+      box-shadow: var(--glass-rim);
       border-radius: 18px;
       overflow: hidden;
       contain: layout style;
@@ -131,7 +130,7 @@
     .affirm-pill {
       width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
       background: var(--glass); border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255,255,255,0.15);
+      box-shadow: var(--glass-rim);
       border-radius: 999px; padding: 10px 15px; color: var(--text);
       font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
     }
@@ -143,14 +142,14 @@
     .mind-pill {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       background: var(--glass); border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255,255,255,0.15);
+      box-shadow: var(--glass-rim);
       border-radius: 999px; padding: 10px 15px; color: var(--text);
       font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; min-width: 0;
     }
     .mind-pill.open {
       background: linear-gradient(180deg, rgba(255,255,255,0.17) 0%, rgba(255,255,255,0.08) 100%);
       border-color: rgba(255,255,255,0.28);
-      box-shadow: var(--glass-shadow), inset 0 1px 1px rgba(255,255,255,0.32);
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.32);
     }
     .mind-pill .p-sub { font-size: 11px; color: var(--muted); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .mind-pill.open .p-sub { color: var(--text); }
@@ -158,7 +157,7 @@
       margin-top: 9px;
       background: linear-gradient(160deg, rgba(255,255,255,0.095), rgba(255,255,255,0.032));
       border: 1px solid rgba(255,255,255,0.16);
-      box-shadow: var(--glass-shadow), var(--glass-rim);
+      box-shadow: var(--glass-rim);
       border-radius: 18px; padding: 14px 16px; animation: fadeIn .16s ease;
     }
     .brief-quote { font-size: 14px; font-style: italic; line-height: 1.52; }
@@ -174,35 +173,34 @@
       display: inline-flex; align-items: center; justify-content: center; gap: 5px;
       height: 26px; padding: 0 11px; border-radius: 999px;
       background: linear-gradient(180deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.045) 100%);
-      border: 1px solid rgba(255,255,255,0.12);
-      box-shadow: 0 2px 10px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.13);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
       color: var(--text-soft); font-family: inherit; font-size: 11px; font-weight: 600;
       letter-spacing: 0.01em; cursor: pointer; white-space: nowrap;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease, border-color 0.16s ease;
+      transition: transform 0.14s ease, background 0.14s ease;
     }
     .apple-search-pill svg { width: 11.5px; height: 11.5px; stroke: currentColor; stroke-width: 2.3; fill: none; opacity: 0.85; }
-    .apple-search-pill:active { transform: scale(1.1); background: rgba(255,255,255,0.17); border-color: rgba(255,255,255,0.28); color: #fff; }
-    .apple-search-pill.launching { transform: scale(1.16); background: rgba(255,255,255,0.22); color: #fff; }
+    .apple-search-pill:active { transform: scale(1.06); background: rgba(255,255,255,0.18); color: #fff; }
 
     .eye-btn {
       display: inline-flex; align-items: center; justify-content: center;
       width: 26px; height: 26px; padding: 0; flex-shrink: 0;
       border: 1px solid var(--glass-border); background: var(--glass);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.14);
+      box-shadow: var(--glass-rim);
       color: var(--muted); border-radius: 999px; cursor: pointer;
     }
     .eye-btn.masked { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.24); color: var(--text); }
     .eye-btn svg { width: 13px; height: 13px; stroke: currentColor; stroke-width: 2; fill: none; }
 
-    /* Compact Tappable Hero Tiles (Nifty 50 + Day P&L) */
+    /* Compact Tappable Hero Tiles */
     .sw-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
     .sw-tile {
       background: var(--glass); border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-shadow), var(--glass-rim);
+      box-shadow: var(--glass-rim);
       border-radius: 17px; padding: 11px 13px; contain: layout style;
-      cursor: pointer; transition: transform 0.14s ease, border-color 0.14s ease;
+      cursor: pointer; transition: transform 0.12s ease;
     }
-    .sw-tile:active { transform: scale(0.97); border-color: rgba(255,255,255,0.28); }
+    .sw-tile:active { transform: scale(0.97); }
     .sw-tile.up {
       background: linear-gradient(155deg, rgba(52, 211, 153, 0.11) 0%, rgba(255, 255, 255, 0.032) 55%, rgba(255, 255, 255, 0.015) 100%);
       border-color: rgba(52, 211, 153, 0.22);
@@ -224,24 +222,24 @@
     .broker-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 9px; margin-bottom: 12px; }
     .broker-card {
       background: var(--glass); border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-shadow), var(--glass-rim);
+      box-shadow: var(--glass-rim);
       border-radius: 15px; padding: 10px 11px; font-variant-numeric: tabular-nums;
       contain: layout style; cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+      transition: transform 0.12s ease;
     }
-    .broker-card:active { transform: scale(0.96); border-color: rgba(255,255,255,0.26); background: rgba(255,255,255,0.09); }
+    .broker-card:active { transform: scale(0.96); background: rgba(255,255,255,0.09); }
     .broker-name { font-size: 11px; font-weight: 600; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
     .broker-caret { font-size: 12px; opacity: 0.55; }
     .broker-pnl { font-size: 14px; font-weight: 700; margin-top: 4px; }
     .broker-pct { font-size: 10.5px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
 
-    /* Fluid Sliding-Pill Segmented Bars (StockWatch Tabs + Broker Sort Tabs + Chart Range) */
+    /* Fluid Sliding-Pill Segmented Bars */
     .sw-tabs, .bh-sorts, .ch-ranges {
       --sidx: 0;
       position: relative;
       display: grid; grid-template-columns: repeat(4, 1fr);
       background: var(--glass); border: 1px solid var(--glass-border);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+      box-shadow: var(--glass-rim);
       border-radius: 999px; padding: 3px;
     }
     .sw-tabs { margin-bottom: 12px; }
@@ -250,31 +248,31 @@
       width: calc((100% - 6px) / 4); border-radius: 999px;
       background: linear-gradient(180deg, rgba(255,255,255,0.19) 0%, rgba(255,255,255,0.09) 100%);
       border: 1px solid rgba(255,255,255,0.24);
-      box-shadow: 0 2px 10px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.34);
-      will-change: transform;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.34);
       transform: translate3d(calc(var(--sidx) * 100%), 0, 0);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 0; pointer-events: none;
     }
     .sw-tab, .bh-sort, .ch-range {
       position: relative; z-index: 1;
       border: none; background: transparent; color: var(--muted);
       font-family: inherit; font-weight: 600; border-radius: 999px; cursor: pointer;
-      transition: color 0.18s ease;
+      transition: color 0.16s ease;
     }
     .sw-tab { font-size: 12px; padding: 7px 4px; }
     .bh-sort, .ch-range { font-size: 11px; padding: 6px 2px; }
     .sw-tab.active, .bh-sort.active, .ch-range.active { color: #FFFFFF; }
 
-    /* Broker Holdings & Global Search Sheet Controls */
+    /* Broker Holdings & Spotlight Search Controls */
     .bh-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; flex-shrink: 0; }
     .bh-stat { background: rgba(255,255,255,0.045); border: 1px solid var(--glass-border); border-radius: 13px; padding: 9px 11px; font-variant-numeric: tabular-nums; }
     .bh-stat-lbl { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
     .bh-stat-val { font-size: 15px; font-weight: 700; margin-top: 2px; }
     .bh-controls { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; flex-shrink: 0; }
-    .bh-search { background: rgba(255,255,255,0.055); border: 1px solid var(--glass-border); border-radius: 11px; padding: 9px 12px; color: var(--text); font-family: inherit; font-size: 13.5px; outline: none; width: 100%; }
+    .bh-search { background: rgba(255,255,255,0.065); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 10px 13px; color: var(--text); font-family: inherit; font-size: 14px; outline: none; width: 100%; }
+    .bh-search:focus { border-color: rgba(255,255,255,0.32); background: rgba(255,255,255,0.09); }
     .bh-search::placeholder { color: var(--muted); }
-    .bh-item { border-bottom: 1px solid var(--divider); }
+    .bh-item { border-bottom: 1px solid var(--divider); content-visibility: auto; contain-intrinsic-size: auto 60px; }
     .bh-item:last-child { border-bottom: none; }
     .bh-detail { padding: 0 14px 12px; display: none; flex-direction: column; gap: 8px; background: rgba(255,255,255,0.02); }
     .bh-item.expanded .bh-detail { display: flex; }
@@ -292,7 +290,7 @@
     .bh-pill-btn.info { background: rgba(10, 122, 255, 0.16); border-color: rgba(110, 180, 255, 0.34); color: #8AC4FF; }
     .bh-pill-btn:active { opacity: 0.78; }
 
-    /* Interactive Performance Chart Sheet (Nifty 50 & Day P&L) */
+    /* Interactive Performance Charts */
     .ch-hero { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; padding: 0 2px; font-variant-numeric: tabular-nums; }
     .ch-big { font-size: 24px; font-weight: 700; letter-spacing: -0.025em; }
     .ch-delta { font-size: 12.5px; font-weight: 600; margin-top: 2px; }
@@ -316,7 +314,7 @@
     .inspect-actions { display: flex; gap: 8px; margin-bottom: 10px; }
     .inspect-actions .bh-pill-btn { padding: 7px 13px; font-size: 12px; }
 
-    .stk-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; cursor: pointer; }
+    .stk-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; cursor: pointer; content-visibility: auto; contain-intrinsic-size: auto 58px; }
     .stk-row + .stk-row { border-top: 1px solid var(--divider); }
     .stk-row:active { background: var(--glass-hover); }
     .stk-sym { font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -335,7 +333,7 @@
     .bcd-stack { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
     .bcd-card {
       background: var(--glass); border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-shadow), var(--glass-rim);
+      box-shadow: var(--glass-rim);
       border-radius: 18px; padding: 12px 14px; contain: layout style;
     }
     .bcd-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; }
@@ -389,7 +387,7 @@
     .hist-col.active .hist-num, .hist-col.active .hist-lbl { color: var(--text); font-weight: 700; }
     .hist-bar-track { width: 100%; flex: 1; display: flex; align-items: flex-end; }
     .hist-bar { width: 100%; min-height: 4px; border-radius: 7px 7px 3px 3px; background: rgba(255,255,255,0.22); }
-    .hist-col.active .hist-bar { background: linear-gradient(180deg, #4DA3FF 0%, var(--accent) 100%); box-shadow: 0 0 12px rgba(10,122,255,0.34); }
+    .hist-col.active .hist-bar { background: linear-gradient(180deg, #4DA3FF 0%, var(--accent) 100%); }
     .hist-meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); padding-top: 9px; border-top: 1px solid var(--divider); font-variant-numeric: tabular-nums; }
     .hist-meta b { color: var(--text); }
 
@@ -416,7 +414,6 @@
 
     .text-input, .textarea-input, .picker-btn {
       background: rgba(255, 255, 255, 0.045); border: 1px solid var(--glass-border);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
       border-radius: 13px; padding: 11px 13px; color: var(--text);
       font-family: inherit; font-size: 14px; outline: none; width: 100%;
     }
@@ -429,7 +426,7 @@
     .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 2px; cursor: pointer; }
     .toggle-pill { width: 42px; height: 24px; border-radius: 999px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.16); position: relative; transition: background 0.2s ease; flex-shrink: 0; }
     .toggle-pill.on { background: var(--accent); border-color: #6EB4FF; }
-    .toggle-pill::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.35); transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+    .toggle-pill::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
     .toggle-pill.on::after { transform: translateX(18px); }
 
     .day-toggle { display: inline-flex; background: var(--glass); border: 1px solid var(--glass-border); border-radius: 999px; padding: 2px; }
@@ -439,22 +436,15 @@
     .rem-form { margin-top: 10px; } .rem-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .rating-row { display: grid; grid-template-columns: repeat(5,1fr); gap: 8px; }
     .rate-btn { border: 1px solid var(--glass-border); background: rgba(255,255,255,0.045); color: var(--muted); border-radius: 11px; padding: 10px 0; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
-    .rate-btn.active { background: rgba(255,255,255,0.18); color: #fff; border-color: rgba(255,255,255,0.32); box-shadow: inset 0 1px 0 rgba(255,255,255,0.32); }
+    .rate-btn.active { background: rgba(255,255,255,0.18); color: #fff; border-color: rgba(255,255,255,0.32); }
 
     .btn { border: none; border-radius: 12px; padding: 11px 18px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
     .btn:disabled { opacity: .45; }
-    .btn-primary {
-      background: linear-gradient(180deg, #2188FF 0%, var(--accent) 100%);
-      color: #fff; box-shadow: 0 4px 14px rgba(10,122,255,0.32), inset 0 1px 0 rgba(255,255,255,0.30);
-    }
+    .btn-primary { background: linear-gradient(180deg, #2188FF 0%, var(--accent) 100%); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.30); }
     .btn-full { width: 100%; }
 
     .receipt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .metric {
-      background: var(--glass); border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-shadow), var(--glass-rim);
-      border-radius: 16px; padding: 14px; contain: layout style;
-    }
+    .metric { background: var(--glass); border: 1px solid var(--glass-border); box-shadow: var(--glass-rim); border-radius: 16px; padding: 14px; contain: layout style; }
     .metric-label { font-size: 11.5px; color: var(--muted); }
     .metric-val { font-size: 20px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
     .metric.clean .metric-val { color: var(--text); }
@@ -464,89 +454,96 @@
     .slip-row + .slip-row { border-top: 1px solid var(--divider); }
     .slip-pct { font-weight: 700; font-variant-numeric: tabular-nums; } .slip-pct.low { color: var(--rose); } .slip-pct.ok { color: var(--green); }
 
-    /* Real Live Frosted Liquid Glass ONLY on Floating Overlays */
+    /* Tuned 120fps Liquid Glass ONLY on Floating Overlays (Zero Body Class Recalc!) */
     .checkin-bar {
       position: fixed; left: 16px; right: 16px;
       bottom: calc(var(--dock-h) + 18px + env(safe-area-inset-bottom));
       height: var(--chkbar-h);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(18, 20, 25, 0.68) 100%);
-      -webkit-backdrop-filter: blur(18px) saturate(160%);
-      backdrop-filter: blur(18px) saturate(160%);
-      border: 1px solid rgba(255, 255, 255, 0.17);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(18, 20, 25, 0.76) 100%);
+      -webkit-backdrop-filter: blur(12px) saturate(130%);
+      backdrop-filter: blur(12px) saturate(130%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 22px;
       padding: 0 12px 0 18px; display: none; align-items: center; justify-content: space-between;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.26);
-      z-index: 30; will-change: transform; transform: translate3d(0, 0, 0);
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      z-index: 30; transform: translate3d(0, 0, 0);
+      transition: transform 0.30s cubic-bezier(0.22, 1, 0.36, 1);
     }
     body.has-checkin-bar .checkin-bar { display: flex; }
-    body.dock-mini.has-checkin-bar .checkin-bar { transform: translate3d(0, 12px, 0); }
+    .checkin-bar.mini { transform: translate3d(0, 12px, 0); }
     .summary-count { font-size: 12px; color: var(--muted); }
     .summary-earn { font-size: 15.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-    .bubble-wrap { position: fixed; left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom)); display: flex; justify-content: center; padding: 0 14px; pointer-events: none; z-index: 40; }
+    .bubble-wrap { position: fixed; left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom)); display: flex; justify-content: center; padding: 0 14px; pointer-events: none; z-index: 40; isolation: isolate; }
     .bubble-nav {
       --idx: 0; position: relative; pointer-events: auto; width: 100%; max-width: 440px; height: 56px;
       padding: 4px; border-radius: 999px; touch-action: none;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.045) 45%, rgba(16, 18, 22, 0.62) 100%);
-      -webkit-backdrop-filter: blur(20px) saturate(165%);
-      backdrop-filter: blur(20px) saturate(165%);
-      border: 1px solid rgba(255, 255, 255, 0.19);
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.54), inset 0 1.2px 1px rgba(255, 255, 255, 0.34), inset 0 -1px 1px rgba(0, 0, 0, 0.34);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.045) 45%, rgba(16, 18, 22, 0.72) 100%);
+      -webkit-backdrop-filter: blur(12px) saturate(135%);
+      backdrop-filter: blur(12px) saturate(135%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48), inset 0 1px 1px rgba(255, 255, 255, 0.30);
       display: grid; grid-template-columns: repeat(4, 1fr);
-      transform-origin: center bottom; will-change: transform; transform: translate3d(0, 0, 0) scale(1, 1);
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: center bottom; transform: translate3d(0, 0, 0) scale(1, 1);
+      transition: transform 0.30s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    body.dock-mini .bubble-nav { transform: translate3d(0, 4px, 0) scale(0.76, 0.78); }
+    .bubble-nav.mini { transform: translate3d(0, 4px, 0) scale(0.76, 0.78); }
     .bubble-thumb {
       position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 4); border-radius: 999px;
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.10) 100%);
       border: 1px solid rgba(255, 255, 255, 0.30);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.30), inset 0 1px 1.5px rgba(255, 255, 255, 0.50);
-      will-change: transform; transform: translate3d(calc(var(--idx) * 100%), 0, 0);
-      transition: transform 0.30s cubic-bezier(0.22, 1, 0.36, 1); z-index: 0;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.46);
+      transform: translate3d(calc(var(--idx) * 100%), 0, 0);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); z-index: 0;
     }
     .nav-btn { position: relative; z-index: 1; border: none; background: transparent; color: rgba(244, 246, 249, 0.58); font-family: inherit; font-size: 10.5px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 999px; cursor: pointer; transition: color 0.16s ease; }
-    .nav-btn svg { width: 19px; height: 19px; stroke: currentColor; stroke-width: 1.9; fill: none; transform: translate3d(0, 0, 0) scale(1); transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
-    .nav-btn span { transform: translate3d(0, 0, 0); opacity: 1; transition: opacity 0.20s ease, transform 0.30s cubic-bezier(0.22, 1, 0.36, 1); }
-    body.dock-mini .nav-btn svg { transform: translate3d(0, 6px, 0) scale(1.24, 1.2); }
-    body.dock-mini .nav-btn span { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.8); }
+    .nav-btn svg { width: 19px; height: 19px; stroke: currentColor; stroke-width: 1.9; fill: none; transform: translate3d(0, 0, 0) scale(1); transition: transform 0.30s cubic-bezier(0.22, 1, 0.36, 1); }
+    .nav-btn span { transform: translate3d(0, 0, 0); opacity: 1; transition: opacity 0.18s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
+    .bubble-nav.mini .nav-btn svg { transform: translate3d(0, 6px, 0) scale(1.24, 1.2); }
+    .bubble-nav.mini .nav-btn span { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.8); }
     .nav-btn.active { color: #FFFFFF; font-weight: 700; }
 
-    /* Zero-Jitter GPU-Only Bottom Sheet (Never Animates Height!) */
+    /* Zero-Reflow GPU Sheet + Spotlight Search Overlay */
     .sheet-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 100;
-      opacity: 0; pointer-events: none; transition: opacity .2s ease;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.74); z-index: 100;
+      opacity: 0; pointer-events: none; transition: opacity .18s ease;
       display: flex; align-items: flex-end; overscroll-behavior: contain;
     }
     .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
     .sheet-panel {
-      width: 100%; max-height: 82dvh;
+      width: 100%; max-height: 82%;
       background: linear-gradient(180deg, #1A1D24 0%, #111318 100%);
       border-top: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.24);
-      border-radius: 24px 24px 0 0; padding: 10px 14px calc(22px + env(safe-area-inset-bottom));
-      will-change: transform;
+      box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      border-radius: 24px 24px 0 0; padding: 10px 14px calc(20px + env(safe-area-inset-bottom));
       transform: translate3d(0, 100%, 0);
-      transition: transform .28s cubic-bezier(0.22, 1, 0.36, 1), border-radius .2s ease;
+      transition: transform .26s cubic-bezier(0.22, 1, 0.36, 1);
       display: flex; flex-direction: column; overscroll-behavior: contain;
     }
     .sheet-backdrop.open .sheet-panel { transform: translate3d(0, 0, 0); }
 
-    /* Expandable sheets live at fixed 100dvh and slide smoothly via GPU translate3d only */
+    /* Expandable sheets: constant geometry (zero padding/radius reflow on expand!) */
     .sheet-panel.expandable {
-      height: 100vh; height: 100dvh; max-height: 100vh; max-height: 100dvh;
+      height: 100%; max-height: 100%;
+      padding-top: calc(10px + env(safe-area-inset-top));
     }
-    .sheet-backdrop.open .sheet-panel.expandable { transform: translate3d(0, 15vh, 0); }
-    .sheet-backdrop.open .sheet-panel.expandable.sheet-full {
-      transform: translate3d(0, 0, 0);
-      border-radius: 0; border-top-color: transparent;
-      padding-top: calc(12px + env(safe-area-inset-top));
-    }
+    .sheet-backdrop.open .sheet-panel.expandable { transform: translate3d(0, 15%, 0); }
+    .sheet-backdrop.open .sheet-panel.expandable.sheet-full { transform: translate3d(0, 0, 0); }
     .sheet-panel.expandable .sheet-list { padding-bottom: calc(18vh + 24px); }
-    .sheet-panel.expandable.sheet-full .sheet-list { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
 
-    .sheet-handle-zone { padding: 2px 0 10px; flex-shrink: 0; cursor: grab; }
+    /* Apple Spotlight Search Mode: instant full-screen fade-rise (zero keyboard jump) */
+    .sheet-panel.spotlight {
+      height: 100%; max-height: 100%; border-radius: 0; border-top-color: transparent;
+      padding-top: calc(12px + env(safe-area-inset-top));
+      background: linear-gradient(180deg, #14171D 0%, #0A0C10 100%);
+      opacity: 0;
+      transform: translate3d(0, 14px, 0);
+      transition: transform .18s cubic-bezier(0.22, 1, 0.36, 1), opacity .16s ease;
+    }
+    .sheet-backdrop.open .sheet-panel.spotlight { opacity: 1; transform: translate3d(0, 0, 0); }
+    .sheet-panel.spotlight .sheet-handle-zone { display: none; }
+
+    .sheet-handle-zone { padding: 2px 0 10px; flex-shrink: 0; cursor: grab; touch-action: none; }
     .sheet-handle { width: 40px; height: 4px; border-radius: 99px; background: rgba(255,255,255,0.24); margin: 0 auto; }
     .sheet-title { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 0 6px 10px; flex-shrink: 0; }
     .sheet-list {
@@ -564,8 +561,7 @@
 
     .toast {
       position: fixed; left: 50%; bottom: calc(var(--dock-h) + 22px + env(safe-area-inset-bottom)); transform: translateX(-50%);
-      background: rgba(26, 29, 36, 0.90); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-      color: var(--text); border: 1px solid rgba(255, 255, 255, 0.18); box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      background: rgba(26, 29, 36, 0.92); color: var(--text); border: 1px solid rgba(255, 255, 255, 0.18);
       padding: 9px 16px; border-radius: 999px; font-size: 13px; z-index: 99; opacity: 0; pointer-events: none; transition: opacity .2s; white-space: nowrap;
     }
     body.has-checkin-bar .toast { bottom: calc(var(--dock-h) + var(--chkbar-h) + 28px + env(safe-area-inset-bottom)); }
@@ -744,7 +740,7 @@
       } catch (e) {}
     }
 
-    let activeTab = resolveTab(), syncState = 'syncing';
+    let activeTab = resolveTab(), syncState = 'syncing', dockMini = false;
     let todayData = null, stocksData = null, checkinData = null, statusData = null, reviewData = null, reflectionsData = null;
     let checkinByDate = {}, checkinDirty = false, todoTarget = 'today', showRemForm = false;
     let remDraft = { title: '', dueDate: '', recurrence: 'One-time', category: 'Personal' };
@@ -755,8 +751,15 @@
     let sheetExpandable = false;
     let brokerSheetState = { name: '', sort: 'day', query: '', expandedIdx: -1 };
     let searchState = { query: '', expandedIdx: -1 };
-    let niftyChartRangeIdx = 1; // default 3M
-    let pnlChartMetric = 'ov'; // 'ov' | 'dp'
+    let renderedSheetItems = []; // Lazy-detail backing store for broker & search lists
+    let niftyChartRangeIdx = 1, pnlChartMetric = 'ov';
+
+    function setDockMini(mini) {
+      if (dockMini === mini) return;
+      dockMini = mini;
+      document.getElementById('bubbleNav').classList.toggle('mini', mini);
+      document.getElementById('checkinBar').classList.toggle('mini', mini);
+    }
 
     function resolveTab() {
       const t = (params.get('tab') || '').toLowerCase();
@@ -834,123 +837,169 @@
       el.classList.add(dir > 0 ? 'anim-right' : 'anim-left');
     }
 
-    // ==================== GESTURES (ZERO-JITTER GPU SHEET + FLUID SWIPES) ====================
+    // ==================== 120FPS PASSIVE GESTURES ====================
 
     function setupGestures() {
+      // Single delegated click handler for external links + lazy sheet rows + news buttons
       document.addEventListener('click', (e) => {
         const ext = e.target.closest('[data-ext-url]');
-        if (ext) { e.preventDefault(); e.stopPropagation(); openExternalUrl(ext.dataset.extUrl); }
+        if (ext) { e.preventDefault(); e.stopPropagation(); openExternalUrl(ext.dataset.extUrl); return; }
+
+        const bhNews = e.target.closest('[data-bh-news]');
+        if (bhNews) {
+          e.stopPropagation();
+          feedback('tick');
+          const ctx = sheetMode === 'broker' ? { type: 'broker', name: brokerSheetState.name } : { type: 'search' };
+          inspectStock(bhNews.dataset.bhNews, bhNews.dataset.bhNote, ctx, bhNews.dataset.bhBroker);
+          return;
+        }
+
+        const gsNews = e.target.closest('[data-gs-news]');
+        if (gsNews) {
+          e.stopPropagation();
+          feedback('tick');
+          inspectStock(gsNews.dataset.gsNews, '', { type: 'search' }, '');
+          return;
+        }
+
+        const qChip = e.target.closest('[data-qchip]');
+        if (qChip && sheetMode === 'search') {
+          feedback('tick');
+          const inp = document.getElementById('gsSearch');
+          if (inp) { inp.value = qChip.dataset.qchip; }
+          searchState.query = qChip.dataset.qchip;
+          searchState.expandedIdx = 0;
+          renderGlobalSearchRows();
+          return;
+        }
+
+        const bhRow = e.target.closest('.bh-item > .stk-row');
+        if (bhRow) {
+          const itemEl = bhRow.parentElement;
+          const idx = Number(itemEl.dataset.bhIdx);
+          const listEl = document.getElementById('sheetList');
+          const stateObj = sheetMode === 'broker' ? brokerSheetState : searchState;
+          const opening = stateObj.expandedIdx !== idx;
+          feedback(opening ? 'tick' : 'unpop');
+
+          if (stateObj.expandedIdx !== -1 && stateObj.expandedIdx !== idx) {
+            const prev = listEl.querySelector(`.bh-item[data-bh-idx="${stateObj.expandedIdx}"]`);
+            if (prev) prev.classList.remove('expanded');
+          }
+          stateObj.expandedIdx = opening ? idx : -1;
+          if (opening) {
+            const detailEl = itemEl.querySelector('.bh-detail');
+            if (detailEl && !detailEl.dataset.built && renderedSheetItems[idx]) {
+              const entry = renderedSheetItems[idx];
+              detailEl.innerHTML = holdingDetailHtml(entry.h, entry.broker);
+              detailEl.dataset.built = '1';
+            }
+          }
+          itemEl.classList.toggle('expanded', opening);
+        }
       });
 
       const backdrop = document.getElementById('sheetBackdrop');
       const panel = document.getElementById('sheetPanel');
+      const handleZone = document.getElementById('sheetHandleZone');
       const sheetList = document.getElementById('sheetList');
 
-      // GPU-only full-screen expansion when scrolling list (zero height reflow!)
+      // GPU-only full-screen expansion when scrolling list (zero layout shift!)
       let listScrollRaf = false;
       sheetList.addEventListener('scroll', () => {
         if (!sheetExpandable || listScrollRaf) return;
         listScrollRaf = true;
         requestAnimationFrame(() => {
           listScrollRaf = false;
-          if (sheetList.scrollTop > 14 && !panel.classList.contains('sheet-full')) {
+          if (sheetList.scrollTop > 16 && !panel.classList.contains('sheet-full')) {
             panel.classList.add('sheet-full');
           }
         });
       }, { passive: true });
 
-      // Sheet drag-down-to-close + horizontal swipe for Broker Sort Tabs & Nifty Chart Ranges
-      let psx = 0, psy = 0, baseOffsetPx = 0, lastDy = 0, startAtTop = false, draggingClose = false, trackingSheet = false;
-      panel.addEventListener('touchstart', (e) => {
-        if (!backdrop.classList.contains('open') || e.target.closest('input, textarea, .ch-box')) { trackingSheet = false; return; }
-        psx = e.touches[0].clientX;
-        psy = e.touches[0].clientY;
-        lastDy = 0;
-        const fromList = Boolean(e.target.closest('.sheet-list'));
-        startAtTop = !fromList || sheetList.scrollTop <= 1;
-        baseOffsetPx = (sheetExpandable && !panel.classList.contains('sheet-full')) ? Math.round(window.innerHeight * 0.15) : 0;
-        draggingClose = false;
-        trackingSheet = true;
+      // Non-passive drag ONLY on handle bar (keeps sheetList 100% native GPU-threaded!)
+      let hStartY = 0, hBaseY = 0, hLastDy = 0, hDragging = false;
+      handleZone.addEventListener('touchstart', (e) => {
+        if (!e.touches[0]) return;
+        hStartY = e.touches[0].clientY;
+        hBaseY = (sheetExpandable && !panel.classList.contains('sheet-full')) ? Math.round(window.innerHeight * 0.15) : 0;
+        hLastDy = 0; hDragging = true;
+        panel.style.transition = 'none';
+      }, { passive: true });
+      handleZone.addEventListener('touchmove', (e) => {
+        if (!hDragging || !e.touches[0]) return;
+        e.preventDefault();
+        const dy = e.touches[0].clientY - hStartY;
+        hLastDy = dy;
+        const clamped = Math.max(0, hBaseY + dy);
+        panel.style.transform = `translate3d(0, ${clamped}px, 0)`;
+      }, { passive: false });
+      handleZone.addEventListener('touchend', () => {
+        if (!hDragging) return;
+        hDragging = false;
+        panel.style.transition = '';
+        panel.style.transform = '';
+        if (hLastDy > 75) { feedback('unpop'); closeSheet(); }
+        else if (hLastDy < -30 && sheetExpandable) { panel.classList.add('sheet-full'); }
       }, { passive: true });
 
-      panel.addEventListener('touchmove', (e) => {
-        if (!trackingSheet || !e.touches[0]) return;
-        const dx = e.touches[0].clientX - psx;
-        const dy = e.touches[0].clientY - psy;
-
-        // Dragging up on handle expands to full screen smoothly
-        if (!draggingClose && dy < -28 && sheetExpandable && !panel.classList.contains('sheet-full') && Math.abs(dy) > Math.abs(dx) * 1.4) {
-          panel.classList.add('sheet-full');
-          trackingSheet = false;
-          return;
-        }
-        // Dragging down from top follows finger 1:1 on GPU
-        if (!draggingClose && dy > 10 && startAtTop && Math.abs(dy) > Math.abs(dx) * 1.25) {
-          draggingClose = true;
-          panel.style.transition = 'none';
-        }
-        if (draggingClose) {
-          e.preventDefault();
-          lastDy = Math.max(0, dy);
-          panel.style.transform = `translate3d(0, ${baseOffsetPx + lastDy}px, 0)`;
-        }
-      }, { passive: false });
+      // 100% PASSIVE touch tracker on panel: zero main-thread scroll blocking!
+      let psx = 0, psy = 0, startAtTop = false, pTrack = false;
+      panel.addEventListener('touchstart', (e) => {
+        if (!backdrop.classList.contains('open') || e.target.closest('input, textarea, .ch-box, .sheet-handle-zone')) { pTrack = false; return; }
+        psx = e.touches[0].clientX;
+        psy = e.touches[0].clientY;
+        startAtTop = !e.target.closest('.sheet-list') || sheetList.scrollTop <= 1;
+        pTrack = true;
+      }, { passive: true });
 
       panel.addEventListener('touchend', (e) => {
-        if (!trackingSheet) return;
-        trackingSheet = false;
-        if (draggingClose) {
-          draggingClose = false;
-          panel.style.transition = '';
-          if (lastDy > 88) {
-            panel.style.transform = '';
-            feedback('unpop');
-            closeSheet();
-          } else {
-            panel.style.transform = '';
-          }
+        if (!pTrack || !e.changedTouches[0]) return;
+        pTrack = false;
+        const dx = e.changedTouches[0].clientX - psx;
+        const dy = e.changedTouches[0].clientY - psy;
+
+        // Pull down cleanly from top of list to close sheet
+        if (startAtTop && sheetList.scrollTop <= 1 && dy > 78 && dy > Math.abs(dx) * 1.4) {
+          feedback('unpop');
+          closeSheet();
           return;
         }
-        if (e.changedTouches[0]) {
-          const dx = e.changedTouches[0].clientX - psx;
-          const dy = e.changedTouches[0].clientY - psy;
-          if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-            const dir = dx < 0 ? 1 : -1;
-            if (sheetMode === 'broker') {
-              const cur = BH_SORTS.indexOf(brokerSheetState.sort);
-              const next = cur + dir;
-              if (next >= 0 && next < BH_SORTS.length) setBrokerSort(BH_SORTS[next], 'swipe', dir);
-            } else if (sheetMode === 'nifty') {
-              const next = niftyChartRangeIdx + dir;
-              if (next >= 0 && next < NIFTY_RANGES.length) {
-                niftyChartRangeIdx = next;
-                feedback('swipe');
-                renderNiftyChartSheet(dir);
-              }
+        // Horizontal swipe between Broker Sort Tabs or Nifty Chart Ranges
+        if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          const dir = dx < 0 ? 1 : -1;
+          if (sheetMode === 'broker') {
+            const cur = BH_SORTS.indexOf(brokerSheetState.sort), next = cur + dir;
+            if (next >= 0 && next < BH_SORTS.length) setBrokerSort(BH_SORTS[next], 'swipe', dir);
+          } else if (sheetMode === 'nifty') {
+            const next = niftyChartRangeIdx + dir;
+            if (next >= 0 && next < NIFTY_RANGES.length) {
+              niftyChartRangeIdx = next;
+              feedback('swipe');
+              renderNiftyChartSheet(dir);
             }
           }
         }
       }, { passive: true });
 
+      // Prevent background scroll ONLY when touching the empty dimmed backdrop itself
       backdrop.addEventListener('touchmove', (e) => {
-        if (!e.target.closest('.sheet-panel')) e.preventDefault();
+        if (e.target === backdrop) e.preventDefault();
       }, { passive: false });
 
-      let anchorY = window.scrollY, isMini = false, rafPending = false;
+      // Main page scroll -> toggle .mini directly on #bubbleNav & #checkinBar (zero body recalc!)
+      let anchorY = window.scrollY, rafPending = false;
       window.addEventListener('scroll', () => {
-        if (document.body.classList.contains('sheet-open') || rafPending) return;
+        if (sheetMode || rafPending) return;
         rafPending = true;
         requestAnimationFrame(() => {
           rafPending = false;
           const y = window.scrollY;
-          if (y < 24) {
-            if (isMini) { isMini = false; document.body.classList.remove('dock-mini'); }
-            anchorY = y; return;
-          }
+          if (y < 24) { setDockMini(false); anchorY = y; return; }
           const delta = y - anchorY;
-          if (!isMini && y > 56 && delta > 22) { isMini = true; document.body.classList.add('dock-mini'); anchorY = y; }
-          else if (isMini && delta < -22) { isMini = false; document.body.classList.remove('dock-mini'); anchorY = y; }
-          else if ((isMini && delta > 0) || (!isMini && delta < 0)) anchorY = y;
+          if (!dockMini && y > 56 && delta > 24) { setDockMini(true); anchorY = y; }
+          else if (dockMini && delta < -24) { setDockMini(false); anchorY = y; }
+          else if ((dockMini && delta > 0) || (!dockMini && delta < 0)) anchorY = y;
         });
       }, { passive: true });
 
@@ -971,10 +1020,10 @@
       nav.addEventListener('touchmove', (e) => { if (dockDragging && e.touches[0]) pickDockTab(e.touches[0].clientX); }, { passive: true });
       nav.addEventListener('touchend', () => { dockDragging = false; }, { passive: true });
 
-      // Horizontal page swipe between main tabs (with directional slide)
+      // Horizontal page swipe between main tabs
       let sx = 0, sy = 0, swiping = false;
       document.addEventListener('touchstart', (e) => {
-        if (document.body.classList.contains('sheet-open') || e.target.closest('.bubble-nav, .sheet-panel, input, textarea')) return;
+        if (sheetMode || e.target.closest('.bubble-nav, .sheet-panel, input, textarea')) return;
         sx = e.touches[0].clientX; sy = e.touches[0].clientY; swiping = true;
       }, { passive: true });
       document.addEventListener('touchend', (e) => {
@@ -1042,7 +1091,7 @@
       document.getElementById('bubbleNav').style.setProperty('--idx', Math.max(0, TABS.indexOf(tab)));
       TABS.forEach(k => document.getElementById('tab'+k[0].toUpperCase()+k.slice(1)).classList.toggle('active', k===tab));
       document.body.classList.toggle('has-checkin-bar', tab==='checkin');
-      document.body.classList.remove('dock-mini');
+      setDockMini(false);
       if (tab==='today') renderToday();
       else if (tab==='tasks') renderTasks();
       else if (tab==='checkin') renderCheckin();
@@ -1051,11 +1100,12 @@
       window.scrollTo(0, keepScroll ? y : 0);
     }
 
-    function openSheet({ title, options, value, onSelect, customHtml, stickyHtml, extraHeadHtml, mode, expandable }) {
+    function openSheet({ title, options, value, onSelect, customHtml, stickyHtml, extraHeadHtml, mode, expandable, spotlight }) {
       sheetMode = mode || 'select';
-      sheetExpandable = Boolean(expandable);
+      sheetExpandable = Boolean(expandable && !spotlight);
       const panel = document.getElementById('sheetPanel');
       panel.classList.toggle('expandable', sheetExpandable);
+      panel.classList.toggle('spotlight', Boolean(spotlight));
       panel.classList.remove('sheet-full');
       panel.style.transform = '';
       document.getElementById('sheetTitle').textContent = title;
@@ -1068,6 +1118,7 @@
         list.querySelectorAll('.sheet-opt').forEach(b => b.addEventListener('click', ()=>{ feedback('tick'); closeSheet(); onSelect(b.dataset.val); }));
       }
       list.scrollTop = 0;
+      try { if (tg && tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch (e) {}
       document.documentElement.classList.add('sheet-open');
       document.body.classList.add('sheet-open');
       document.getElementById('sheetBackdrop').classList.add('open');
@@ -1077,11 +1128,12 @@
       sheetMode = '';
       sheetExpandable = false;
       const panel = document.getElementById('sheetPanel');
-      panel.classList.remove('sheet-full', 'expandable');
+      panel.classList.remove('sheet-full', 'expandable', 'spotlight');
       panel.style.transform = '';
       document.getElementById('sheetBackdrop').classList.remove('open');
       document.documentElement.classList.remove('sheet-open');
       document.body.classList.remove('sheet-open');
+      try { if (tg && tg.enableVerticalSwipes) tg.enableVerticalSwipes(); } catch (e) {}
     }
 
     function openAffirmationSheet() {
@@ -1094,7 +1146,7 @@
       });
     }
 
-    // ==================== INTERACTIVE PERFORMANCE CHARTS (NIFTY 50 & DAY P&L) ====================
+    // ==================== INTERACTIVE PERFORMANCE CHARTS ====================
 
     function buildInteractiveChartSvg({ points, refLine, color, gradId }) {
       const W = 320, H = 152, padX = 4, padY = 12;
@@ -1265,8 +1317,7 @@
       const totMoves = Math.max((s.upCount || 0) + (s.downCount || 0), 1);
       const upBarPct = Math.round(((s.upCount || 0) / totMoves) * 100);
 
-      let chartBlock = '';
-      let chartCoords = [];
+      let chartBlock = '', chartCoords = [];
       if (hist.length >= 2) {
         const isOv = pnlChartMetric === 'ov';
         const pts = hist.map(h => ({ l: h.d.slice(5), v: Number(isOv ? h.ov : h.dp) }));
@@ -1297,9 +1348,7 @@
         chartBlock = `<div class="rule-note" style="margin:0 0 10px;">Daily snapshot tracker armed — Day 1 logged today (${hist[0] ? esc(hist[0].d) : 'today'}). Your multi-day portfolio curve builds automatically every trading day.</div>`;
       }
 
-      const upList = sw.impactUp || [];
-      const dnList = sw.impactDown || [];
-
+      const upList = sw.impactUp || [], dnList = sw.impactDown || [];
       const listEl = document.getElementById('sheetList');
       listEl.innerHTML = `
         <div class="bh-summary" style="margin-bottom:10px;">
@@ -1331,14 +1380,12 @@
         ` : ''}
       `;
 
-      const pmOv = document.getElementById('pmOv');
-      const pmDp = document.getElementById('pmDp');
+      const pmOv = document.getElementById('pmOv'), pmDp = document.getElementById('pmDp');
       if (pmOv) pmOv.onclick = () => { feedback('tick'); pnlChartMetric = 'ov'; renderPnlChartSheet(); };
       if (pmDp) pmDp.onclick = () => { feedback('tick'); pnlChartMetric = 'dp'; renderPnlChartSheet(); };
 
       if (chartCoords.length) {
-        const lastH = hist[hist.length - 1];
-        const lastVal = pnlChartMetric === 'ov' ? lastH.ov : lastH.dp;
+        const lastH = hist[hist.length - 1], lastVal = pnlChartMetric === 'ov' ? lastH.ov : lastH.dp;
         wireChartScrub('pnlChartBox', chartCoords, (c, idx) => {
           const el = document.getElementById('pChVal');
           el.textContent = (c.val >= 0 ? '+' : '') + c.val.toFixed(2) + '%';
@@ -1356,6 +1403,55 @@
         feedback('tick');
         inspectStock(row.dataset.pSym, '', { type: 'pnl' }, row.dataset.pBrk);
       }));
+    }
+
+    // ==================== LAZY-MOUNTED HOLDING ROWS (4X FASTER) ====================
+
+    function holdingDetailHtml(h, brokerName) {
+      const gUp = (h.gp || 0) >= 0;
+      const tgtStr = h.tgt > 0 ? ('₹' + h.tgt) : '—';
+      const rgStr = (h.rg !== null && h.rg !== undefined) ? (h.rg <= 0 ? 'HIT' : (h.rg + '% left')) : '—';
+      const overallValStr = hideMoney ? ((gUp?'+':'') + h.gp + '%') : (fmtMoneySigned(h.gpnl || 0));
+      const infoLink = stockInfoUrl(h.s, brokerName);
+      return `
+        <div class="bh-grid">
+          <div class="bh-cell"><div class="bh-c-lbl">Overall</div><div class="bh-c-val ${gUp?'txt-up':'txt-down'}">${overallValStr}</div></div>
+          <div class="bh-cell"><div class="bh-c-lbl">Target</div><div class="bh-c-val">${tgtStr}</div></div>
+          <div class="bh-cell"><div class="bh-c-lbl">To Target</div><div class="bh-c-val ${h.rg!==null && h.rg<=0?'txt-up':''}">${rgStr}</div></div>
+          <div class="bh-cell"><div class="bh-c-lbl">Buy Price</div><div class="bh-c-val">₹${h.bp}</div></div>
+          <div class="bh-cell"><div class="bh-c-lbl">Held</div><div class="bh-c-val">${h.dh || 0}d</div></div>
+          <div class="bh-cell"><div class="bh-c-lbl">Cap</div><div class="bh-c-val">${esc(h.cap || '—')}</div></div>
+        </div>
+        ${h.c ? `<div class="rule-note" style="margin:0;padding:8px 10px;">Note: ${esc(h.c)}</div>` : ''}
+        <div class="bh-foot">
+          <span>${esc([h.sec, h.bd].filter(Boolean).join(' · ') || 'Open Trade')}</span>
+          <div class="bh-actions">
+            <button class="bh-pill-btn info" data-ext-url="${esc(infoLink)}">Info ↗</button>
+            <button class="bh-pill-btn" data-bh-news="${esc(h.s)}" data-bh-note="${esc(h.c||'')}" data-bh-broker="${esc(brokerName)}">Live News ↗</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function holdingRowLiteHtml(h, idx, brokerName, expanded, showBrokerTag) {
+      const dUp = (h.dp || 0) >= 0, gUp = (h.gp || 0) >= 0;
+      const abBadge = h.ab ? `<span class="stk-tag warn">${esc(h.ab)}</span>` : '';
+      const brBadge = showBrokerTag ? `<span class="stk-tag">${esc(brokerName)}</span>` : '';
+      return `
+        <div class="bh-item ${expanded ? 'expanded' : ''}" data-bh-idx="${idx}">
+          <div class="stk-row">
+            <div>
+              <div class="stk-sym">${esc(h.s)} <span class="stk-tag">${esc(h.st || 'Trade')}</span> ${abBadge} ${brBadge}</div>
+              <div class="stk-meta">Qty ${h.q} · Avg ₹${h.bp} · <span class="${gUp?'txt-up':'txt-down'}">${gUp?'+':''}${h.gp}%</span></div>
+            </div>
+            <div class="stk-right">
+              <div class="stk-chg ${dUp?'txt-up':'txt-down'}">${dUp?'+':''}${(h.dp||0).toFixed(2)}%</div>
+              <div class="stk-cmp">${hideMoney ? ('₹' + h.cmp) : (fmtMoneySigned(h.dpnl||0) + ' · ₹' + h.cmp)}</div>
+            </div>
+          </div>
+          <div class="bh-detail" ${expanded ? 'data-built="1"' : ''}>${expanded ? holdingDetailHtml(h, brokerName) : ''}</div>
+        </div>
+      `;
     }
 
     // ==================== BROKER HOLDINGS INTERACTIVE SHEET ====================
@@ -1427,48 +1523,6 @@
       renderBrokerRows(0);
     }
 
-    function holdingRowHtml(h, idx, brokerName, expanded, showBrokerTag) {
-      const dUp = (h.dp || 0) >= 0, gUp = (h.gp || 0) >= 0;
-      const abBadge = h.ab ? `<span class="stk-tag warn">${esc(h.ab)}</span>` : '';
-      const brBadge = showBrokerTag ? `<span class="stk-tag">${esc(brokerName)}</span>` : '';
-      const tgtStr = h.tgt > 0 ? ('₹' + h.tgt) : '—';
-      const rgStr = (h.rg !== null && h.rg !== undefined) ? (h.rg <= 0 ? 'HIT' : (h.rg + '% left')) : '—';
-      const overallValStr = hideMoney ? ((gUp?'+':'') + h.gp + '%') : (fmtMoneySigned(h.gpnl || 0));
-      const infoLink = stockInfoUrl(h.s, brokerName);
-      return `
-        <div class="bh-item ${expanded ? 'expanded' : ''}" data-bh-idx="${idx}">
-          <div class="stk-row">
-            <div>
-              <div class="stk-sym">${esc(h.s)} <span class="stk-tag">${esc(h.st || 'Trade')}</span> ${abBadge} ${brBadge}</div>
-              <div class="stk-meta">Qty ${h.q} · Avg ₹${h.bp} · <span class="${gUp?'txt-up':'txt-down'}">${gUp?'+':''}${h.gp}%</span></div>
-            </div>
-            <div class="stk-right">
-              <div class="stk-chg ${dUp?'txt-up':'txt-down'}">${dUp?'+':''}${(h.dp||0).toFixed(2)}%</div>
-              <div class="stk-cmp">${hideMoney ? ('₹' + h.cmp) : (fmtMoneySigned(h.dpnl||0) + ' · ₹' + h.cmp)}</div>
-            </div>
-          </div>
-          <div class="bh-detail">
-            <div class="bh-grid">
-              <div class="bh-cell"><div class="bh-c-lbl">Overall</div><div class="bh-c-val ${gUp?'txt-up':'txt-down'}">${overallValStr}</div></div>
-              <div class="bh-cell"><div class="bh-c-lbl">Target</div><div class="bh-c-val">${tgtStr}</div></div>
-              <div class="bh-cell"><div class="bh-c-lbl">To Target</div><div class="bh-c-val ${h.rg!==null && h.rg<=0?'txt-up':''}">${rgStr}</div></div>
-              <div class="bh-cell"><div class="bh-c-lbl">Buy Price</div><div class="bh-c-val">₹${h.bp}</div></div>
-              <div class="bh-cell"><div class="bh-c-lbl">Held</div><div class="bh-c-val">${h.dh || 0}d</div></div>
-              <div class="bh-cell"><div class="bh-c-lbl">Cap</div><div class="bh-c-val">${esc(h.cap || '—')}</div></div>
-            </div>
-            ${h.c ? `<div class="rule-note" style="margin:0;padding:8px 10px;">Note: ${esc(h.c)}</div>` : ''}
-            <div class="bh-foot">
-              <span>${esc([h.sec, h.bd].filter(Boolean).join(' · ') || 'Open Trade')}</span>
-              <div class="bh-actions">
-                <button class="bh-pill-btn info" data-ext-url="${esc(infoLink)}">Info ↗</button>
-                <button class="bh-pill-btn" data-bh-news="${esc(h.s)}" data-bh-note="${esc(h.c||'')}" data-bh-broker="${esc(brokerName)}">Live News ↗</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
     function renderBrokerRows(slideDir) {
       const listEl = document.getElementById('sheetList');
       const raw = (stocksData && stocksData.brokerHoldings && stocksData.brokerHoldings[brokerSheetState.name]) || [];
@@ -1489,54 +1543,45 @@
       else items.sort((a, b) => a.s.localeCompare(b.s));
 
       listEl.scrollTop = 0;
+      renderedSheetItems = items.map(h => ({ h, broker: brokerSheetState.name }));
 
       if (!items.length) {
         listEl.innerHTML = `<div class="empty-row">No matching trades in ${esc(brokerSheetState.name)}.</div>`;
         return;
       }
 
-      listEl.innerHTML = `<div class="card" id="bhCard">${items.map((h, idx) => holdingRowHtml(h, idx, brokerSheetState.name, brokerSheetState.expandedIdx === idx, false)).join('')}</div>`;
+      listEl.innerHTML = `<div class="card" id="bhCard">${items.map((h, idx) => holdingRowLiteHtml(h, idx, brokerSheetState.name, brokerSheetState.expandedIdx === idx, false)).join('')}</div>`;
       if (slideDir) animateEl(document.getElementById('bhCard'), slideDir);
-
-      listEl.querySelectorAll('.bh-item > .stk-row').forEach(row => row.addEventListener('click', () => {
-        const idx = Number(row.parentElement.dataset.bhIdx);
-        const opening = brokerSheetState.expandedIdx !== idx;
-        feedback(opening ? 'tick' : 'unpop');
-        brokerSheetState.expandedIdx = opening ? idx : -1;
-        listEl.querySelectorAll('.bh-item').forEach(it => it.classList.toggle('expanded', Number(it.dataset.bhIdx) === brokerSheetState.expandedIdx));
-      }));
-
-      listEl.querySelectorAll('[data-bh-news]').forEach(btn => btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        feedback('tick');
-        inspectStock(btn.dataset.bhNews, btn.dataset.bhNote, { type: 'broker', name: brokerSheetState.name }, btn.dataset.bhBroker);
-      }));
     }
 
-    // ==================== APPLE-STYLE GLOBAL STOCK SEARCH SHEET ====================
+    // ==================== APPLE SPOTLIGHT GLOBAL SEARCH (ZERO JITTER) ====================
 
     function openGlobalSearchSheet() {
       searchState = { query: '', expandedIdx: -1 };
       const stickyHtml = `
         <div class="bh-controls">
-          <input id="gsSearch" class="bh-search" placeholder="Search your stocks, strategy, or any NSE ticker…" autocomplete="off" />
+          <input id="gsSearch" class="bh-search" placeholder="Search your portfolio or any NSE ticker…" autocomplete="off" />
         </div>
       `;
       openSheet({
         title: 'Search StockWatch',
         mode: 'search',
-        expandable: true,
+        spotlight: true,
         stickyHtml,
         customHtml: ''
       });
       const inp = document.getElementById('gsSearch');
+      let searchRaf = false;
       inp.addEventListener('input', (e) => {
         searchState.query = e.target.value.trim();
         searchState.expandedIdx = -1;
-        renderGlobalSearchRows();
+        if (searchRaf) return;
+        searchRaf = true;
+        requestAnimationFrame(() => { searchRaf = false; renderGlobalSearchRows(); });
       });
       renderGlobalSearchRows();
-      setTimeout(() => { try { inp.focus(); } catch(e){} }, 130);
+      // Wait for 180ms spotlight fade-rise to finish before opening keyboard (zero viewport jump)
+      setTimeout(() => { if (sheetMode === 'search' && inp) try { inp.focus(); } catch(e){} }, 210);
     }
 
     function renderGlobalSearchRows() {
@@ -1545,6 +1590,25 @@
       const qRaw = searchState.query;
       const q = qRaw.toLowerCase();
 
+      // Ultra-lightweight initial Spotlight view (just quick-tap mover chips — zero DOM lag!)
+      if (!q) {
+        renderedSheetItems = [];
+        const chips = [];
+        const seen = {};
+        [...(sw && sw.gainers ? sw.gainers.slice(0, 4) : []), ...(sw && sw.losers ? sw.losers.slice(0, 4) : []), ...(sw && sw.radar && sw.radar.nearTarget ? sw.radar.nearTarget.slice(0, 4) : [])].forEach(x => {
+          if (x && x.stock && !seen[x.stock]) { seen[x.stock] = true; chips.push(x); }
+        });
+        listEl.innerHTML = chips.length ? `
+          <div class="box-card">
+            <div class="brief-kicker" style="margin:0;"><span>Quick Jump</span><span style="color:var(--muted);font-weight:500;">Tap or type any ticker</span></div>
+            <div class="chip-wrap">
+              ${chips.map(x => `<span class="sym-chip" data-qchip="${esc(x.stock)}"><span>${esc(x.stock)}</span>${x.dayPct !== undefined ? `<span class="${x.dayPct>=0?'txt-up':'txt-down'}" style="font-size:10.5px;">${x.dayPct>=0?'+':''}${Number(x.dayPct).toFixed(1)}%</span>` : ''}</span>`).join('')}
+            </div>
+          </div>
+        ` : `<div class="empty-row">Type a ticker, strategy, or sector to search.</div>`;
+        return;
+      }
+
       const allTrades = [];
       if (sw && sw.brokerHoldings) {
         Object.keys(sw.brokerHoldings).forEach(bName => {
@@ -1552,21 +1616,19 @@
         });
       }
 
-      let matches = allTrades.filter(x => {
-        if (!q) return true;
+      const matches = allTrades.filter(x => {
         const h = x.h;
         return (h.s + ' ' + x.broker + ' ' + (h.st||'') + ' ' + (h.sec||'') + ' ' + (h.ab||'')).toLowerCase().includes(q);
       });
       matches.sort((a, b) => (b.h.dp || 0) - (a.h.dp || 0));
-      const shown = matches.slice(0, 40);
+      const shown = matches.slice(0, 30);
+      renderedSheetItems = shown;
 
       let html = '';
       if (shown.length) {
-        html += `<div class="card">${shown.map((x, idx) => holdingRowHtml(x.h, idx, x.broker, searchState.expandedIdx === idx, true)).join('')}</div>`;
-      } else if (qRaw) {
-        html += `<div class="empty-row" style="padding:10px 6px;">"${esc(qRaw.toUpperCase())}" is not in your open trades.</div>`;
+        html += `<div class="card">${shown.map((x, idx) => holdingRowLiteHtml(x.h, idx, x.broker, searchState.expandedIdx === idx, true)).join('')}</div>`;
       } else {
-        html += `<div class="empty-row">Tap ↻ on Today to sync your holdings first.</div>`;
+        html += `<div class="empty-row" style="padding:10px 6px;">"${esc(qRaw.toUpperCase())}" is not in your open trades.</div>`;
       }
 
       const cleanTicker = qRaw.toUpperCase().replace(/[^A-Z0-9&-]/g, '');
@@ -1584,26 +1646,6 @@
       }
 
       listEl.innerHTML = html;
-
-      listEl.querySelectorAll('.bh-item > .stk-row').forEach(row => row.addEventListener('click', () => {
-        const idx = Number(row.parentElement.dataset.bhIdx);
-        const opening = searchState.expandedIdx !== idx;
-        feedback(opening ? 'tick' : 'unpop');
-        searchState.expandedIdx = opening ? idx : -1;
-        listEl.querySelectorAll('.bh-item').forEach(it => it.classList.toggle('expanded', Number(it.dataset.bhIdx) === searchState.expandedIdx));
-      }));
-
-      listEl.querySelectorAll('[data-bh-news]').forEach(btn => btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        feedback('tick');
-        inspectStock(btn.dataset.bhNews, btn.dataset.bhNote, { type: 'search' }, btn.dataset.bhBroker);
-      }));
-
-      listEl.querySelectorAll('[data-gs-news]').forEach(btn => btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        feedback('tick');
-        inspectStock(btn.dataset.gsNews, '', { type: 'search' }, '');
-      }));
     }
 
     async function inspectStock(sym, note, returnCtx, brokerHint) {
@@ -1660,7 +1702,7 @@
     // ==================== 1. TODAY ====================
 
     function buildSwBodyHtml() {
-      const sw = stocksData, s = sw.summary;
+      const sw = stocksData;
       let html = '';
       if (swTab === 'movers') {
         html += `<div class="card">`;
@@ -1797,7 +1839,6 @@
       }
       html += `</div>`;
 
-      // StockWatch Brief Header: Title + Apple Home-Screen Search Pill + Eye Icon + Time
       html += `
         <div class="section">
           <div class="section-head">
@@ -1876,12 +1917,7 @@
       document.getElementById('pillQuote').onclick = ()=>{ feedback('tick'); openMindPill = openMindPill==='quote' ? null : 'quote'; renderToday(); };
       document.getElementById('pillWotd').onclick = ()=>{ feedback('tick'); openMindPill = openMindPill==='wotd' ? null : 'wotd'; renderToday(); };
       const pt = document.getElementById('privToggle'); if (pt) pt.onclick = togglePrivacy;
-      const sb = document.getElementById('searchStockBtn');
-      if (sb) sb.onclick = () => {
-        sb.classList.add('launching');
-        feedback('pop');
-        setTimeout(() => { sb.classList.remove('launching'); openGlobalSearchSheet(); }, 95);
-      };
+      const sb = document.getElementById('searchStockBtn'); if (sb) sb.onclick = () => { feedback('pop'); openGlobalSearchSheet(); };
       const nt = document.getElementById('niftyTile'); if (nt) nt.onclick = () => { feedback('pop'); openNiftyChartSheet(); };
       const pn = document.getElementById('pnlTile'); if (pn) pn.onclick = () => { feedback('pop'); openPnlChartSheet(); };
       document.getElementById('refreshSwBtn').onclick = async (e) => {
@@ -2046,7 +2082,7 @@
       html += `</div></div>`;
 
       html += `<div class="section"><div class="section-head"><div class="section-title">Month &amp; Quarter Reflections</div><div class="day-toggle"><button id="rmM" class="${reflMode==='monthly'?'active':''}">Monthly</button><button id="rmQ" class="${reflMode==='quarterly'?'active':''}">Quarterly</button></div></div><div class="box-card"><button type="button" class="picker-btn" id="rpBtn"><span>${esc(pOpt.label)}</span>${CHEV_SVG}</button><div class="rating-row">${[1,2,3,4,5].map(n=>`<button class="rate-btn rf-r ${reflDraft.rating===n?'active':''}" data-r="${n}">${n}</button>`).join('')}</div><input id="rfW" class="text-input" placeholder="Biggest win…" value="${esc(reflDraft.win)}" /><input id="rfL" class="text-input" placeholder="What didn't work / lesson…" value="${esc(reflDraft.lesson)}" /><textarea id="rfB" class="textarea-input" placeholder="Open reflection…">${esc(reflDraft.body)}</textarea><button class="btn btn-primary btn-full" id="rfSave">Save Reflection</button></div></div>`;
-      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Layered glass clicks, pops &amp; swipes</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div></div><div class="version-foot">2027 OS · Liquid Glass · v15</div></div>`;
+      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Layered glass clicks, pops &amp; swipes</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div></div><div class="version-foot">2027 OS · Liquid Glass · v15.1</div></div>`;
       document.getElementById('view').innerHTML = html;
 
       document.getElementById('rmM').onclick = ()=>{ feedback('tick'); reflMode='monthly'; reflPeriodKey=reflectionsData.defaultMonthKey||'2027-01'; loadReflDraft(reflPeriodKey); renderReview(); };
