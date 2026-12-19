@@ -11,6 +11,8 @@
   <style>
     :root {
       --font: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --ios-spring: cubic-bezier(0.32, 0.72, 0, 1);
+      --ios-soft: cubic-bezier(0.22, 1, 0.36, 1);
       --bg: #07080A;
       --glass: linear-gradient(160deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.032) 55%, rgba(255, 255, 255, 0.018) 100%);
       --glass-hover: rgba(255, 255, 255, 0.08);
@@ -53,12 +55,22 @@
     }
     body.has-checkin-bar { padding-bottom: calc(var(--dock-h) + var(--chkbar-h) + 42px + env(safe-area-inset-bottom)); }
 
-    /* Fluid GPU Directional Transitions */
-    @keyframes slideFromRight { from { opacity: 0.25; transform: translate3d(24px, 0, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
-    @keyframes slideFromLeft  { from { opacity: 0.25; transform: translate3d(-24px, 0, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
-    @keyframes fadeIn { from { opacity: 0; transform: translate3d(0, -4px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
-    .anim-right { animation: slideFromRight 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .anim-left  { animation: slideFromLeft  0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    /* iOS Depth-Scale Background & Fluid Directional Transitions */
+    #view {
+      will-change: transform, opacity;
+      transition: transform 0.44s var(--ios-spring), opacity 0.36s ease;
+    }
+    #view.sheet-recede {
+      transform: scale(0.964);
+      opacity: 0.56;
+    }
+
+    @keyframes slideFromRight { from { opacity: 0.15; transform: translate3d(28px, 0, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+    @keyframes slideFromLeft  { from { opacity: 0.15; transform: translate3d(-28px, 0, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+    @keyframes revealGlass    { from { opacity: 0; transform: translate3d(0, -6px, 0) scale(0.985); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
+    @keyframes detailReveal   { from { opacity: 0; transform: translate3d(0, -4px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+    .anim-right { animation: slideFromRight 0.34s var(--ios-spring); }
+    .anim-left  { animation: slideFromLeft  0.34s var(--ios-spring); }
 
     header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
     .head-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -80,8 +92,9 @@
       box-shadow: var(--glass-rim);
       color: var(--text-soft); border-radius: 999px; height: 32px; width: 32px; padding: 0;
       display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit; font-size: 14px;
+      transition: transform 0.2s var(--ios-spring), background 0.16s ease;
     }
-    .icon-btn:active { background: var(--glass-hover); transform: scale(0.94); }
+    .icon-btn:active { background: var(--glass-hover); transform: scale(0.92); }
     .head-actions { display: flex; align-items: center; gap: 7px; }
 
     .banner-card {
@@ -114,7 +127,7 @@
     .sub-kicker + .stk-row { border-top: none; }
     .mini-link { background: none; border: none; color: var(--text-soft); font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; padding: 2px 4px; }
 
-    /* Ultra-Clean 120fps Smoked Glass Cards (Zero Shadow Overdraw) */
+    /* Ultra-Clean 120fps Smoked Glass Cards */
     .card, .box-card, .hist-card {
       background: var(--glass);
       border: 1px solid var(--glass-border);
@@ -133,8 +146,9 @@
       box-shadow: var(--glass-rim);
       border-radius: 999px; padding: 10px 15px; color: var(--text);
       font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: transform 0.22s var(--ios-spring), background 0.16s ease;
     }
-    .affirm-pill:active { background: var(--glass-hover); }
+    .affirm-pill:active { background: var(--glass-hover); transform: scale(0.98); }
     .affirm-pill .p-sub { font-size: 11.5px; color: var(--muted); font-weight: 500; }
     .affirm-body { font-size: 14.5px; line-height: 1.65; color: var(--text); white-space: pre-line; padding: 16px; }
 
@@ -145,7 +159,9 @@
       box-shadow: var(--glass-rim);
       border-radius: 999px; padding: 10px 15px; color: var(--text);
       font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; min-width: 0;
+      transition: transform 0.22s var(--ios-spring), background 0.2s ease, border-color 0.2s ease;
     }
+    .mind-pill:active { transform: scale(0.97); }
     .mind-pill.open {
       background: linear-gradient(180deg, rgba(255,255,255,0.17) 0%, rgba(255,255,255,0.08) 100%);
       border-color: rgba(255,255,255,0.28);
@@ -158,7 +174,8 @@
       background: linear-gradient(160deg, rgba(255,255,255,0.095), rgba(255,255,255,0.032));
       border: 1px solid rgba(255,255,255,0.16);
       box-shadow: var(--glass-rim);
-      border-radius: 18px; padding: 14px 16px; animation: fadeIn .16s ease;
+      border-radius: 18px; padding: 14px 16px;
+      animation: revealGlass 0.34s var(--ios-spring);
     }
     .brief-quote { font-size: 14px; font-style: italic; line-height: 1.52; }
     .brief-author { font-size: 12px; color: var(--muted); margin-top: 6px; }
@@ -177,10 +194,10 @@
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
       color: var(--text-soft); font-family: inherit; font-size: 11px; font-weight: 600;
       letter-spacing: 0.01em; cursor: pointer; white-space: nowrap;
-      transition: transform 0.14s ease, background 0.14s ease;
+      transition: transform 0.22s var(--ios-spring), background 0.18s ease;
     }
     .apple-search-pill svg { width: 11.5px; height: 11.5px; stroke: currentColor; stroke-width: 2.3; fill: none; opacity: 0.85; }
-    .apple-search-pill:active { transform: scale(1.06); background: rgba(255,255,255,0.18); color: #fff; }
+    .apple-search-pill:active { transform: scale(1.07); background: rgba(255,255,255,0.18); color: #fff; }
 
     .eye-btn {
       display: inline-flex; align-items: center; justify-content: center;
@@ -188,7 +205,9 @@
       border: 1px solid var(--glass-border); background: var(--glass);
       box-shadow: var(--glass-rim);
       color: var(--muted); border-radius: 999px; cursor: pointer;
+      transition: transform 0.2s var(--ios-spring), background 0.16s ease;
     }
+    .eye-btn:active { transform: scale(0.92); }
     .eye-btn.masked { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.24); color: var(--text); }
     .eye-btn svg { width: 13px; height: 13px; stroke: currentColor; stroke-width: 2; fill: none; }
 
@@ -198,9 +217,9 @@
       background: var(--glass); border: 1px solid var(--glass-border);
       box-shadow: var(--glass-rim);
       border-radius: 17px; padding: 11px 13px; contain: layout style;
-      cursor: pointer; transition: transform 0.12s ease;
+      cursor: pointer; transition: transform 0.24s var(--ios-spring);
     }
-    .sw-tile:active { transform: scale(0.97); }
+    .sw-tile:active { transform: scale(0.965); }
     .sw-tile.up {
       background: linear-gradient(155deg, rgba(52, 211, 153, 0.11) 0%, rgba(255, 255, 255, 0.032) 55%, rgba(255, 255, 255, 0.015) 100%);
       border-color: rgba(52, 211, 153, 0.22);
@@ -225,15 +244,15 @@
       box-shadow: var(--glass-rim);
       border-radius: 15px; padding: 10px 11px; font-variant-numeric: tabular-nums;
       contain: layout style; cursor: pointer;
-      transition: transform 0.12s ease;
+      transition: transform 0.24s var(--ios-spring), background 0.16s ease;
     }
-    .broker-card:active { transform: scale(0.96); background: rgba(255,255,255,0.09); }
+    .broker-card:active { transform: scale(0.955); background: rgba(255,255,255,0.09); }
     .broker-name { font-size: 11px; font-weight: 600; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
     .broker-caret { font-size: 12px; opacity: 0.55; }
     .broker-pnl { font-size: 14px; font-weight: 700; margin-top: 4px; }
     .broker-pct { font-size: 10.5px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
 
-    /* Fluid Sliding-Pill Segmented Bars */
+    /* Fluid Apple Spring Sliding-Pill Segmented Bars */
     .sw-tabs, .bh-sorts, .ch-ranges {
       --sidx: 0;
       position: relative;
@@ -250,14 +269,14 @@
       border: 1px solid rgba(255,255,255,0.24);
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.34);
       transform: translate3d(calc(var(--sidx) * 100%), 0, 0);
-      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.36s var(--ios-spring);
       z-index: 0; pointer-events: none;
     }
     .sw-tab, .bh-sort, .ch-range {
       position: relative; z-index: 1;
       border: none; background: transparent; color: var(--muted);
       font-family: inherit; font-weight: 600; border-radius: 999px; cursor: pointer;
-      transition: color 0.16s ease;
+      transition: color 0.22s ease;
     }
     .sw-tab { font-size: 12px; padding: 7px 4px; }
     .bh-sort, .ch-range { font-size: 11px; padding: 6px 2px; }
@@ -269,13 +288,13 @@
     .bh-stat-lbl { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
     .bh-stat-val { font-size: 15px; font-weight: 700; margin-top: 2px; }
     .bh-controls { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; flex-shrink: 0; }
-    .bh-search { background: rgba(255,255,255,0.065); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 10px 13px; color: var(--text); font-family: inherit; font-size: 14px; outline: none; width: 100%; }
+    .bh-search { background: rgba(255,255,255,0.065); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 10px 13px; color: var(--text); font-family: inherit; font-size: 14px; outline: none; width: 100%; transition: border-color 0.2s ease, background 0.2s ease; }
     .bh-search:focus { border-color: rgba(255,255,255,0.32); background: rgba(255,255,255,0.09); }
     .bh-search::placeholder { color: var(--muted); }
     .bh-item { border-bottom: 1px solid var(--divider); content-visibility: auto; contain-intrinsic-size: auto 60px; }
     .bh-item:last-child { border-bottom: none; }
     .bh-detail { padding: 0 14px 12px; display: none; flex-direction: column; gap: 8px; background: rgba(255,255,255,0.02); }
-    .bh-item.expanded .bh-detail { display: flex; }
+    .bh-item.expanded .bh-detail { display: flex; animation: detailReveal 0.26s var(--ios-spring); }
     .bh-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; padding-top: 2px; }
     .bh-cell { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 6px 8px; font-variant-numeric: tabular-nums; }
     .bh-c-lbl { font-size: 9.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
@@ -286,9 +305,10 @@
       border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.08);
       color: var(--text); border-radius: 999px; padding: 5px 11px;
       font-family: inherit; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap;
+      transition: transform 0.18s var(--ios-spring), opacity 0.16s ease;
     }
     .bh-pill-btn.info { background: rgba(10, 122, 255, 0.16); border-color: rgba(110, 180, 255, 0.34); color: #8AC4FF; }
-    .bh-pill-btn:active { opacity: 0.78; }
+    .bh-pill-btn:active { transform: scale(0.95); opacity: 0.85; }
 
     /* Interactive Performance Charts */
     .ch-hero { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; padding: 0 2px; font-variant-numeric: tabular-nums; }
@@ -310,7 +330,8 @@
     .sheet-head-row .sheet-title { padding: 0; }
     .sheet-head-btns { display: flex; align-items: center; gap: 6px; }
     .sheet-back-btn { border: none; background: rgba(255,255,255,0.09); color: var(--text); border-radius: 999px; padding: 4px 10px; font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; }
-    .sheet-close-btn { border: none; background: rgba(255,255,255,0.09); color: var(--text-soft); border-radius: 999px; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; cursor: pointer; }
+    .sheet-close-btn { border: none; background: rgba(255,255,255,0.09); color: var(--text-soft); border-radius: 999px; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; transition: transform 0.18s var(--ios-spring); }
+    .sheet-close-btn:active { transform: scale(0.9); }
     .inspect-actions { display: flex; gap: 8px; margin-bottom: 10px; }
     .inspect-actions .bh-pill-btn { padding: 7px 13px; font-size: 12px; }
 
@@ -346,7 +367,9 @@
       display: inline-flex; align-items: center; gap: 5px;
       font-size: 11.5px; font-weight: 600; background: rgba(255,255,255,0.055); border: 1px solid rgba(255,255,255,0.10);
       color: var(--text); padding: 5px 10px; border-radius: 10px; cursor: pointer; font-variant-numeric: tabular-nums;
+      transition: transform 0.18s var(--ios-spring);
     }
+    .sym-chip:active { transform: scale(0.95); }
     .sym-chip.book-ready { border-color: rgba(52,211,153,.45); background: rgba(52,211,153,.10); }
 
     .cap-bar { display: flex; height: 8px; border-radius: 99px; overflow: hidden; background: rgba(255,255,255,0.06); gap: 2px; }
@@ -386,7 +409,7 @@
     .hist-num, .hist-lbl { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
     .hist-col.active .hist-num, .hist-col.active .hist-lbl { color: var(--text); font-weight: 700; }
     .hist-bar-track { width: 100%; flex: 1; display: flex; align-items: flex-end; }
-    .hist-bar { width: 100%; min-height: 4px; border-radius: 7px 7px 3px 3px; background: rgba(255,255,255,0.22); }
+    .hist-bar { width: 100%; min-height: 4px; border-radius: 7px 7px 3px 3px; background: rgba(255,255,255,0.22); transition: height 0.34s var(--ios-spring); }
     .hist-col.active .hist-bar { background: linear-gradient(180deg, #4DA3FF 0%, var(--accent) 100%); }
     .hist-meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); padding-top: 9px; border-top: 1px solid var(--divider); font-variant-numeric: tabular-nums; }
     .hist-meta b { color: var(--text); }
@@ -395,10 +418,10 @@
     .row + .row { border-top: 1px solid var(--divider); }
     .row:active { background: var(--glass-hover); }
     .row-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
-    .circle { width: 22px; height: 22px; border-radius: 50%; border: 1.8px solid rgba(255,255,255,0.24); flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: background .14s ease, border-color .14s ease; }
+    .circle { width: 22px; height: 22px; border-radius: 50%; border: 1.8px solid rgba(255,255,255,0.24); flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: background .2s var(--ios-spring), border-color .2s ease, transform .22s var(--ios-spring); }
     .row.checked .circle { background: var(--accent); border-color: #6EB4FF; }
-    .circle svg { width: 12px; height: 12px; stroke: #fff; stroke-width: 2.8; fill: none; opacity: 0; }
-    .row.checked .circle svg { opacity: 1; }
+    .circle svg { width: 12px; height: 12px; stroke: #fff; stroke-width: 2.8; fill: none; opacity: 0; transform: scale(0.7); transition: opacity .16s ease, transform .24s var(--ios-spring); }
+    .row.checked .circle svg { opacity: 1; transform: scale(1); }
     .label-wrap { min-width: 0; flex: 1; }
     .habit-name { font-size: 14.5px; font-weight: 500; word-break: break-word; }
     .row.todo-row.checked .habit-name { color: var(--muted); text-decoration: line-through; }
@@ -424,9 +447,9 @@
     .picker-btn svg { width: 15px; height: 15px; stroke: var(--muted); stroke-width: 2.2; fill: none; }
 
     .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 2px; cursor: pointer; }
-    .toggle-pill { width: 42px; height: 24px; border-radius: 999px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.16); position: relative; transition: background 0.2s ease; flex-shrink: 0; }
+    .toggle-pill { width: 42px; height: 24px; border-radius: 999px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.16); position: relative; transition: background 0.28s var(--ios-spring); flex-shrink: 0; }
     .toggle-pill.on { background: var(--accent); border-color: #6EB4FF; }
-    .toggle-pill::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+    .toggle-pill::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 0.3s var(--ios-spring); }
     .toggle-pill.on::after { transform: translateX(18px); }
 
     .day-toggle { display: inline-flex; background: var(--glass); border: 1px solid var(--glass-border); border-radius: 999px; padding: 2px; }
@@ -438,7 +461,8 @@
     .rate-btn { border: 1px solid var(--glass-border); background: rgba(255,255,255,0.045); color: var(--muted); border-radius: 11px; padding: 10px 0; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
     .rate-btn.active { background: rgba(255,255,255,0.18); color: #fff; border-color: rgba(255,255,255,0.32); }
 
-    .btn { border: none; border-radius: 12px; padding: 11px 18px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .btn { border: none; border-radius: 12px; padding: 11px 18px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: transform 0.18s var(--ios-spring), opacity 0.16s ease; }
+    .btn:active { transform: scale(0.96); }
     .btn:disabled { opacity: .45; }
     .btn-primary { background: linear-gradient(180deg, #2188FF 0%, var(--accent) 100%); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.30); }
     .btn-full { width: 100%; }
@@ -454,7 +478,7 @@
     .slip-row + .slip-row { border-top: 1px solid var(--divider); }
     .slip-pct { font-weight: 700; font-variant-numeric: tabular-nums; } .slip-pct.low { color: var(--rose); } .slip-pct.ok { color: var(--green); }
 
-    /* Tuned 120fps Liquid Glass ONLY on Floating Overlays (Zero Body Class Recalc!) */
+    /* Tuned 120fps Liquid Glass Floating Overlays (Apple Spring Physics) */
     .checkin-bar {
       position: fixed; left: 16px; right: 16px;
       bottom: calc(var(--dock-h) + 18px + env(safe-area-inset-bottom));
@@ -467,14 +491,22 @@
       padding: 0 12px 0 18px; display: none; align-items: center; justify-content: space-between;
       box-shadow: 0 8px 22px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.24);
       z-index: 30; transform: translate3d(0, 0, 0);
-      transition: transform 0.30s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.42s var(--ios-spring), opacity 0.28s ease;
     }
     body.has-checkin-bar .checkin-bar { display: flex; }
     .checkin-bar.mini { transform: translate3d(0, 12px, 0); }
+    .checkin-bar.sheet-hidden { opacity: 0; pointer-events: none; transform: translate3d(0, 20px, 0); }
     .summary-count { font-size: 12px; color: var(--muted); }
     .summary-earn { font-size: 15.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-    .bubble-wrap { position: fixed; left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom)); display: flex; justify-content: center; padding: 0 14px; pointer-events: none; z-index: 40; isolation: isolate; }
+    .bubble-wrap {
+      position: fixed; left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom));
+      display: flex; justify-content: center; padding: 0 14px; pointer-events: none; z-index: 40; isolation: isolate;
+      transform: translate3d(0, 0, 0); opacity: 1;
+      transition: transform 0.4s var(--ios-spring), opacity 0.28s ease;
+    }
+    .bubble-wrap.sheet-hidden { opacity: 0; transform: translate3d(0, 20px, 0); }
+
     .bubble-nav {
       --idx: 0; position: relative; pointer-events: auto; width: 100%; max-width: 440px; height: 56px;
       padding: 4px; border-radius: 999px; touch-action: none;
@@ -485,7 +517,7 @@
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48), inset 0 1px 1px rgba(255, 255, 255, 0.30);
       display: grid; grid-template-columns: repeat(4, 1fr);
       transform-origin: center bottom; transform: translate3d(0, 0, 0) scale(1, 1);
-      transition: transform 0.30s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.42s var(--ios-spring);
     }
     .bubble-nav.mini { transform: translate3d(0, 4px, 0) scale(0.76, 0.78); }
     .bubble-thumb {
@@ -494,54 +526,67 @@
       border: 1px solid rgba(255, 255, 255, 0.30);
       box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.46);
       transform: translate3d(calc(var(--idx) * 100%), 0, 0);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); z-index: 0;
+      transition: transform 0.38s var(--ios-spring); z-index: 0;
     }
-    .nav-btn { position: relative; z-index: 1; border: none; background: transparent; color: rgba(244, 246, 249, 0.58); font-family: inherit; font-size: 10.5px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 999px; cursor: pointer; transition: color 0.16s ease; }
-    .nav-btn svg { width: 19px; height: 19px; stroke: currentColor; stroke-width: 1.9; fill: none; transform: translate3d(0, 0, 0) scale(1); transition: transform 0.30s cubic-bezier(0.22, 1, 0.36, 1); }
-    .nav-btn span { transform: translate3d(0, 0, 0); opacity: 1; transition: opacity 0.18s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
+    .nav-btn { position: relative; z-index: 1; border: none; background: transparent; color: rgba(244, 246, 249, 0.58); font-family: inherit; font-size: 10.5px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 999px; cursor: pointer; transition: color 0.2s ease; }
+    .nav-btn svg { width: 19px; height: 19px; stroke: currentColor; stroke-width: 1.9; fill: none; transform: translate3d(0, 0, 0) scale(1); transition: transform 0.42s var(--ios-spring); }
+    .nav-btn span { transform: translate3d(0, 0, 0); opacity: 1; transition: opacity 0.24s ease, transform 0.36s var(--ios-spring); }
     .bubble-nav.mini .nav-btn svg { transform: translate3d(0, 6px, 0) scale(1.24, 1.2); }
     .bubble-nav.mini .nav-btn span { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.8); }
     .nav-btn.active { color: #FFFFFF; font-weight: 700; }
 
-    /* Zero-Reflow GPU Sheet + Spotlight Search Overlay */
+    /* Apple iOS Fluid Spring Sheet & Spotlight Presentation */
     .sheet-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.74); z-index: 100;
-      opacity: 0; pointer-events: none; transition: opacity .18s ease;
+      position: fixed; inset: 0; background-color: rgba(0, 0, 0, 0); z-index: 100;
+      pointer-events: none;
+      transition: background-color 0.38s var(--ios-spring);
       display: flex; align-items: flex-end; overscroll-behavior: contain;
     }
-    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+    .sheet-backdrop.open {
+      background-color: rgba(0, 0, 0, 0.72);
+      pointer-events: auto;
+    }
     .sheet-panel {
       width: 100%; max-height: 82%;
       background: linear-gradient(180deg, #1A1D24 0%, #111318 100%);
       border-top: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-      border-radius: 24px 24px 0 0; padding: 10px 14px calc(20px + env(safe-area-inset-bottom));
-      transform: translate3d(0, 100%, 0);
-      transition: transform .26s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      border-radius: 26px 26px 0 0; padding: 10px 14px calc(20px + env(safe-area-inset-bottom));
+      will-change: transform, opacity;
+      transform: translate3d(0, 102%, 0);
+      transition: transform 0.44s var(--ios-spring), opacity 0.34s ease;
       display: flex; flex-direction: column; overscroll-behavior: contain;
     }
     .sheet-backdrop.open .sheet-panel { transform: translate3d(0, 0, 0); }
 
-    /* Expandable sheets: constant geometry (zero padding/radius reflow on expand!) */
+    /* Expandable sheets: fixed full height, GPU-only peek <-> full glide */
     .sheet-panel.expandable {
       height: 100%; max-height: 100%;
       padding-top: calc(10px + env(safe-area-inset-top));
     }
-    .sheet-backdrop.open .sheet-panel.expandable { transform: translate3d(0, 15%, 0); }
+    .sheet-backdrop.open .sheet-panel.expandable { transform: translate3d(0, 14%, 0); }
     .sheet-backdrop.open .sheet-panel.expandable.sheet-full { transform: translate3d(0, 0, 0); }
     .sheet-panel.expandable .sheet-list { padding-bottom: calc(18vh + 24px); }
 
-    /* Apple Spotlight Search Mode: instant full-screen fade-rise (zero keyboard jump) */
+    /* Apple Spotlight Search: unhurried fluid open + smooth slide-fade exit */
     .sheet-panel.spotlight {
-      height: 100%; max-height: 100%; border-radius: 0; border-top-color: transparent;
+      height: 100%; max-height: 100%;
+      border-radius: 24px 24px 0 0; border-top-color: rgba(255, 255, 255, 0.12);
       padding-top: calc(12px + env(safe-area-inset-top));
-      background: linear-gradient(180deg, #14171D 0%, #0A0C10 100%);
+      background: linear-gradient(180deg, #15181F 0%, #090B0E 100%);
       opacity: 0;
-      transform: translate3d(0, 14px, 0);
-      transition: transform .18s cubic-bezier(0.22, 1, 0.36, 1), opacity .16s ease;
+      transform: translate3d(0, 46px, 0) scale(0.975);
+      transition: transform 0.38s var(--ios-spring), opacity 0.32s ease;
     }
-    .sheet-backdrop.open .sheet-panel.spotlight { opacity: 1; transform: translate3d(0, 0, 0); }
-    .sheet-panel.spotlight .sheet-handle-zone { display: none; }
+    .sheet-backdrop.open .sheet-panel.spotlight {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    .sheet-panel.spotlight.exiting-down {
+      opacity: 0;
+      transform: translate3d(0, 72%, 0) scale(0.965);
+      transition: transform 0.42s var(--ios-spring), opacity 0.34s ease;
+    }
 
     .sheet-handle-zone { padding: 2px 0 10px; flex-shrink: 0; cursor: grab; touch-action: none; }
     .sheet-handle { width: 40px; height: 4px; border-radius: 99px; background: rgba(255,255,255,0.24); margin: 0 auto; }
@@ -560,12 +605,13 @@
     .sheet-opt-sub { font-size: 12px; color: var(--muted); }
 
     .toast {
-      position: fixed; left: 50%; bottom: calc(var(--dock-h) + 22px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+      position: fixed; left: 50%; bottom: calc(var(--dock-h) + 22px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(6px);
       background: rgba(26, 29, 36, 0.92); color: var(--text); border: 1px solid rgba(255, 255, 255, 0.18);
-      padding: 9px 16px; border-radius: 999px; font-size: 13px; z-index: 99; opacity: 0; pointer-events: none; transition: opacity .2s; white-space: nowrap;
+      padding: 9px 16px; border-radius: 999px; font-size: 13px; z-index: 99; opacity: 0; pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.34s var(--ios-spring); white-space: nowrap;
     }
     body.has-checkin-bar .toast { bottom: calc(var(--dock-h) + var(--chkbar-h) + 28px + env(safe-area-inset-bottom)); }
-    .toast.show { opacity: 1; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     .center-box { text-align: center; padding: 64px 16px; color: var(--muted); }
     .version-foot { text-align: center; font-size: 11px; color: var(--muted); opacity: .65; margin-top: 12px; }
   </style>
@@ -577,7 +623,7 @@
       <div><div class="summary-count" id="selCount">0 done</div><div class="summary-earn" id="selEarn">~₹0 base</div></div>
       <button class="btn btn-primary" id="saveBtn">Save</button>
     </div>
-    <div class="bubble-wrap">
+    <div class="bubble-wrap" id="bubbleWrap">
       <nav class="bubble-nav" id="bubbleNav" style="--idx:0;">
         <div class="bubble-thumb" aria-hidden="true"></div>
         <button class="nav-btn" id="tabToday"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg><span>Today</span></button>
@@ -747,11 +793,10 @@
     let openMindPill = null;
     let swTab = 'movers', newsArticles = null, newsLoading = false;
     let reflMode = params.get('rtype') === 'quarterly' ? 'quarterly' : 'monthly', reflPeriodKey = '', reflDraft = null;
-    let sheetMode = ''; // '' | 'broker' | 'search' | 'affirm' | 'news' | 'nifty' | 'pnl' | 'select'
-    let sheetExpandable = false;
+    let sheetMode = '', sheetExpandable = false, sheetCloseTimer = null, viewAnimTimer = null;
     let brokerSheetState = { name: '', sort: 'day', query: '', expandedIdx: -1 };
     let searchState = { query: '', expandedIdx: -1 };
-    let renderedSheetItems = []; // Lazy-detail backing store for broker & search lists
+    let renderedSheetItems = [];
     let niftyChartRangeIdx = 1, pnlChartMetric = 'ov';
 
     function setDockMini(mini) {
@@ -834,13 +879,17 @@
       if (!el || !dir) return;
       el.classList.remove('anim-right', 'anim-left');
       void el.offsetWidth;
-      el.classList.add(dir > 0 ? 'anim-right' : 'anim-left');
+      const cls = dir > 0 ? 'anim-right' : 'anim-left';
+      el.classList.add(cls);
+      if (el.id === 'view') {
+        if (viewAnimTimer) clearTimeout(viewAnimTimer);
+        viewAnimTimer = setTimeout(() => { el.classList.remove('anim-right', 'anim-left'); }, 360);
+      }
     }
 
-    // ==================== 120FPS PASSIVE GESTURES ====================
+    // ==================== iOS INTERACTIVE 1:1 SHEET PHYSICS & GESTURES ====================
 
     function setupGestures() {
-      // Single delegated click handler for external links + lazy sheet rows + news buttons
       document.addEventListener('click', (e) => {
         const ext = e.target.closest('[data-ext-url]');
         if (ext) { e.preventDefault(); e.stopPropagation(); openExternalUrl(ext.dataset.extUrl); return; }
@@ -901,10 +950,9 @@
 
       const backdrop = document.getElementById('sheetBackdrop');
       const panel = document.getElementById('sheetPanel');
-      const handleZone = document.getElementById('sheetHandleZone');
       const sheetList = document.getElementById('sheetList');
 
-      // GPU-only full-screen expansion when scrolling list (zero layout shift!)
+      // GPU-only full-screen expansion when scrolling list
       let listScrollRaf = false;
       sheetList.addEventListener('scroll', () => {
         if (!sheetExpandable || listScrollRaf) return;
@@ -917,77 +965,148 @@
         });
       }, { passive: true });
 
-      // Non-passive drag ONLY on handle bar (keeps sheetList 100% native GPU-threaded!)
-      let hStartY = 0, hBaseY = 0, hLastDy = 0, hDragging = false;
-      handleZone.addEventListener('touchstart', (e) => {
-        if (!e.touches[0]) return;
-        hStartY = e.touches[0].clientY;
-        hBaseY = (sheetExpandable && !panel.classList.contains('sheet-full')) ? Math.round(window.innerHeight * 0.15) : 0;
-        hLastDy = 0; hDragging = true;
-        panel.style.transition = 'none';
-      }, { passive: true });
-      handleZone.addEventListener('touchmove', (e) => {
-        if (!hDragging || !e.touches[0]) return;
-        e.preventDefault();
-        const dy = e.touches[0].clientY - hStartY;
-        hLastDy = dy;
-        const clamped = Math.max(0, hBaseY + dy);
-        panel.style.transform = `translate3d(0, ${clamped}px, 0)`;
-      }, { passive: false });
-      handleZone.addEventListener('touchend', () => {
-        if (!hDragging) return;
-        hDragging = false;
-        panel.style.transition = '';
-        panel.style.transform = '';
-        if (hLastDy > 75) { feedback('unpop'); closeSheet(); }
-        else if (hLastDy < -30 && sheetExpandable) { panel.classList.add('sheet-full'); }
-      }, { passive: true });
+      // True iOS 1:1 Interactive Drag-to-Close (with velocity momentum + live depth-scale)
+      let psx = 0, psy = 0, baseY = 0, lastDy = 0, prevMoveY = 0, prevMoveTs = 0, velocityY = 0;
+      let startAtTop = false, fromHandle = false, draggingClose = false, dragLockedScroll = false, pTrack = false;
+      let dragRaf = false, pendingDy = 0;
 
-      // 100% PASSIVE touch tracker on panel: zero main-thread scroll blocking!
-      let psx = 0, psy = 0, startAtTop = false, pTrack = false;
+      const paintInteractiveDrag = () => {
+        dragRaf = false;
+        if (!draggingClose) return;
+        const dy = pendingDy;
+        const vh = Math.max(window.innerHeight, 520);
+        const progress = Math.max(0, Math.min(1, dy / (vh * 0.56)));
+        const isSpot = panel.classList.contains('spotlight');
+
+        if (isSpot) {
+          panel.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0) scale(${(1 - progress * 0.032).toFixed(4)})`;
+          panel.style.opacity = Math.max(0.22, 1 - progress * 0.78).toFixed(3);
+        } else {
+          panel.style.transform = `translate3d(0, ${(baseY + dy).toFixed(1)}px, 0)`;
+        }
+        backdrop.style.backgroundColor = `rgba(0, 0, 0, ${(0.72 * (1 - progress * 0.85)).toFixed(3)})`;
+        const viewEl = document.getElementById('view');
+        if (viewEl) {
+          const sc = 0.964 + progress * 0.036;
+          const op = 0.56 + progress * 0.44;
+          viewEl.style.transform = `scale(${sc.toFixed(4)})`;
+          viewEl.style.opacity = op.toFixed(3);
+        }
+      };
+
       panel.addEventListener('touchstart', (e) => {
-        if (!backdrop.classList.contains('open') || e.target.closest('input, textarea, .ch-box, .sheet-handle-zone')) { pTrack = false; return; }
+        if (!backdrop.classList.contains('open') || !e.touches[0] || e.target.closest('input, textarea, .ch-box')) {
+          pTrack = false; return;
+        }
         psx = e.touches[0].clientX;
         psy = e.touches[0].clientY;
-        startAtTop = !e.target.closest('.sheet-list') || sheetList.scrollTop <= 1;
+        prevMoveY = psy;
+        prevMoveTs = performance.now();
+        velocityY = 0;
+        lastDy = 0;
+        pendingDy = 0;
+        fromHandle = Boolean(e.target.closest('.sheet-handle-zone, .sheet-head-row'));
+        startAtTop = fromHandle || !e.target.closest('.sheet-list') || sheetList.scrollTop <= 1;
+        baseY = (sheetExpandable && !panel.classList.contains('sheet-full')) ? Math.round(window.innerHeight * 0.14) : 0;
+        draggingClose = false;
+        dragLockedScroll = false;
         pTrack = true;
       }, { passive: true });
 
-      panel.addEventListener('touchend', (e) => {
-        if (!pTrack || !e.changedTouches[0]) return;
-        pTrack = false;
-        const dx = e.changedTouches[0].clientX - psx;
-        const dy = e.changedTouches[0].clientY - psy;
+      panel.addEventListener('touchmove', (e) => {
+        if (!pTrack || dragLockedScroll || !e.touches[0]) return;
+        const cx = e.touches[0].clientX, cy = e.touches[0].clientY;
+        const dx = cx - psx, dy = cy - psy;
 
-        // Pull down cleanly from top of list to close sheet
-        if (startAtTop && sheetList.scrollTop <= 1 && dy > 78 && dy > Math.abs(dx) * 1.4) {
-          feedback('unpop');
-          closeSheet();
+        if (!draggingClose) {
+          // If user is scrolling up inside list or swiping horizontally, yield immediately to native scroll
+          if (!fromHandle && (dy < -5 || Math.abs(dx) > Math.abs(dy) * 1.15)) {
+            dragLockedScroll = true;
+            return;
+          }
+          // Dragging UP on handle expands peek sheet smoothly to full screen
+          if (fromHandle && dy < -24 && sheetExpandable && !panel.classList.contains('sheet-full')) {
+            panel.classList.add('sheet-full');
+            pTrack = false;
+            return;
+          }
+          // Lock into 1:1 interactive pull-to-close once pulled downward > 8px at top
+          if (startAtTop && dy > 8 && dy > Math.abs(dx) * 1.2) {
+            draggingClose = true;
+            const viewEl = document.getElementById('view');
+            panel.style.transition = 'none';
+            backdrop.style.transition = 'none';
+            if (viewEl) viewEl.style.transition = 'none';
+          } else {
+            return;
+          }
+        }
+
+        e.preventDefault();
+        const now = performance.now();
+        const dt = now - prevMoveTs;
+        if (dt > 0) velocityY = (cy - prevMoveY) / dt;
+        prevMoveY = cy;
+        prevMoveTs = now;
+
+        lastDy = Math.max(0, dy);
+        pendingDy = lastDy;
+        if (!dragRaf) {
+          dragRaf = true;
+          requestAnimationFrame(paintInteractiveDrag);
+        }
+      }, { passive: false });
+
+      panel.addEventListener('touchend', (e) => {
+        if (!pTrack) return;
+        pTrack = false;
+        const viewEl = document.getElementById('view');
+
+        if (draggingClose) {
+          draggingClose = false;
+          const shouldClose = lastDy > 92 || (lastDy > 34 && velocityY > 0.42);
+          if (shouldClose) {
+            feedback('unpop');
+            closeSheet(true);
+          } else {
+            // Fluid Apple spring-back to resting open detent
+            panel.style.transition = '';
+            backdrop.style.transition = '';
+            if (viewEl) viewEl.style.transition = '';
+            void panel.offsetHeight;
+            panel.style.transform = '';
+            panel.style.opacity = '';
+            backdrop.style.backgroundColor = '';
+            if (viewEl) { viewEl.style.transform = ''; viewEl.style.opacity = ''; }
+          }
           return;
         }
+
         // Horizontal swipe between Broker Sort Tabs or Nifty Chart Ranges
-        if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-          const dir = dx < 0 ? 1 : -1;
-          if (sheetMode === 'broker') {
-            const cur = BH_SORTS.indexOf(brokerSheetState.sort), next = cur + dir;
-            if (next >= 0 && next < BH_SORTS.length) setBrokerSort(BH_SORTS[next], 'swipe', dir);
-          } else if (sheetMode === 'nifty') {
-            const next = niftyChartRangeIdx + dir;
-            if (next >= 0 && next < NIFTY_RANGES.length) {
-              niftyChartRangeIdx = next;
-              feedback('swipe');
-              renderNiftyChartSheet(dir);
+        if (e.changedTouches[0]) {
+          const dx = e.changedTouches[0].clientX - psx, dy = e.changedTouches[0].clientY - psy;
+          if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+            const dir = dx < 0 ? 1 : -1;
+            if (sheetMode === 'broker') {
+              const cur = BH_SORTS.indexOf(brokerSheetState.sort), next = cur + dir;
+              if (next >= 0 && next < BH_SORTS.length) setBrokerSort(BH_SORTS[next], 'swipe', dir);
+            } else if (sheetMode === 'nifty') {
+              const next = niftyChartRangeIdx + dir;
+              if (next >= 0 && next < NIFTY_RANGES.length) {
+                niftyChartRangeIdx = next;
+                feedback('swipe');
+                renderNiftyChartSheet(dir);
+              }
             }
           }
         }
       }, { passive: true });
 
-      // Prevent background scroll ONLY when touching the empty dimmed backdrop itself
       backdrop.addEventListener('touchmove', (e) => {
         if (e.target === backdrop) e.preventDefault();
       }, { passive: false });
 
-      // Main page scroll -> toggle .mini directly on #bubbleNav & #checkinBar (zero body recalc!)
+      // Main page scroll -> dock minimize (direct element toggle, zero full-page recalc)
       let anchorY = window.scrollY, rafPending = false;
       window.addEventListener('scroll', () => {
         if (sheetMode || rafPending) return;
@@ -1046,8 +1165,8 @@
         feedback('tick'); switchTab(k, false, dir);
       }));
       document.getElementById('saveBtn').addEventListener('click', submitCheckinForm);
-      document.getElementById('sheetBackdrop').addEventListener('click', e => { if (e.target.id==='sheetBackdrop') { feedback('unpop'); closeSheet(); } });
-      document.getElementById('sheetCloseBtn').addEventListener('click', () => { feedback('unpop'); closeSheet(); });
+      document.getElementById('sheetBackdrop').addEventListener('click', e => { if (e.target.id==='sheetBackdrop') { feedback('unpop'); closeSheet(false); } });
+      document.getElementById('sheetCloseBtn').addEventListener('click', () => { feedback('unpop'); closeSheet(false); });
       setupGestures();
 
       const cached = readCache();
@@ -1101,13 +1220,25 @@
     }
 
     function openSheet({ title, options, value, onSelect, customHtml, stickyHtml, extraHeadHtml, mode, expandable, spotlight }) {
+      if (sheetCloseTimer) { clearTimeout(sheetCloseTimer); sheetCloseTimer = null; }
       sheetMode = mode || 'select';
       sheetExpandable = Boolean(expandable && !spotlight);
+
+      const backdrop = document.getElementById('sheetBackdrop');
       const panel = document.getElementById('sheetPanel');
+      const viewEl = document.getElementById('view');
+
+      // Commit closed start state cleanly before triggering Apple spring entrance
+      panel.style.transition = 'none';
+      backdrop.style.transition = 'none';
+      panel.style.transform = '';
+      panel.style.opacity = '';
+      backdrop.style.backgroundColor = '';
+      backdrop.classList.remove('open');
+      panel.classList.remove('sheet-full', 'exiting-down');
       panel.classList.toggle('expandable', sheetExpandable);
       panel.classList.toggle('spotlight', Boolean(spotlight));
-      panel.classList.remove('sheet-full');
-      panel.style.transform = '';
+
       document.getElementById('sheetTitle').textContent = title;
       document.getElementById('sheetHeadExtra').innerHTML = extraHeadHtml || '';
       document.getElementById('sheetStickyTop').innerHTML = stickyHtml || '';
@@ -1115,25 +1246,76 @@
       if (customHtml !== undefined) { list.innerHTML = customHtml; }
       else {
         list.innerHTML = options.map(o => `<button class="sheet-opt ${String(o.value)===String(value)?'selected':''}" data-val="${esc(o.value)}"><div><div>${esc(o.label)}</div>${o.sub?`<div class="sheet-opt-sub">${esc(o.sub)}</div>`:''}</div>${CHECK_SVG}</button>`).join('');
-        list.querySelectorAll('.sheet-opt').forEach(b => b.addEventListener('click', ()=>{ feedback('tick'); closeSheet(); onSelect(b.dataset.val); }));
+        list.querySelectorAll('.sheet-opt').forEach(b => b.addEventListener('click', ()=>{ feedback('tick'); closeSheet(false); onSelect(b.dataset.val); }));
       }
       list.scrollTop = 0;
+
+      if (viewEl) {
+        viewEl.classList.remove('anim-right', 'anim-left');
+        viewEl.style.transformOrigin = `50% ${Math.round(window.scrollY + window.innerHeight * 0.35)}px`;
+        viewEl.style.transition = '';
+        viewEl.style.transform = '';
+        viewEl.style.opacity = '';
+      }
+
+      // Force browser to lock the starting frame so open NEVER snaps
+      void panel.offsetHeight;
+      panel.style.transition = '';
+      backdrop.style.transition = '';
+
       try { if (tg && tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch (e) {}
       document.documentElement.classList.add('sheet-open');
       document.body.classList.add('sheet-open');
-      document.getElementById('sheetBackdrop').classList.add('open');
+      document.getElementById('bubbleWrap').classList.add('sheet-hidden');
+      document.getElementById('checkinBar').classList.add('sheet-hidden');
+      if (viewEl) viewEl.classList.add('sheet-recede');
+      backdrop.classList.add('open');
     }
 
-    function closeSheet() {
+    function closeSheet(fromSwipe) {
+      if (document.activeElement && document.activeElement.blur) {
+        try { document.activeElement.blur(); } catch (e) {}
+      }
+      const backdrop = document.getElementById('sheetBackdrop');
+      const panel = document.getElementById('sheetPanel');
+      const viewEl = document.getElementById('view');
+
+      const wasSpotlight = panel.classList.contains('spotlight');
       sheetMode = '';
       sheetExpandable = false;
-      const panel = document.getElementById('sheetPanel');
-      panel.classList.remove('sheet-full', 'expandable', 'spotlight');
+
+      // Re-enable Apple spring transition BEFORE removing .open so it continues smoothly from finger position!
+      panel.style.transition = '';
+      backdrop.style.transition = '';
+      if (viewEl) viewEl.style.transition = '';
+      void panel.offsetHeight;
+
+      if (wasSpotlight && fromSwipe) panel.classList.add('exiting-down');
       panel.style.transform = '';
-      document.getElementById('sheetBackdrop').classList.remove('open');
+      panel.style.opacity = '';
+      backdrop.style.backgroundColor = '';
+      if (viewEl) {
+        viewEl.style.transform = '';
+        viewEl.style.opacity = '';
+        viewEl.classList.remove('sheet-recede');
+      }
+
+      backdrop.classList.remove('open');
+      document.getElementById('bubbleWrap').classList.remove('sheet-hidden');
+      document.getElementById('checkinBar').classList.remove('sheet-hidden');
       document.documentElement.classList.remove('sheet-open');
       document.body.classList.remove('sheet-open');
       try { if (tg && tg.enableVerticalSwipes) tg.enableVerticalSwipes(); } catch (e) {}
+
+      // Keep structural classes intact until the full 440ms fluid exit completes
+      if (sheetCloseTimer) clearTimeout(sheetCloseTimer);
+      sheetCloseTimer = setTimeout(() => {
+        sheetCloseTimer = null;
+        if (!backdrop.classList.contains('open')) {
+          panel.classList.remove('sheet-full', 'expandable', 'spotlight', 'exiting-down');
+          if (viewEl) viewEl.style.transformOrigin = '';
+        }
+      }, 460);
     }
 
     function openAffirmationSheet() {
@@ -1405,7 +1587,7 @@
       }));
     }
 
-    // ==================== LAZY-MOUNTED HOLDING ROWS (4X FASTER) ====================
+    // ==================== LAZY-MOUNTED HOLDING ROWS ====================
 
     function holdingDetailHtml(h, brokerName) {
       const gUp = (h.gp || 0) >= 0;
@@ -1554,7 +1736,7 @@
       if (slideDir) animateEl(document.getElementById('bhCard'), slideDir);
     }
 
-    // ==================== APPLE SPOTLIGHT GLOBAL SEARCH (ZERO JITTER) ====================
+    // ==================== APPLE SPOTLIGHT GLOBAL SEARCH ====================
 
     function openGlobalSearchSheet() {
       searchState = { query: '', expandedIdx: -1 };
@@ -1580,8 +1762,7 @@
         requestAnimationFrame(() => { searchRaf = false; renderGlobalSearchRows(); });
       });
       renderGlobalSearchRows();
-      // Wait for 180ms spotlight fade-rise to finish before opening keyboard (zero viewport jump)
-      setTimeout(() => { if (sheetMode === 'search' && inp) try { inp.focus(); } catch(e){} }, 210);
+      setTimeout(() => { if (sheetMode === 'search' && inp) try { inp.focus(); } catch(e){} }, 350);
     }
 
     function renderGlobalSearchRows() {
@@ -1590,11 +1771,9 @@
       const qRaw = searchState.query;
       const q = qRaw.toLowerCase();
 
-      // Ultra-lightweight initial Spotlight view (just quick-tap mover chips — zero DOM lag!)
       if (!q) {
         renderedSheetItems = [];
-        const chips = [];
-        const seen = {};
+        const chips = [], seen = {};
         [...(sw && sw.gainers ? sw.gainers.slice(0, 4) : []), ...(sw && sw.losers ? sw.losers.slice(0, 4) : []), ...(sw && sw.radar && sw.radar.nearTarget ? sw.radar.nearTarget.slice(0, 4) : [])].forEach(x => {
           if (x && x.stock && !seen[x.stock]) { seen[x.stock] = true; chips.push(x); }
         });
@@ -2082,7 +2261,7 @@
       html += `</div></div>`;
 
       html += `<div class="section"><div class="section-head"><div class="section-title">Month &amp; Quarter Reflections</div><div class="day-toggle"><button id="rmM" class="${reflMode==='monthly'?'active':''}">Monthly</button><button id="rmQ" class="${reflMode==='quarterly'?'active':''}">Quarterly</button></div></div><div class="box-card"><button type="button" class="picker-btn" id="rpBtn"><span>${esc(pOpt.label)}</span>${CHEV_SVG}</button><div class="rating-row">${[1,2,3,4,5].map(n=>`<button class="rate-btn rf-r ${reflDraft.rating===n?'active':''}" data-r="${n}">${n}</button>`).join('')}</div><input id="rfW" class="text-input" placeholder="Biggest win…" value="${esc(reflDraft.win)}" /><input id="rfL" class="text-input" placeholder="What didn't work / lesson…" value="${esc(reflDraft.lesson)}" /><textarea id="rfB" class="textarea-input" placeholder="Open reflection…">${esc(reflDraft.body)}</textarea><button class="btn btn-primary btn-full" id="rfSave">Save Reflection</button></div></div>`;
-      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Layered glass clicks, pops &amp; swipes</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div></div><div class="version-foot">2027 OS · Liquid Glass · v15.1</div></div>`;
+      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Layered glass clicks, pops &amp; swipes</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div></div><div class="version-foot">2027 OS · Liquid Glass · v15.2</div></div>`;
       document.getElementById('view').innerHTML = html;
 
       document.getElementById('rmM').onclick = ()=>{ feedback('tick'); reflMode='monthly'; reflPeriodKey=reflectionsData.defaultMonthKey||'2027-01'; loadReflDraft(reflPeriodKey); renderReview(); };
