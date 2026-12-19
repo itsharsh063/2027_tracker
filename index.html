@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="color-scheme" content="dark" />
   <title>2027 OS</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --font: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -33,11 +33,6 @@
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-    html.sheet-open, body.sheet-open {
-      overflow: hidden !important;
-      overscroll-behavior: none;
-    }
-
     body {
       margin: 0;
       padding: 16px 16px calc(var(--dock-h) + 36px + env(safe-area-inset-bottom));
@@ -55,22 +50,11 @@
     }
     body.has-checkin-bar { padding-bottom: calc(var(--dock-h) + var(--chkbar-h) + 42px + env(safe-area-inset-bottom)); }
 
-    /* iOS Depth-Scale Background & Fluid Directional Transitions */
-    #view {
-      will-change: transform, opacity;
-      transition: transform 0.44s var(--ios-spring), opacity 0.36s ease;
-    }
-    #view.sheet-recede {
-      transform: scale(0.964);
-      opacity: 0.56;
-    }
-
-    @keyframes slideFromRight { from { opacity: 0.15; transform: translate3d(28px, 0, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
-    @keyframes slideFromLeft  { from { opacity: 0.15; transform: translate3d(-28px, 0, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
-    @keyframes revealGlass    { from { opacity: 0; transform: translate3d(0, -6px, 0) scale(0.985); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
-    @keyframes detailReveal   { from { opacity: 0; transform: translate3d(0, -4px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
-    .anim-right { animation: slideFromRight 0.34s var(--ios-spring); }
-    .anim-left  { animation: slideFromLeft  0.34s var(--ios-spring); }
+    /* Motion rule for the whole app: only transform + opacity animate, so every transition runs on the GPU. */
+    #view { transform-origin: 50% 0; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes softPulse { 0%, 100% { opacity: 0.42; } 50% { opacity: 1; } }
+    @keyframes chReveal { from { clip-path: inset(-12px 100% -12px -12px); } to { clip-path: inset(-12px -12px -12px -12px); } }
 
     header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
     .head-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -169,14 +153,21 @@
     }
     .mind-pill .p-sub { font-size: 11px; color: var(--muted); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .mind-pill.open .p-sub { color: var(--text); }
+    /* Disclosure slot: opens and closes in place, without re-rendering the page around it */
+    .slot { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.34s var(--ios-spring); }
+    .slot.open { grid-template-rows: 1fr; }
+    .slot-in { min-height: 0; overflow: hidden; visibility: hidden; transition: visibility 0s linear 0.34s; }
+    .slot.open > .slot-in { visibility: visible; transition-delay: 0s; }
     .mind-reveal {
       margin-top: 9px;
       background: linear-gradient(160deg, rgba(255,255,255,0.095), rgba(255,255,255,0.032));
       border: 1px solid rgba(255,255,255,0.16);
       box-shadow: var(--glass-rim);
       border-radius: 18px; padding: 14px 16px;
-      animation: revealGlass 0.34s var(--ios-spring);
+      opacity: 0; transform: translate3d(0, -6px, 0);
+      transition: opacity 0.22s ease, transform 0.34s var(--ios-spring);
     }
+    .slot.open .mind-reveal { opacity: 1; transform: translate3d(0, 0, 0); }
     .brief-quote { font-size: 14px; font-style: italic; line-height: 1.52; }
     .brief-author { font-size: 12px; color: var(--muted); margin-top: 6px; }
     .brief-word { font-size: 16.5px; font-weight: 700; color: var(--text); }
@@ -291,10 +282,14 @@
     .bh-search { background: rgba(255,255,255,0.065); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 10px 13px; color: var(--text); font-family: inherit; font-size: 14px; outline: none; width: 100%; transition: border-color 0.2s ease, background 0.2s ease; }
     .bh-search:focus { border-color: rgba(255,255,255,0.32); background: rgba(255,255,255,0.09); }
     .bh-search::placeholder { color: var(--muted); }
-    .bh-item { border-bottom: 1px solid var(--divider); content-visibility: auto; contain-intrinsic-size: auto 60px; }
+    .bh-item { border-bottom: 1px solid var(--divider); }
     .bh-item:last-child { border-bottom: none; }
-    .bh-detail { padding: 0 14px 12px; display: none; flex-direction: column; gap: 8px; background: rgba(255,255,255,0.02); }
-    .bh-item.expanded .bh-detail { display: flex; animation: detailReveal 0.26s var(--ios-spring); }
+    /* Holding detail opens with a real height animation (grid 0fr → 1fr) and is built lazily on first open */
+    .bh-detail { display: grid; grid-template-rows: 0fr; background: rgba(255,255,255,0.02); transition: grid-template-rows 0.3s var(--ios-spring); }
+    .bh-item.expanded > .bh-detail { grid-template-rows: 1fr; }
+    .bh-detail-in { min-height: 0; overflow: hidden; }
+    .bh-detail-pad { display: flex; flex-direction: column; gap: 8px; padding: 0 14px 12px; opacity: 0; transition: opacity 0.2s ease; }
+    .bh-item.expanded .bh-detail-pad { opacity: 1; }
     .bh-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; padding-top: 2px; }
     .bh-cell { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 6px 8px; font-variant-numeric: tabular-nums; }
     .bh-c-lbl { font-size: 9.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
@@ -326,16 +321,10 @@
     .breadth-up { background: var(--green); border-radius: 3px; }
     .breadth-dn { background: var(--rose); border-radius: 3px; }
 
-    .sheet-head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 6px 10px; flex-shrink: 0; }
-    .sheet-head-row .sheet-title { padding: 0; }
-    .sheet-head-btns { display: flex; align-items: center; gap: 6px; }
-    .sheet-back-btn { border: none; background: rgba(255,255,255,0.09); color: var(--text); border-radius: 999px; padding: 4px 10px; font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; }
-    .sheet-close-btn { border: none; background: rgba(255,255,255,0.09); color: var(--text-soft); border-radius: 999px; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; transition: transform 0.18s var(--ios-spring); }
-    .sheet-close-btn:active { transform: scale(0.9); }
     .inspect-actions { display: flex; gap: 8px; margin-bottom: 10px; }
     .inspect-actions .bh-pill-btn { padding: 7px 13px; font-size: 12px; }
 
-    .stk-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; cursor: pointer; content-visibility: auto; contain-intrinsic-size: auto 58px; }
+    .stk-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; cursor: pointer; }
     .stk-row + .stk-row { border-top: 1px solid var(--divider); }
     .stk-row:active { background: var(--glass-hover); }
     .stk-sym { font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -495,7 +484,6 @@
     }
     body.has-checkin-bar .checkin-bar { display: flex; }
     .checkin-bar.mini { transform: translate3d(0, 12px, 0); }
-    .checkin-bar.sheet-hidden { opacity: 0; pointer-events: none; transform: translate3d(0, 20px, 0); }
     .summary-count { font-size: 12px; color: var(--muted); }
     .summary-earn { font-size: 15.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
@@ -505,7 +493,6 @@
       transform: translate3d(0, 0, 0); opacity: 1;
       transition: transform 0.4s var(--ios-spring), opacity 0.28s ease;
     }
-    .bubble-wrap.sheet-hidden { opacity: 0; transform: translate3d(0, 20px, 0); }
 
     .bubble-nav {
       --idx: 0; position: relative; pointer-events: auto; width: 100%; max-width: 440px; height: 56px;
@@ -535,90 +522,94 @@
     .bubble-nav.mini .nav-btn span { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.8); }
     .nav-btn.active { color: #FFFFFF; font-weight: 700; }
 
-    /* Apple iOS Fluid Spring Sheet & Spotlight Presentation */
-    .sheet-backdrop {
-      position: fixed; inset: 0; background-color: rgba(0, 0, 0, 0); z-index: 100;
-      pointer-events: none;
-      transition: background-color 0.38s var(--ios-spring);
-      display: flex; align-items: flex-end; overscroll-behavior: contain;
-    }
-    .sheet-backdrop.open {
-      background-color: rgba(0, 0, 0, 0.72);
-      pointer-events: auto;
-    }
-    .sheet-panel {
-      width: 100%; max-height: 82%;
-      background: linear-gradient(180deg, #1A1D24 0%, #111318 100%);
-      border-top: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-      border-radius: 26px 26px 0 0; padding: 10px 14px calc(20px + env(safe-area-inset-bottom));
-      will-change: transform, opacity;
-      transform: translate3d(0, 102%, 0);
-      transition: transform 0.44s var(--ios-spring), opacity 0.34s ease;
-      display: flex; flex-direction: column; overscroll-behavior: contain;
-    }
-    .sheet-backdrop.open .sheet-panel { transform: translate3d(0, 0, 0); }
-
-    /* Expandable sheets: fixed full height, GPU-only peek <-> full glide */
-    .sheet-panel.expandable {
-      height: 100%; max-height: 100%;
-      padding-top: calc(10px + env(safe-area-inset-top));
-    }
-    .sheet-backdrop.open .sheet-panel.expandable { transform: translate3d(0, 14%, 0); }
-    .sheet-backdrop.open .sheet-panel.expandable.sheet-full { transform: translate3d(0, 0, 0); }
-    .sheet-panel.expandable .sheet-list { padding-bottom: calc(18vh + 24px); }
-
-    /* Apple Spotlight Search: unhurried fluid open + smooth slide-fade exit */
-    .sheet-panel.spotlight {
-      height: 100%; max-height: 100%;
-      border-radius: 24px 24px 0 0; border-top-color: rgba(255, 255, 255, 0.12);
-      padding-top: calc(12px + env(safe-area-inset-top));
-      background: linear-gradient(180deg, #15181F 0%, #090B0E 100%);
-      opacity: 0;
-      transform: translate3d(0, 46px, 0) scale(0.975);
-      transition: transform 0.38s var(--ios-spring), opacity 0.32s ease;
-    }
-    .sheet-backdrop.open .sheet-panel.spotlight {
-      opacity: 1;
-      transform: translate3d(0, 0, 0) scale(1);
-    }
-    .sheet-panel.spotlight.exiting-down {
-      opacity: 0;
-      transform: translate3d(0, 72%, 0) scale(0.965);
-      transition: transform 0.42s var(--ios-spring), opacity 0.34s ease;
-    }
-
-    .sheet-handle-zone { padding: 2px 0 10px; flex-shrink: 0; cursor: grab; touch-action: none; }
-    .sheet-handle { width: 40px; height: 4px; border-radius: 99px; background: rgba(255,255,255,0.24); margin: 0 auto; }
-    .sheet-title { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 0 6px 10px; flex-shrink: 0; }
-    .sheet-list {
-      overflow-y: auto; -webkit-overflow-scrolling: touch;
-      overscroll-behavior: contain; touch-action: pan-y;
-      display: flex; flex-direction: column; gap: 6px;
-      min-height: 0; flex: 1; padding-bottom: 16px;
-    }
-    .sheet-list > * { flex-shrink: 0; }
-    .sheet-opt { width: 100%; border: 1px solid transparent; background: transparent; color: var(--text); font-family: inherit; padding: 13px 14px; border-radius: 14px; display: flex; align-items: center; justify-content: space-between; text-align: left; cursor: pointer; }
-    .sheet-opt.selected { background: rgba(255,255,255,0.11); border-color: rgba(255,255,255,0.20); }
-    .sheet-opt svg { width: 16px; height: 16px; stroke: #fff; stroke-width: 2.5; fill: none; opacity: 0; }
-    .sheet-opt.selected svg { opacity: 1; }
-    .sheet-opt-sub { font-size: 12px; color: var(--muted); }
 
     .toast {
       position: fixed; left: 50%; bottom: calc(var(--dock-h) + 22px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(6px);
       background: rgba(26, 29, 36, 0.92); color: var(--text); border: 1px solid rgba(255, 255, 255, 0.18);
-      padding: 9px 16px; border-radius: 999px; font-size: 13px; z-index: 99; opacity: 0; pointer-events: none;
+      padding: 9px 16px; border-radius: 999px; font-size: 13px; z-index: 200; opacity: 0; pointer-events: none;
       transition: opacity 0.28s ease, transform 0.34s var(--ios-spring); white-space: nowrap;
     }
     body.has-checkin-bar .toast { bottom: calc(var(--dock-h) + var(--chkbar-h) + 28px + env(safe-area-inset-bottom)); }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     .center-box { text-align: center; padding: 64px 16px; color: var(--muted); }
     .version-foot { text-align: center; font-size: 11px; color: var(--muted); opacity: .65; margin-top: 12px; }
+
+    /* ---------- Native feel ---------- */
+    html { -webkit-text-size-adjust: 100%; touch-action: manipulation; }
+    body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    input, textarea, .affirm-body, .brief-quote, .brief-meaning, .brief-example { -webkit-user-select: text; user-select: text; }
+    .sync-dot.off .dot { background: var(--amber); animation: none; }
+    .icon-btn.spin { animation: spin 0.8s linear infinite; pointer-events: none; }
+    .row.pending { opacity: 0.5; pointer-events: none; }
+    .skel { border-radius: 7px; background: rgba(255,255,255,0.10); animation: softPulse 1.1s ease-in-out infinite; }
+    .boot-pulse { animation: softPulse 1.4s ease-in-out infinite; }
+    .ch-svg { animation: chReveal 0.6s var(--ios-soft); }
+
+    /* ---------- Sheet system ----------
+       One sheet, three sizes. The panel only ever moves with transform, the dim layer only with opacity,
+       and nothing about the sheet changes while its list is being scrolled. */
+    .sheet-root {
+      position: fixed; inset: 0; z-index: 100; overflow: hidden;
+      display: flex; align-items: flex-end;
+      visibility: hidden; pointer-events: none;
+    }
+    .sheet-root.active { visibility: visible; pointer-events: auto; }
+    .sheet-root.closing { pointer-events: none; }
+    .sheet-dim {
+      position: absolute; inset: 0; background: rgba(0, 0, 0, 0.66);
+      opacity: 0; will-change: opacity; touch-action: none;
+    }
+    .sheet-panel {
+      position: relative; width: 100%; max-height: 84%;
+      display: flex; flex-direction: column;
+      background: linear-gradient(180deg, #1A1D24 0%, #111318 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 26px 26px 0 0;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      padding: 0 14px;
+      transform: translate3d(0, 100%, 0);
+      will-change: transform;
+    }
+    /* Fills the gap under the sheet when it is rubber-banded upward */
+    .sheet-panel::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 100vh; background: #111318; }
+    .sheet-panel[data-size="medium"] { height: 62%; max-height: none; }
+    .sheet-panel[data-size="large"] { height: calc(100% - 26px - env(safe-area-inset-top)); max-height: none; }
+
+    .sheet-grab { flex-shrink: 0; padding: 9px 0 8px; cursor: grab; touch-action: none; }
+    .sheet-handle { width: 38px; height: 5px; border-radius: 99px; background: rgba(255, 255, 255, 0.26); margin: 0 auto; }
+    .sheet-head { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px 10px; touch-action: none; }
+    .sheet-head-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .sheet-title { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sheet-back-btn { border: none; background: rgba(255,255,255,0.09); color: var(--text); border-radius: 999px; padding: 5px 11px; flex-shrink: 0; font-family: inherit; font-size: 11.5px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: transform 0.18s var(--ios-spring); }
+    .sheet-back-btn:active { transform: scale(0.94); }
+    .sheet-close-btn { border: none; background: rgba(255,255,255,0.09); color: var(--text-soft); border-radius: 999px; width: 30px; height: 30px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 17px; line-height: 1; cursor: pointer; transition: transform 0.18s var(--ios-spring); }
+    .sheet-close-btn:active { transform: scale(0.9); }
+
+    .sheet-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    #sheetStickyTop { flex-shrink: 0; touch-action: none; }
+    .sheet-list {
+      flex: 1; min-height: 0;
+      overflow-y: auto; -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain; touch-action: pan-y;
+      display: flex; flex-direction: column; gap: 6px;
+      padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    }
+    .sheet-list > * { flex-shrink: 0; }
+    .sheet-opt { width: 100%; border: 1px solid transparent; background: transparent; color: var(--text); font-family: inherit; padding: 13px 14px; border-radius: 14px; display: flex; align-items: center; justify-content: space-between; text-align: left; cursor: pointer; }
+    .sheet-opt:active { background: rgba(255,255,255,0.06); }
+    .sheet-opt.selected { background: rgba(255,255,255,0.11); border-color: rgba(255,255,255,0.20); }
+    .sheet-opt svg { width: 16px; height: 16px; stroke: #fff; stroke-width: 2.5; fill: none; opacity: 0; }
+    .sheet-opt.selected svg { opacity: 1; }
+    .sheet-opt-sub { font-size: 12px; color: var(--muted); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
   </style>
 </head>
 <body>
   <div id="shell" style="display:none;">
-    <div id="view"></div>
+    <div id="view"><div id="page"></div></div>
     <div class="checkin-bar" id="checkinBar">
       <div><div class="summary-count" id="selCount">0 done</div><div class="summary-earn" id="selEarn">~₹0 base</div></div>
       <button class="btn btn-primary" id="saveBtn">Save</button>
@@ -633,20 +624,21 @@
       </nav>
     </div>
   </div>
-  <div id="boot"><div class="center-box">Loading 2027 OS…</div></div>
-  <div id="toast" class="toast"></div>
-  <div class="sheet-backdrop" id="sheetBackdrop">
-    <div class="sheet-panel" id="sheetPanel">
-      <div class="sheet-handle-zone" id="sheetHandleZone"><div class="sheet-handle"></div></div>
-      <div class="sheet-head-row" id="sheetHeadRow">
-        <div class="sheet-title" id="sheetTitle">Select</div>
-        <div class="sheet-head-btns">
-          <div id="sheetHeadExtra"></div>
-          <button class="sheet-close-btn" id="sheetCloseBtn" aria-label="Close">×</button>
-        </div>
+  <div id="boot"><div class="center-box boot-pulse">Loading 2027 OS…</div></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div class="sheet-root" id="sheetRoot" aria-hidden="true">
+    <div class="sheet-dim" id="sheetDim"></div>
+    <div class="sheet-panel" id="sheetPanel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" data-size="auto">
+      <div class="sheet-grab" id="sheetGrab"><div class="sheet-handle"></div></div>
+      <div class="sheet-head" id="sheetHead">
+        <div class="sheet-head-left"><span id="sheetBackSlot"></span><div class="sheet-title" id="sheetTitle">Select</div></div>
+        <button class="sheet-close-btn" id="sheetCloseBtn" aria-label="Close">×</button>
       </div>
-      <div id="sheetStickyTop"></div>
-      <div class="sheet-list" id="sheetList"></div>
+      <div class="sheet-body" id="sheetBody">
+        <div id="sheetStickyTop"></div>
+        <div class="sheet-list" id="sheetList"></div>
+      </div>
     </div>
   </div>
 
@@ -659,11 +651,11 @@
     const NIFTY_RANGES = [{ k: '1M', n: 22 }, { k: '3M', n: 65 }, { k: '6M', n: 130 }, { k: '1Y', n: 260 }];
     const CAP_COLORS = { Large: '#6EB4FF', Mid: '#2DD4BF', Small: '#F5B952', Micro: '#B69DF8', Other: '#8E98A8' };
     const FONT_PRESETS = [
-      { id: 'jakarta', label: 'Plus Jakarta Sans', sub: 'Default', css: '"Plus Jakarta Sans", -apple-system, sans-serif' },
-      { id: 'ibm', label: 'IBM Plex Sans', sub: 'Institutional', css: '"IBM Plex Sans", -apple-system, sans-serif' },
-      { id: 'dm', label: 'DM Sans', sub: 'Minimal', css: '"DM Sans", -apple-system, sans-serif' },
-      { id: 'manrope', label: 'Manrope', sub: 'Contemporary', css: '"Manrope", -apple-system, sans-serif' },
-      { id: 'system', label: 'System Default', sub: 'Native', css: '-apple-system, BlinkMacSystemFont, sans-serif' }
+      { id: 'jakarta', label: 'Plus Jakarta Sans', sub: 'Default', css: '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif', g: 'Plus+Jakarta+Sans' },
+      { id: 'ibm', label: 'IBM Plex Sans', sub: 'Institutional', css: '"IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif', g: 'IBM+Plex+Sans' },
+      { id: 'dm', label: 'DM Sans', sub: 'Minimal', css: '"DM Sans", -apple-system, BlinkMacSystemFont, sans-serif', g: 'DM+Sans' },
+      { id: 'manrope', label: 'Manrope', sub: 'Contemporary', css: '"Manrope", -apple-system, BlinkMacSystemFont, sans-serif', g: 'Manrope' },
+      { id: 'system', label: 'System Default', sub: 'Native', css: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif', g: '' }
     ];
     const RECURRENCE_OPTIONS = ['One-time','Daily','Weekly','Monthly','Quarterly','Yearly'].map(v=>({value:v,label:v}));
     const CATEGORY_OPTIONS = ['Personal','Finance','Health','Work','Admin'].map(v=>({value:v,label:v}));
@@ -675,13 +667,58 @@
     const EYE_OFF    = '<svg viewBox="0 0 24 24"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a21.8 21.8 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 7 10 7a21.8 21.8 0 0 1-2.16 3.19M1 1l22 22"/></svg>';
     const SEARCH_SVG = '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5" stroke-linecap="round"/></svg>';
 
+    const $ = id => document.getElementById(id);
+    const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+    // ==================== TELEGRAM ====================
     const tg = window.Telegram && window.Telegram.WebApp;
-    if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#07080A'); tg.setBackgroundColor('#07080A'); } catch(e){} }
+    const tgAtLeast = v => { try { return Boolean(tg && tg.isVersionAtLeast && tg.isVersionAtLeast(v)); } catch (e) { return false; } };
+    if (tg) {
+      tg.ready(); tg.expand();
+      try { tg.setHeaderColor('#07080A'); tg.setBackgroundColor('#07080A'); } catch (e) {}
+      try { if (tgAtLeast('7.10')) tg.setBottomBarColor('#07080A'); } catch (e) {}
+      // Telegram's own swipe-down-to-minimise fights with page scrolling (the whole app drags when you
+      // scroll at the top). Keep it off for good; the app still closes from Telegram's header.
+      try { if (tgAtLeast('7.7')) tg.disableVerticalSwipes(); } catch (e) {}
+    }
+
+    // ==================== PREFERENCES ====================
     const params = new URLSearchParams(window.location.search);
-    let currentFontId = localStorage.getItem(FONT_KEY) || 'jakarta';
-    let hideMoney = localStorage.getItem(PRIV_KEY) === '1';
-    let soundOn = localStorage.getItem(SOUND_KEY) !== '0';
-    applyFont(currentFontId);
+    const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+    let currentFontId = lsGet(FONT_KEY) || 'jakarta';
+    let hideMoney = lsGet(PRIV_KEY) === '1';
+    let soundOn = lsGet(SOUND_KEY) !== '0';
+
+    // Only the chosen typeface is downloaded, and the UI switches to it once the face is ready,
+    // so text never reflows through a fallback font in the middle of an animation.
+    const fontJobs = {};
+    function loadFont(p) {
+      if (!p.g) return Promise.resolve();
+      if (!fontJobs[p.id]) {
+        fontJobs[p.id] = new Promise(resolve => {
+          const link = document.createElement('link');
+          link.rel = 'stylesheet';
+          link.href = 'https://fonts.googleapis.com/css2?family=' + p.g + ':wght@400;500;600;700&display=swap';
+          link.onload = () => {
+            if (!document.fonts || !document.fonts.load) { resolve(); return; }
+            const family = p.css.split(',')[0];
+            // 'A₹' pulls in both the Latin and the Latin-Extended (₹) subsets up-front
+            Promise.all(['400', '500', '600', '700'].map(w => document.fonts.load(w + ' 15px ' + family, 'A₹'))).then(resolve, resolve);
+          };
+          link.onerror = () => resolve();
+          document.head.appendChild(link);
+        });
+      }
+      return fontJobs[p.id];
+    }
+    function applyFont(id) {
+      const p = FONT_PRESETS.find(f => f.id === id) || FONT_PRESETS[0];
+      currentFontId = p.id;
+      lsSet(FONT_KEY, p.id);
+      const use = () => { if (currentFontId === p.id) document.documentElement.style.setProperty('--font', p.css); };
+      return Promise.race([loadFont(p), sleep(1500)]).then(use, use);
+    }
 
     // ==================== LAYERED MICRO-ACOUSTIC ENGINE ====================
     let audioCtx = null, noiseBuf = null, lastSoundAt = 0;
@@ -786,24 +823,79 @@
       } catch (e) {}
     }
 
-    let activeTab = resolveTab(), syncState = 'syncing', dockMini = false;
+    // Build the audio engine on the very first touch, not inside the tap that also starts an animation.
+    function primeAudio() {
+      document.removeEventListener('touchstart', primeAudio, true);
+      document.removeEventListener('mousedown', primeAudio, true);
+      if (!soundOn) return;
+      const ctx = getAudioCtx();
+      if (ctx) { try { getNoiseBuffer(ctx); } catch (e) {} }
+    }
+    document.addEventListener('touchstart', primeAudio, { capture: true, passive: true });
+    document.addEventListener('mousedown', primeAudio, true);
+
+    // ==================== STATE ====================
+    let activeTab = resolveTab(), syncState = 'syncing', dockMini = false, dockAnchorY = 0;
     let todayData = null, stocksData = null, checkinData = null, statusData = null, reviewData = null, reflectionsData = null;
-    let checkinByDate = {}, checkinDirty = false, todoTarget = 'today', showRemForm = false;
+    let checkinByDate = {}, checkinDirty = false, todoTarget = 'today', showRemForm = false, swRefreshing = false;
     let remDraft = { title: '', dueDate: '', recurrence: 'One-time', category: 'Personal' };
     let openMindPill = null;
     let swTab = 'movers', newsArticles = null, newsLoading = false;
-    let reflMode = params.get('rtype') === 'quarterly' ? 'quarterly' : 'monthly', reflPeriodKey = '', reflDraft = null;
-    let sheetMode = '', sheetExpandable = false, sheetCloseTimer = null, viewAnimTimer = null;
-    let brokerSheetState = { name: '', sort: 'day', query: '', expandedIdx: -1 };
-    let searchState = { query: '', expandedIdx: -1 };
-    let renderedSheetItems = [];
+    let reflMode = params.get('rtype') === 'quarterly' ? 'quarterly' : 'monthly', reflPeriodKey = '', reflDraft = null, reflTouched = false;
+    let brokerSheetState = { name: '', sort: 'day', query: '', expandedIdx: -1, scroll: 0 };
+    let searchState = { query: '', expandedIdx: -1, scroll: 0 };
+    let renderedSheetItems = [], rowToken = 0, inspectSeq = 0;
     let niftyChartRangeIdx = 1, pnlChartMetric = 'ov';
+    let touching = false, lastScrollAt = 0;
+    const tabScroll = { today: 0, tasks: 0, checkin: 0, review: 0 };
+
+    const SHELL = $('shell'), VIEW = $('view'), PAGE = $('page'), NAV = $('bubbleNav');
+    const tabBtn = k => $('tab' + k[0].toUpperCase() + k.slice(1));
+
+    // ==================== MOTION HELPERS ====================
+    const REDUCED = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const CAN_ANIMATE = !REDUCED && typeof Element !== 'undefined' && typeof Element.prototype.animate === 'function';
+    const EASE_IOS = 'cubic-bezier(0.32, 0.72, 0, 1)';
+
+    // Fade (and optionally slide) freshly rendered content in. Runs on the compositor and cleans up after itself.
+    function enterAnim(el, dir, ms) {
+      if (!el || !CAN_ANIMATE) return;
+      if (el._enter) { try { el._enter.cancel(); } catch (e) {} }
+      const dx = (dir || 0) * 20;
+      el._enter = el.animate(
+        [{ opacity: 0, transform: 'translate3d(' + dx + 'px,0,0)' }, { opacity: 1, transform: 'translate3d(0,0,0)' }],
+        { duration: ms || 300, easing: EASE_IOS, fill: 'backwards' }     // 'backwards' pins the start frame until the animation is really running
+      );
+    }
+
+    // Collapse a list row before it is removed, so the rows below glide up instead of jumping.
+    function collapseRow(el, done) {
+      if (!el || !CAN_ANIMATE) { done(); return; }
+      const cs = getComputedStyle(el), h = el.offsetHeight;
+      el.style.overflow = 'hidden'; el.style.pointerEvents = 'none';
+      const a = el.animate(
+        [{ height: h + 'px', paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, opacity: 1 },
+         { height: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0 }],
+        { duration: 260, easing: EASE_IOS, fill: 'both' }               // stays collapsed until the row is actually removed
+      );
+      let fired = false;
+      const finish = () => { if (!fired) { fired = true; done(); } };
+      a.onfinish = finish; a.oncancel = finish;
+    }
+
+    const afterPaint = fn => requestAnimationFrame(() => requestAnimationFrame(fn));
+
+    // Background refreshes wait until the finger is up and scrolling has settled, so new data never yanks the page mid-gesture.
+    function whenCalm(fn) {
+      const tick = () => { if (touching || Date.now() - lastScrollAt < 180) setTimeout(tick, 120); else fn(); };
+      tick();
+    }
 
     function setDockMini(mini) {
       if (dockMini === mini) return;
       dockMini = mini;
-      document.getElementById('bubbleNav').classList.toggle('mini', mini);
-      document.getElementById('checkinBar').classList.toggle('mini', mini);
+      NAV.classList.toggle('mini', mini);
+      $('checkinBar').classList.toggle('mini', mini);
     }
 
     function resolveTab() {
@@ -812,30 +904,36 @@
       if (TABS.includes(t)) return t;
       return new Date().getHours() < 18 ? 'today' : 'checkin';
     }
-    function applyFont(id) {
-      const p = FONT_PRESETS.find(f=>f.id===id) || FONT_PRESETS[0];
-      currentFontId = p.id;
-      document.documentElement.style.setProperty('--font', p.css);
-      try { localStorage.setItem(FONT_KEY, p.id); } catch(e){}
-    }
+
+    // ==================== DATA HELPERS ====================
     function togglePrivacy() {
       hideMoney = !hideMoney;
-      try { localStorage.setItem(PRIV_KEY, hideMoney ? '1' : '0'); } catch(e){}
+      lsSet(PRIV_KEY, hideMoney ? '1' : '0');
       feedback('tick'); renderToday();
     }
     function toggleSound() {
       soundOn = !soundOn;
-      try { localStorage.setItem(SOUND_KEY, soundOn ? '1' : '0'); } catch(e){}
-      if (soundOn) feedback('pop'); else try { tg.HapticFeedback.selectionChanged(); } catch(e){}
-      renderReview();
+      lsSet(SOUND_KEY, soundOn ? '1' : '0');
+      if (soundOn) feedback('pop'); else { try { tg.HapticFeedback.selectionChanged(); } catch (e) {} }
+      const pill = document.querySelector('#soundToggle .toggle-pill');
+      if (pill) pill.classList.toggle('on', soundOn);
     }
     function fmtMoneySigned(val) {
       if (hideMoney) return '₹ ••••';
       return (val >= 0 ? '+' : '-') + '₹' + fmtInt(Math.abs(val));
     }
-    function saveCache() { try { localStorage.setItem(CACHE_KEY, JSON.stringify({today:todayData,stocks:stocksData,checkin:checkinData,status:statusData,review:reviewData,reflections:reflectionsData})); } catch(e){} }
-    function readCache() { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch(e){ return null; } }
-    async function callApi(payload) { return (await fetch(API_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) })).json(); }
+    function saveCache() { lsSet(CACHE_KEY, JSON.stringify({ today: todayData, stocks: stocksData, checkin: checkinData, status: statusData, review: reviewData, reflections: reflectionsData })); }
+    function readCache() { try { return JSON.parse(lsGet(CACHE_KEY) || 'null'); } catch (e) { return null; } }
+
+    // Never throws: a dropped connection comes back as { ok:false } so every caller can recover its UI.
+    async function callApi(payload) {
+      try {
+        const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        return await r.json();
+      } catch (e) {
+        return { ok: false, error: 'Network error — check your connection' };
+      }
+    }
 
     function isUsStock(sym, broker) {
       if (String(broker || '').toLowerCase().indexOf('ind') !== -1) return true;
@@ -875,457 +973,534 @@
       `;
     }
 
-    function animateEl(el, dir) {
-      if (!el || !dir) return;
-      el.classList.remove('anim-right', 'anim-left');
-      void el.offsetWidth;
-      const cls = dir > 0 ? 'anim-right' : 'anim-left';
-      el.classList.add(cls);
-      if (el.id === 'view') {
-        if (viewAnimTimer) clearTimeout(viewAnimTimer);
-        viewAnimTimer = setTimeout(() => { el.classList.remove('anim-right', 'anim-left'); }, 360);
-      }
+    // ==================== SHEET ENGINE ====================
+    // Why this is smooth:
+    //  1. Content is rendered and laid out one frame BEFORE any motion starts.
+    //  2. Only three things ever animate: the panel's transform, the dim layer's opacity and the page's scale.
+    //  3. The sheet never resizes or moves while its list is scrolling.
+    //  4. Dragging follows the finger 1:1 and hands its velocity to the closing animation.
+    const ROOT = $('sheetRoot'), DIM = $('sheetDim'), PANEL = $('sheetPanel'), SBODY = $('sheetBody'), STICKY = $('sheetStickyTop'), LIST = $('sheetList');
+    const RECEDE = 0.955;
+    const sheet = { state: 'closed', mode: '', h: 0, y: 0, live: false, pid: 0, anims: [], timer: 0, back: null, onSelect: null, onOpened: null };
+    const sheetUp = () => sheet.state === 'open' || sheet.state === 'opening';
+    const slideY = y => 'translate3d(0,' + y.toFixed(1) + 'px,0)', SHUT = 'translate3d(0,100%,0)';
+    const recede = p => 'scale(' + (RECEDE + (1 - RECEDE) * p).toFixed(4) + ')';
+    const progress = y => Math.max(0, Math.min(1, y / (sheet.h || 1)));     // 0 = fully open, 1 = fully closed
+
+    function sheetPaint(y) {
+      const p = progress(y);
+      sheet.y = y;
+      PANEL.style.transform = slideY(y);
+      DIM.style.opacity = (1 - p).toFixed(3);
+      VIEW.style.transform = recede(p);
     }
 
-    // ==================== iOS INTERACTIVE 1:1 SHEET PHYSICS & GESTURES ====================
+    // The end state is written to inline styles first and the animation plays over it,
+    // so when it finishes (or is interrupted) there is nothing left to snap.
+    function sheetAnimate(toY, ms, done) {
+      const y0 = sheet.y, p0 = progress(y0), p1 = progress(toY);
+      const fromShut = y0 >= sheet.h - 0.5, toShut = toY >= sheet.h - 0.5;
+      sheetPaint(toY);
+      // "Shut" is expressed as 100% of the panel's own height, so it stays fully off-screen
+      // even if the viewport resizes mid-flight (keyboard closing, rotation).
+      if (toShut) PANEL.style.transform = SHUT;
+      if (!CAN_ANIMATE || Math.abs(toY - y0) < 0.5) { if (done) done(); return; }
+      // 'backwards' pins the starting frame until the animation is truly running, so the end state can never flash first.
+      const o = { duration: ms, easing: EASE_IOS, fill: 'backwards' };
+      const a = PANEL.animate([{ transform: fromShut ? SHUT : slideY(y0) }, { transform: toShut ? SHUT : slideY(toY) }], o);
+      const b = DIM.animate([{ opacity: 1 - p0 }, { opacity: 1 - p1 }], o);
+      const c = VIEW.animate([{ transform: recede(p0) }, { transform: recede(p1) }], o);
+      sheet.anims = [a, b, c];
+      a.onfinish = () => { if (sheet.anims[0] !== a) return; sheet.anims = []; if (done) done(); };
+    }
 
+    // Stop a running animation exactly where it is on screen (used when the finger grabs a moving sheet).
+    function sheetFreeze() {
+      if (!sheet.anims.length) return;
+      let y = sheet.y;
+      try { y = new DOMMatrixReadOnly(getComputedStyle(PANEL).transform).m42; } catch (e) {}
+      sheet.anims.forEach(a => { try { a.cancel(); } catch (e) {} });
+      sheet.anims = [];
+      sheetPaint(y);
+    }
+
+    function syncTgBack() {
+      try {
+        if (!tg || !tg.BackButton || !tgAtLeast('6.1')) return;
+        if (sheetUp()) tg.BackButton.show(); else tg.BackButton.hide();
+      } catch (e) {}
+    }
+
+    // size: 'auto' (pickers, fits content) | 'medium' (fixed, never jumps when data arrives) | 'large' (near full screen)
+    function openSheet({ title, options, value, onSelect, customHtml, stickyHtml, mode, size, back, navDir, onOpened }) {
+      const alreadyUp = sheetUp();
+      sheet.mode = mode || 'select';
+      sheet.back = back || null;
+      sheet.onSelect = onSelect || null;
+      rowToken++;
+
+      $('sheetTitle').textContent = title || '';
+      $('sheetBackSlot').innerHTML = back ? '<button class="sheet-back-btn" id="sheetBackBtn">' + esc(back.label) + '</button>' : '';
+      STICKY.innerHTML = stickyHtml || '';
+      if (customHtml !== undefined) LIST.innerHTML = customHtml;
+      else LIST.innerHTML = (options || []).map(o => `<button class="sheet-opt ${String(o.value)===String(value)?'selected':''}" data-val="${esc(o.value)}"><div><div>${esc(o.label)}</div>${o.sub?`<div class="sheet-opt-sub">${esc(o.sub)}</div>`:''}</div>${CHECK_SVG}</button>`).join('');
+      LIST.scrollTop = 0;
+
+      // Already on screen: this is navigation INSIDE the sheet. It stays put and only its content slides.
+      if (alreadyUp) {
+        sheet.onOpened = null;
+        enterAnim(SBODY, navDir || 1, 300);
+        enterAnim($('sheetHead').firstElementChild, navDir || 1, 300);
+        syncTgBack();
+        return;
+      }
+
+      clearTimeout(sheet.timer);
+      const resuming = sheet.state === 'closing';           // re-opened while it was still sliding away
+      if (resuming) sheetFreeze();
+      else {
+        PANEL.style.transform = ''; DIM.style.opacity = '0';
+        const r = VIEW.getBoundingClientRect();
+        VIEW.style.transformOrigin = '50% ' + Math.round(window.innerHeight * 0.42 - r.top) + 'px';
+        VIEW.style.willChange = 'transform';
+      }
+      PANEL.dataset.size = size || 'auto';
+      ROOT.classList.remove('closing');
+      ROOT.classList.add('active');
+      ROOT.setAttribute('aria-hidden', 'false');
+      sheet.state = 'opening';
+      sheet.onOpened = onOpened || null;
+      syncTgBack();
+
+      // Two frames later the content is laid out and painted off-screen; only then does anything move.
+      const pid = ++sheet.pid;
+      afterPaint(() => {
+        if (sheet.state !== 'opening' || pid !== sheet.pid) return;
+        sheet.live = true;
+        sheet.h = PANEL.offsetHeight || 1;
+        if (!resuming) sheet.y = sheet.h;
+        sheetAnimate(0, 460, () => {
+          if (sheet.state !== 'opening') return;
+          sheet.state = 'open';
+          const fn = sheet.onOpened; sheet.onOpened = null;
+          if (fn) fn();
+        });
+      });
+    }
+
+    function closeSheet(velocity) {
+      if (!sheetUp()) return;
+      const focused = document.activeElement;
+      if (focused && ROOT.contains(focused) && focused.blur) { try { focused.blur(); } catch (e) {} }
+      sheetFreeze();
+      sheet.state = 'closing'; sheet.mode = ''; sheet.back = null; sheet.onSelect = null; sheet.onOpened = null;
+      ROOT.classList.add('closing');                        // taps reach the page underneath straight away
+      ROOT.setAttribute('aria-hidden', 'true');
+      syncTgBack();
+      if (!sheet.live) { sheetFinalize(); return; }         // closed before it ever moved
+      const remaining = Math.max(0, sheet.h - sheet.y), v = Math.max(0, velocity || 0);
+      // A flick carries its speed into the animation; a tap on ✕ uses the standard duration.
+      const ms = v > 0.2 ? Math.max(180, Math.min(400, 2.25 * remaining / v)) : 380;
+      sheetAnimate(sheet.h, ms, sheetFinalize);
+      clearTimeout(sheet.timer);
+      sheet.timer = setTimeout(sheetFinalize, ms + 200);
+    }
+
+    function sheetFinalize() {
+      if (sheet.state !== 'closing') return;
+      clearTimeout(sheet.timer);
+      sheet.anims.forEach(a => { try { a.cancel(); } catch (e) {} });
+      sheet.anims = [];
+      sheet.state = 'closed'; sheet.live = false;
+      ROOT.classList.remove('active', 'closing');
+      PANEL.style.transform = ''; DIM.style.opacity = '';
+      VIEW.style.transform = ''; VIEW.style.transformOrigin = ''; VIEW.style.willChange = '';
+      STICKY.innerHTML = ''; LIST.innerHTML = ''; LIST.style.paddingBottom = ''; $('sheetBackSlot').innerHTML = '';
+      renderedSheetItems = []; rowToken++;
+    }
+
+    function setupSheet() {
+      $('sheetCloseBtn').addEventListener('click', () => { feedback('unpop'); closeSheet(); });
+      DIM.addEventListener('click', () => { if (sheet.state !== 'open') return; feedback('unpop'); closeSheet(); });   // a stray double-tap while it is still rising must not dismiss it
+      $('sheetBackSlot').addEventListener('click', e => {
+        if (e.target.closest('.sheet-back-btn') && sheet.back) { feedback('tick'); sheet.back.fn(); }
+      });
+      LIST.addEventListener('click', e => {
+        const opt = e.target.closest('.sheet-opt');
+        if (!opt || !sheet.onSelect) return;
+        const fn = sheet.onSelect;
+        feedback('tick'); closeSheet(); fn(opt.dataset.val);
+      });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheetUp()) closeSheet(); });
+      // Mouse wheel / trackpad (Telegram Desktop): never scroll the page behind the sheet.
+      ROOT.addEventListener('wheel', e => {
+        const l = e.target.closest('.sheet-list');
+        if (!l || l.scrollHeight <= l.clientHeight + 1) e.preventDefault();
+      }, { passive: false });
+      // Keep the drag maths right if the viewport changes while a sheet is up (keyboard, rotation)…
+      window.addEventListener('resize', () => { if (sheet.live && sheet.state !== 'closed') sheet.h = PANEL.offsetHeight || sheet.h; });
+      // …and on iOS, where the keyboard covers the page instead of resizing it, let the list scroll clear of it.
+      if (window.visualViewport) {
+        const vv = window.visualViewport;
+        vv.addEventListener('resize', () => {
+          if (sheet.state === 'closed') return;
+          const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+          LIST.style.paddingBottom = kb > 60 ? (kb + 20) + 'px' : '';
+        });
+      }
+      // Telegram's native back button (and the Android back gesture) steps back / closes the sheet instead of the app.
+      try {
+        if (tg && tg.BackButton && tgAtLeast('6.1')) {
+          tg.BackButton.onClick(() => {
+            if (!sheetUp()) return;
+            feedback('unpop');
+            if (sheet.back) sheet.back.fn(); else closeSheet();
+          });
+        }
+      } catch (e) {}
+
+      // ---- 1:1 drag ----
+      // Every touch that starts on the sheet becomes exactly one of:
+      //   'drag'   the finger moves the sheet (pull-to-dismiss)
+      //   'scroll' the list scrolls natively and the sheet does not move at all
+      //   'hold'   nothing scrolls (header / short list), so the page behind can never move
+      let on = false, kind = '', sx = 0, sy = 0, baseY = 0, grabY = 0, chrome = false, canPull = false, raf = 0, nextY = 0, samples = [];
+      const paintDrag = () => { raf = 0; if (kind === 'drag') sheetPaint(nextY); };
+      const rubber = d => (1 - 1 / (d * 0.55 / 44 + 1)) * 44;      // iOS rubber-band curve, capped at 44px
+
+      PANEL.addEventListener('touchstart', e => {
+        if (on && kind === 'drag') return;                         // a second finger must not hijack a drag in progress
+        on = false; kind = '';
+        if (!sheetUp() || !sheet.live || e.touches.length !== 1 || e.target.closest('input, textarea, .ch-box')) return;
+        const t = e.touches[0];
+        sx = t.clientX; sy = t.clientY;
+        chrome = !e.target.closest('.sheet-list');
+        canPull = chrome || LIST.scrollTop <= 0;
+        samples = [[e.timeStamp, t.clientY]];
+        on = true;
+      }, { passive: true });
+
+      PANEL.addEventListener('touchmove', e => {
+        if (!on || !e.touches[0]) return;
+        const t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+        if (!kind) {
+          if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
+          if (canPull && dy > 0 && dy > Math.abs(dx) * 1.2) {
+            kind = 'drag';
+            sheetFreeze();
+            if (sheet.state === 'opening') sheet.state = 'open';
+            baseY = sheet.y; grabY = t.clientY; nextY = baseY;
+          } else {
+            kind = (chrome || LIST.scrollHeight <= LIST.clientHeight + 1) ? 'hold' : 'scroll';
+          }
+        }
+        if (kind === 'scroll') return;
+        if (e.cancelable) e.preventDefault();
+        if (kind !== 'drag') return;
+        const raw = baseY + (t.clientY - grabY);
+        nextY = raw >= 0 ? raw : -rubber(-raw);
+        samples.push([e.timeStamp, t.clientY]);
+        if (samples.length > 8) samples.shift();
+        if (!raf) raf = requestAnimationFrame(paintDrag);
+      }, { passive: false });
+
+      const endTouch = e => {
+        if (!on) return;
+        on = false;
+        const was = kind; kind = '';
+        if (was === 'drag') {
+          if (raf) { cancelAnimationFrame(raf); raf = 0; }
+          sheetPaint(nextY);
+          // release velocity (px/ms) over the last ~60ms of movement; a finger that paused has none
+          let v = 0;
+          const n = samples.length;
+          if (n >= 2 && e.timeStamp - samples[n - 1][0] < 90) {
+            let i = n - 2;
+            while (i > 0 && samples[n - 1][0] - samples[i][0] < 60) i--;
+            const dt = samples[n - 1][0] - samples[i][0];
+            if (dt > 0) v = (samples[n - 1][1] - samples[i][1]) / dt;
+          }
+          const dismiss = e.type !== 'touchcancel' && sheet.y > 0 && (v > 0.5 || (sheet.y > sheet.h * 0.3 && v > -0.15));
+          if (dismiss) { feedback('unpop'); closeSheet(v); }
+          else sheetAnimate(0, 380);
+          return;
+        }
+        if (e.type === 'touchcancel' || !e.changedTouches[0]) return;
+        // Horizontal flick → previous / next segment (broker sort tabs, Nifty ranges)
+        const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          const dir = dx < 0 ? 1 : -1;
+          if (sheet.mode === 'broker') {
+            const next = BH_SORTS.indexOf(brokerSheetState.sort) + dir;
+            if (next >= 0 && next < BH_SORTS.length) setBrokerSort(BH_SORTS[next], 'swipe', dir);
+          } else if (sheet.mode === 'nifty') {
+            const next = niftyChartRangeIdx + dir;
+            if (next >= 0 && next < NIFTY_RANGES.length) { niftyChartRangeIdx = next; feedback('swipe'); renderNiftyChartSheet(dir); }
+          }
+        }
+      };
+      PANEL.addEventListener('touchend', endTouch, { passive: true });
+      PANEL.addEventListener('touchcancel', endTouch, { passive: true });
+    }
+
+    // ==================== PAGE GESTURES & DELEGATED TAPS ====================
     function setupGestures() {
-      document.addEventListener('click', (e) => {
-        const ext = e.target.closest('[data-ext-url]');
-        if (ext) { e.preventDefault(); e.stopPropagation(); openExternalUrl(ext.dataset.extUrl); return; }
+      const untouch = e => { touching = Boolean(e.touches && e.touches.length); };
+      document.addEventListener('touchstart', () => { touching = true; }, { capture: true, passive: true });
+      document.addEventListener('touchend', untouch, { capture: true, passive: true });
+      document.addEventListener('touchcancel', untouch, { capture: true, passive: true });
 
-        const bhNews = e.target.closest('[data-bh-news]');
+      // One listener for every tappable row, so re-rendering a list never has to re-bind handlers.
+      document.addEventListener('click', e => {
+        const t = e.target;
+
+        const ext = t.closest('[data-ext-url]');
+        if (ext) { e.preventDefault(); openExternalUrl(ext.dataset.extUrl); return; }
+
+        const bhNews = t.closest('[data-bh-news]');
         if (bhNews) {
-          e.stopPropagation();
           feedback('tick');
-          const ctx = sheetMode === 'broker' ? { type: 'broker', name: brokerSheetState.name } : { type: 'search' };
-          inspectStock(bhNews.dataset.bhNews, bhNews.dataset.bhNote, ctx, bhNews.dataset.bhBroker);
+          const fromBroker = sheet.mode === 'broker';
+          (fromBroker ? brokerSheetState : searchState).scroll = LIST.scrollTop;
+          inspectStock(bhNews.dataset.bhNews, bhNews.dataset.bhNote, fromBroker ? { type: 'broker', name: brokerSheetState.name } : { type: 'search' }, bhNews.dataset.bhBroker);
           return;
         }
 
-        const gsNews = e.target.closest('[data-gs-news]');
+        const gsNews = t.closest('[data-gs-news]');
         if (gsNews) {
-          e.stopPropagation();
           feedback('tick');
+          searchState.scroll = LIST.scrollTop;
           inspectStock(gsNews.dataset.gsNews, '', { type: 'search' }, '');
           return;
         }
 
-        const qChip = e.target.closest('[data-qchip]');
-        if (qChip && sheetMode === 'search') {
+        const qChip = t.closest('[data-qchip]');
+        if (qChip && sheet.mode === 'search') {
           feedback('tick');
-          const inp = document.getElementById('gsSearch');
-          if (inp) { inp.value = qChip.dataset.qchip; }
+          const inp = $('gsSearch');
+          if (inp) inp.value = qChip.dataset.qchip;
           searchState.query = qChip.dataset.qchip;
           searchState.expandedIdx = 0;
           renderGlobalSearchRows();
           return;
         }
 
-        const bhRow = e.target.closest('.bh-item > .stk-row');
+        const bhRow = t.closest('.bh-item > .stk-row');
         if (bhRow) {
-          const itemEl = bhRow.parentElement;
-          const idx = Number(itemEl.dataset.bhIdx);
-          const listEl = document.getElementById('sheetList');
-          const stateObj = sheetMode === 'broker' ? brokerSheetState : searchState;
-          const opening = stateObj.expandedIdx !== idx;
+          const itemEl = bhRow.parentElement, idx = Number(itemEl.dataset.bhIdx);
+          const st = sheet.mode === 'broker' ? brokerSheetState : searchState;
+          const opening = st.expandedIdx !== idx;
           feedback(opening ? 'tick' : 'unpop');
-
-          if (stateObj.expandedIdx !== -1 && stateObj.expandedIdx !== idx) {
-            const prev = listEl.querySelector(`.bh-item[data-bh-idx="${stateObj.expandedIdx}"]`);
+          if (st.expandedIdx !== -1 && st.expandedIdx !== idx) {
+            const prev = LIST.querySelector('.bh-item[data-bh-idx="' + st.expandedIdx + '"]');
             if (prev) prev.classList.remove('expanded');
           }
-          stateObj.expandedIdx = opening ? idx : -1;
+          st.expandedIdx = opening ? idx : -1;
           if (opening) {
-            const detailEl = itemEl.querySelector('.bh-detail');
-            if (detailEl && !detailEl.dataset.built && renderedSheetItems[idx]) {
-              const entry = renderedSheetItems[idx];
-              detailEl.innerHTML = holdingDetailHtml(entry.h, entry.broker);
-              detailEl.dataset.built = '1';
-            }
+            const pad = itemEl.querySelector('.bh-detail-pad'), entry = renderedSheetItems[idx];
+            if (pad && !pad.dataset.built && entry) { pad.innerHTML = holdingDetailHtml(entry.h, entry.broker); pad.dataset.built = '1'; }
           }
           itemEl.classList.toggle('expanded', opening);
-        }
-      });
-
-      const backdrop = document.getElementById('sheetBackdrop');
-      const panel = document.getElementById('sheetPanel');
-      const sheetList = document.getElementById('sheetList');
-
-      // GPU-only full-screen expansion when scrolling list
-      let listScrollRaf = false;
-      sheetList.addEventListener('scroll', () => {
-        if (!sheetExpandable || listScrollRaf) return;
-        listScrollRaf = true;
-        requestAnimationFrame(() => {
-          listScrollRaf = false;
-          if (sheetList.scrollTop > 16 && !panel.classList.contains('sheet-full')) {
-            panel.classList.add('sheet-full');
-          }
-        });
-      }, { passive: true });
-
-      // True iOS 1:1 Interactive Drag-to-Close (with velocity momentum + live depth-scale)
-      let psx = 0, psy = 0, baseY = 0, lastDy = 0, prevMoveY = 0, prevMoveTs = 0, velocityY = 0;
-      let startAtTop = false, fromHandle = false, draggingClose = false, dragLockedScroll = false, pTrack = false;
-      let dragRaf = false, pendingDy = 0;
-
-      const paintInteractiveDrag = () => {
-        dragRaf = false;
-        if (!draggingClose) return;
-        const dy = pendingDy;
-        const vh = Math.max(window.innerHeight, 520);
-        const progress = Math.max(0, Math.min(1, dy / (vh * 0.56)));
-        const isSpot = panel.classList.contains('spotlight');
-
-        if (isSpot) {
-          panel.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0) scale(${(1 - progress * 0.032).toFixed(4)})`;
-          panel.style.opacity = Math.max(0.22, 1 - progress * 0.78).toFixed(3);
-        } else {
-          panel.style.transform = `translate3d(0, ${(baseY + dy).toFixed(1)}px, 0)`;
-        }
-        backdrop.style.backgroundColor = `rgba(0, 0, 0, ${(0.72 * (1 - progress * 0.85)).toFixed(3)})`;
-        const viewEl = document.getElementById('view');
-        if (viewEl) {
-          const sc = 0.964 + progress * 0.036;
-          const op = 0.56 + progress * 0.44;
-          viewEl.style.transform = `scale(${sc.toFixed(4)})`;
-          viewEl.style.opacity = op.toFixed(3);
-        }
-      };
-
-      panel.addEventListener('touchstart', (e) => {
-        if (!backdrop.classList.contains('open') || !e.touches[0] || e.target.closest('input, textarea, .ch-box')) {
-          pTrack = false; return;
-        }
-        psx = e.touches[0].clientX;
-        psy = e.touches[0].clientY;
-        prevMoveY = psy;
-        prevMoveTs = performance.now();
-        velocityY = 0;
-        lastDy = 0;
-        pendingDy = 0;
-        fromHandle = Boolean(e.target.closest('.sheet-handle-zone, .sheet-head-row'));
-        startAtTop = fromHandle || !e.target.closest('.sheet-list') || sheetList.scrollTop <= 1;
-        baseY = (sheetExpandable && !panel.classList.contains('sheet-full')) ? Math.round(window.innerHeight * 0.14) : 0;
-        draggingClose = false;
-        dragLockedScroll = false;
-        pTrack = true;
-      }, { passive: true });
-
-      panel.addEventListener('touchmove', (e) => {
-        if (!pTrack || dragLockedScroll || !e.touches[0]) return;
-        const cx = e.touches[0].clientX, cy = e.touches[0].clientY;
-        const dx = cx - psx, dy = cy - psy;
-
-        if (!draggingClose) {
-          // If user is scrolling up inside list or swiping horizontally, yield immediately to native scroll
-          if (!fromHandle && (dy < -5 || Math.abs(dx) > Math.abs(dy) * 1.15)) {
-            dragLockedScroll = true;
-            return;
-          }
-          // Dragging UP on handle expands peek sheet smoothly to full screen
-          if (fromHandle && dy < -24 && sheetExpandable && !panel.classList.contains('sheet-full')) {
-            panel.classList.add('sheet-full');
-            pTrack = false;
-            return;
-          }
-          // Lock into 1:1 interactive pull-to-close once pulled downward > 8px at top
-          if (startAtTop && dy > 8 && dy > Math.abs(dx) * 1.2) {
-            draggingClose = true;
-            const viewEl = document.getElementById('view');
-            panel.style.transition = 'none';
-            backdrop.style.transition = 'none';
-            if (viewEl) viewEl.style.transition = 'none';
-          } else {
-            return;
-          }
-        }
-
-        e.preventDefault();
-        const now = performance.now();
-        const dt = now - prevMoveTs;
-        if (dt > 0) velocityY = (cy - prevMoveY) / dt;
-        prevMoveY = cy;
-        prevMoveTs = now;
-
-        lastDy = Math.max(0, dy);
-        pendingDy = lastDy;
-        if (!dragRaf) {
-          dragRaf = true;
-          requestAnimationFrame(paintInteractiveDrag);
-        }
-      }, { passive: false });
-
-      panel.addEventListener('touchend', (e) => {
-        if (!pTrack) return;
-        pTrack = false;
-        const viewEl = document.getElementById('view');
-
-        if (draggingClose) {
-          draggingClose = false;
-          const shouldClose = lastDy > 92 || (lastDy > 34 && velocityY > 0.42);
-          if (shouldClose) {
-            feedback('unpop');
-            closeSheet(true);
-          } else {
-            // Fluid Apple spring-back to resting open detent
-            panel.style.transition = '';
-            backdrop.style.transition = '';
-            if (viewEl) viewEl.style.transition = '';
-            void panel.offsetHeight;
-            panel.style.transform = '';
-            panel.style.opacity = '';
-            backdrop.style.backgroundColor = '';
-            if (viewEl) { viewEl.style.transform = ''; viewEl.style.opacity = ''; }
-          }
+          if (opening) setTimeout(() => {                    // keep the opened card fully in view
+            if (!itemEl.isConnected || !itemEl.classList.contains('expanded')) return;
+            const over = itemEl.getBoundingClientRect().bottom - LIST.getBoundingClientRect().bottom + 14;
+            if (over > 0) { try { LIST.scrollBy({ top: over, behavior: 'smooth' }); } catch (err) { LIST.scrollTop += over; } }
+          }, 330);
           return;
         }
 
-        // Horizontal swipe between Broker Sort Tabs or Nifty Chart Ranges
-        if (e.changedTouches[0]) {
-          const dx = e.changedTouches[0].clientX - psx, dy = e.changedTouches[0].clientY - psy;
-          if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-            const dir = dx < 0 ? 1 : -1;
-            if (sheetMode === 'broker') {
-              const cur = BH_SORTS.indexOf(brokerSheetState.sort), next = cur + dir;
-              if (next >= 0 && next < BH_SORTS.length) setBrokerSort(BH_SORTS[next], 'swipe', dir);
-            } else if (sheetMode === 'nifty') {
-              const next = niftyChartRangeIdx + dir;
-              if (next >= 0 && next < NIFTY_RANGES.length) {
-                niftyChartRangeIdx = next;
-                feedback('swipe');
-                renderNiftyChartSheet(dir);
-              }
-            }
-          }
-        }
-      }, { passive: true });
+        if (!PAGE.contains(t)) return;
 
-      backdrop.addEventListener('touchmove', (e) => {
-        if (e.target === backdrop) e.preventDefault();
-      }, { passive: false });
+        const symEl = t.closest('[data-sym]');
+        if (symEl) { feedback('tick'); inspectStock(symEl.dataset.sym, symEl.dataset.note, null, symEl.dataset.brk); return; }
 
-      // Main page scroll -> dock minimize (direct element toggle, zero full-page recalc)
-      let anchorY = window.scrollY, rafPending = false;
+        const del = t.closest('.del-btn[data-del]');
+        if (del) { deleteTodo(del.dataset.del); return; }
+        const todo = t.closest('.todo-row');
+        if (todo) { toggleTodo(todo); return; }
+        const rem = t.closest('.rem-row');
+        if (rem) { completeReminder(rem); return; }
+        const habit = t.closest('.row[data-col]');
+        if (habit) { toggleHabit(habit); return; }
+      });
+
+      // Page scroll → dock minimise. One class toggle per direction change; nothing runs per scroll frame.
+      let queued = false;
       window.addEventListener('scroll', () => {
-        if (sheetMode || rafPending) return;
-        rafPending = true;
+        lastScrollAt = Date.now();
+        if (queued || sheetUp()) return;
+        queued = true;
         requestAnimationFrame(() => {
-          rafPending = false;
+          queued = false;
           const y = window.scrollY;
-          if (y < 24) { setDockMini(false); anchorY = y; return; }
-          const delta = y - anchorY;
-          if (!dockMini && y > 56 && delta > 24) { setDockMini(true); anchorY = y; }
-          else if (dockMini && delta < -24) { setDockMini(false); anchorY = y; }
-          else if ((dockMini && delta > 0) || (!dockMini && delta < 0)) anchorY = y;
+          if (y < 24) { setDockMini(false); dockAnchorY = y; return; }
+          const delta = y - dockAnchorY;
+          if (!dockMini && y > 56 && delta > 24) { setDockMini(true); dockAnchorY = y; }
+          else if (dockMini && delta < -24) { setDockMini(false); dockAnchorY = y; }
+          else if ((dockMini && delta > 0) || (!dockMini && delta < 0)) dockAnchorY = y;
         });
       }, { passive: true });
 
-      // Fluid finger-slide across bottom dock
-      const nav = document.getElementById('bubbleNav');
+      // Finger-slide across the dock
       let dockDragging = false;
-      const pickDockTab = (clientX) => {
-        const rect = nav.getBoundingClientRect();
+      const pickDockTab = clientX => {
+        const rect = NAV.getBoundingClientRect();
         const ratio = Math.max(0, Math.min(0.999, (clientX - rect.left) / rect.width));
         const idx = Math.floor(ratio * TABS.length);
         if (TABS[idx] && TABS[idx] !== activeTab) {
-          const dir = idx > TABS.indexOf(activeTab) ? 1 : -1;
           feedback('swipe');
-          switchTab(TABS[idx], false, dir);
+          switchTab(TABS[idx], idx > TABS.indexOf(activeTab) ? 1 : -1);
         }
       };
-      nav.addEventListener('touchstart', () => { dockDragging = true; }, { passive: true });
-      nav.addEventListener('touchmove', (e) => { if (dockDragging && e.touches[0]) pickDockTab(e.touches[0].clientX); }, { passive: true });
-      nav.addEventListener('touchend', () => { dockDragging = false; }, { passive: true });
+      NAV.addEventListener('touchstart', () => { dockDragging = true; }, { passive: true });
+      NAV.addEventListener('touchmove', e => { if (dockDragging && e.touches[0]) pickDockTab(e.touches[0].clientX); }, { passive: true });
+      NAV.addEventListener('touchend', () => { dockDragging = false; }, { passive: true });
+      NAV.addEventListener('touchcancel', () => { dockDragging = false; }, { passive: true });
 
-      // Horizontal page swipe between main tabs
+      // Horizontal swipe on the page → neighbouring tab
       let sx = 0, sy = 0, swiping = false;
-      document.addEventListener('touchstart', (e) => {
-        if (sheetMode || e.target.closest('.bubble-nav, .sheet-panel, input, textarea')) return;
+      document.addEventListener('touchstart', e => {
+        swiping = false;
+        if (sheet.state !== 'closed' || !e.touches[0] || e.target.closest('.bubble-nav, .sheet-root, input, textarea')) return;
         sx = e.touches[0].clientX; sy = e.touches[0].clientY; swiping = true;
       }, { passive: true });
-      document.addEventListener('touchend', (e) => {
+      document.addEventListener('touchend', e => {
         if (!swiping || !e.changedTouches[0]) return;
         swiping = false;
         const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
         if (Math.abs(dx) > 68 && Math.abs(dx) > Math.abs(dy) * 1.6) {
-          const dir = dx < 0 ? 1 : -1;
-          const cur = TABS.indexOf(activeTab), next = cur + dir;
-          if (next >= 0 && next < TABS.length) { feedback('swipe'); switchTab(TABS[next], false, dir); }
+          const dir = dx < 0 ? 1 : -1, next = TABS.indexOf(activeTab) + dir;
+          if (next >= 0 && next < TABS.length) { feedback('swipe'); switchTab(TABS[next], dir); }
         }
       }, { passive: true });
     }
 
+    // ==================== BOOT ====================
+    function tabData(tab) {
+      if (tab === 'today') return [todayData, stocksData];
+      if (tab === 'tasks') return [todayData];
+      if (tab === 'checkin') return [checkinData];
+      return [statusData, reviewData, reflectionsData];
+    }
+
+    function setSyncState(s) {
+      syncState = s;
+      document.querySelectorAll('.sync-dot').forEach(el => {
+        el.classList.toggle('done', s === 'done');
+        el.classList.toggle('off', s === 'off');
+        const txt = el.querySelector('.sync-txt');
+        if (txt) txt.textContent = syncLabel();
+      });
+    }
+    const syncLabel = () => syncState === 'done' ? 'Synced' : (syncState === 'off' ? 'Offline · showing saved data' : 'Syncing…');
+    function syncHtml() { return `<div class="sync-dot ${syncState==='done'?'done':''} ${syncState==='off'?'off':''}"><span class="dot"></span><span class="sync-txt">${syncLabel()}</span></div>`; }
+
+    function showShell() {
+      $('boot').style.display = 'none';
+      SHELL.style.display = 'block';
+      switchTab(activeTab, 0);
+    }
+
     async function boot() {
-      if (!tg || !tg.initData) { document.getElementById('boot').innerHTML = '<div class="center-box">Open from Telegram bot.</div>'; return; }
-      TABS.forEach(k => document.getElementById('tab'+k[0].toUpperCase()+k.slice(1)).addEventListener('click', ()=>{
-        if (k === activeTab) return;
-        const dir = TABS.indexOf(k) > TABS.indexOf(activeTab) ? 1 : -1;
-        feedback('tick'); switchTab(k, false, dir);
+      if (!tg || !tg.initData) { $('boot').innerHTML = '<div class="center-box">Open from Telegram bot.</div>'; return; }
+
+      TABS.forEach(k => tabBtn(k).addEventListener('click', () => {
+        if (k === activeTab) {                               // iOS convention: tapping the current tab scrolls to top
+          if (window.scrollY > 4) {
+            feedback('tick');
+            try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+          }
+          return;
+        }
+        feedback('tick');
+        switchTab(k, TABS.indexOf(k) > TABS.indexOf(activeTab) ? 1 : -1);
       }));
-      document.getElementById('saveBtn').addEventListener('click', submitCheckinForm);
-      document.getElementById('sheetBackdrop').addEventListener('click', e => { if (e.target.id==='sheetBackdrop') { feedback('unpop'); closeSheet(false); } });
-      document.getElementById('sheetCloseBtn').addEventListener('click', () => { feedback('unpop'); closeSheet(false); });
+      $('saveBtn').addEventListener('click', submitCheckinForm);
+      setupSheet();
       setupGestures();
 
+      // Give the typeface a brief head start so the first paint is already in the right font.
+      await Promise.race([applyFont(currentFontId), sleep(500)]);
+
+      let shown = false;
       const cached = readCache();
       if (cached && cached.today && cached.checkin && cached.review) {
         todayData = cached.today; stocksData = cached.stocks; checkinData = cached.checkin;
-        statusData = cached.status; reviewData = cached.review; reflectionsData = cached.reflections || {entries:{}};
+        statusData = cached.status; reviewData = cached.review; reflectionsData = cached.reflections || { entries: {} };
         checkinByDate[checkinData.dateStr] = checkinData; initRefl();
-        document.getElementById('boot').style.display='none'; document.getElementById('shell').style.display='block';
-        switchTab(activeTab, false, 0);
+        showShell(); shown = true;
       }
 
-      try {
-        const res = await callApi({ appAction:'bootAll', initData:tg.initData, date:params.get('date')||'', isTest:params.get('test')==='1' });
-        if (!res.ok) throw new Error(res.error);
-        todayData = res.today; stocksData = res.stocks; statusData = res.status; reviewData = res.review; reflectionsData = res.reflections || {entries:{}};
-        if (!checkinDirty || !checkinData) checkinData = res.checkin;
-        checkinByDate[res.checkin.dateStr] = res.checkin; initRefl();
-        syncState = 'done'; saveCache();
-        if (document.getElementById('shell').style.display==='none') {
-          document.getElementById('boot').style.display='none'; document.getElementById('shell').style.display='block';
-          switchTab(activeTab, false, 0);
-        } else if (!(activeTab==='checkin' && checkinDirty)) switchTab(activeTab, true, 0);
-      } catch(err) {
-        syncState='done';
-        if (document.getElementById('shell').style.display==='none') document.getElementById('boot').innerHTML='<div class="center-box">'+esc(err.message)+'</div>';
+      const res = await callApi({ appAction: 'bootAll', initData: tg.initData, date: params.get('date') || '', isTest: params.get('test') === '1' });
+      if (!res || !res.ok) {
+        if (shown) setSyncState('off');
+        else $('boot').innerHTML = '<div class="center-box">' + esc((res && res.error) || 'Could not load. Close and reopen the app.') + '</div>';
+        return;
       }
+
+      const before = shown ? JSON.stringify(tabData(activeTab)) : '';
+      todayData = res.today; stocksData = res.stocks; statusData = res.status; reviewData = res.review; reflectionsData = res.reflections || { entries: {} };
+      if (!checkinDirty || !checkinData) checkinData = res.checkin;
+      checkinByDate[res.checkin.dateStr] = res.checkin;
+      if (!reflTouched) initRefl();
+      saveCache();
+      setSyncState('done');
+
+      if (!shown) { showShell(); return; }
+      // Fresh data arrived behind an already-visible screen: redraw quietly, in place, and only if something changed.
+      whenCalm(() => {
+        if (activeTab === 'checkin' && checkinDirty) return;
+        const ae = document.activeElement;
+        if (ae && PAGE.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) return;      // never redraw under the keyboard
+        if (JSON.stringify(tabData(activeTab)) === before) return;
+        refreshActiveTab();
+      });
     }
 
     function initRefl() {
-      if (!reflPeriodKey && reflectionsData) reflPeriodKey = reflMode==='quarterly' ? (reflectionsData.defaultQuarterKey||'Q1-2027') : (reflectionsData.defaultMonthKey||'2027-01');
+      if (!reflPeriodKey && reflectionsData) reflPeriodKey = reflMode === 'quarterly' ? (reflectionsData.defaultQuarterKey || 'Q1-2027') : (reflectionsData.defaultMonthKey || '2027-01');
       loadReflDraft(reflPeriodKey);
     }
     function loadReflDraft(k) {
       const e = reflectionsData && reflectionsData.entries && reflectionsData.entries[k];
-      reflDraft = e ? {...e} : { periodKey:k, rating:0, win:'', lesson:'', focus:'', body:'', updatedAt:'' };
+      reflDraft = e ? { ...e } : { periodKey: k, rating: 0, win: '', lesson: '', focus: '', body: '', updatedAt: '' };
+      reflTouched = false;
     }
-    function syncHtml() { return `<div class="sync-dot ${syncState==='done'?'done':''}"><span class="dot"></span><span>${syncState==='done'?'Synced':'Syncing…'}</span></div>`; }
 
-    function switchTab(tab, keepScroll, dir) {
-      activeTab = tab; const y = keepScroll ? window.scrollY : 0;
-      document.getElementById('bubbleNav').style.setProperty('--idx', Math.max(0, TABS.indexOf(tab)));
-      TABS.forEach(k => document.getElementById('tab'+k[0].toUpperCase()+k.slice(1)).classList.toggle('active', k===tab));
-      document.body.classList.toggle('has-checkin-bar', tab==='checkin');
-      setDockMini(false);
-      if (tab==='today') renderToday();
-      else if (tab==='tasks') renderTasks();
-      else if (tab==='checkin') renderCheckin();
+    // ==================== TABS ====================
+    function renderTab(tab) {
+      if (tab === 'today') renderToday();
+      else if (tab === 'tasks') renderTasks();
+      else if (tab === 'checkin') renderCheckin();
       else renderReview();
-      if (dir) animateEl(document.getElementById('view'), dir);
-      window.scrollTo(0, keepScroll ? y : 0);
     }
 
-    function openSheet({ title, options, value, onSelect, customHtml, stickyHtml, extraHeadHtml, mode, expandable, spotlight }) {
-      if (sheetCloseTimer) { clearTimeout(sheetCloseTimer); sheetCloseTimer = null; }
-      sheetMode = mode || 'select';
-      sheetExpandable = Boolean(expandable && !spotlight);
-
-      const backdrop = document.getElementById('sheetBackdrop');
-      const panel = document.getElementById('sheetPanel');
-      const viewEl = document.getElementById('view');
-
-      // Commit closed start state cleanly before triggering Apple spring entrance
-      panel.style.transition = 'none';
-      backdrop.style.transition = 'none';
-      panel.style.transform = '';
-      panel.style.opacity = '';
-      backdrop.style.backgroundColor = '';
-      backdrop.classList.remove('open');
-      panel.classList.remove('sheet-full', 'exiting-down');
-      panel.classList.toggle('expandable', sheetExpandable);
-      panel.classList.toggle('spotlight', Boolean(spotlight));
-
-      document.getElementById('sheetTitle').textContent = title;
-      document.getElementById('sheetHeadExtra').innerHTML = extraHeadHtml || '';
-      document.getElementById('sheetStickyTop').innerHTML = stickyHtml || '';
-      const list = document.getElementById('sheetList');
-      if (customHtml !== undefined) { list.innerHTML = customHtml; }
-      else {
-        list.innerHTML = options.map(o => `<button class="sheet-opt ${String(o.value)===String(value)?'selected':''}" data-val="${esc(o.value)}"><div><div>${esc(o.label)}</div>${o.sub?`<div class="sheet-opt-sub">${esc(o.sub)}</div>`:''}</div>${CHECK_SVG}</button>`).join('');
-        list.querySelectorAll('.sheet-opt').forEach(b => b.addEventListener('click', ()=>{ feedback('tick'); closeSheet(false); onSelect(b.dataset.val); }));
-      }
-      list.scrollTop = 0;
-
-      if (viewEl) {
-        viewEl.classList.remove('anim-right', 'anim-left');
-        viewEl.style.transformOrigin = `50% ${Math.round(window.scrollY + window.innerHeight * 0.35)}px`;
-        viewEl.style.transition = '';
-        viewEl.style.transform = '';
-        viewEl.style.opacity = '';
-      }
-
-      // Force browser to lock the starting frame so open NEVER snaps
-      void panel.offsetHeight;
-      panel.style.transition = '';
-      backdrop.style.transition = '';
-
-      try { if (tg && tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch (e) {}
-      document.documentElement.classList.add('sheet-open');
-      document.body.classList.add('sheet-open');
-      document.getElementById('bubbleWrap').classList.add('sheet-hidden');
-      document.getElementById('checkinBar').classList.add('sheet-hidden');
-      if (viewEl) viewEl.classList.add('sheet-recede');
-      backdrop.classList.add('open');
+    // Each tab remembers where you left it, like a native tab bar.
+    function switchTab(tab, dir) {
+      const changed = tab !== activeTab;
+      if (changed) tabScroll[activeTab] = window.scrollY;
+      activeTab = tab;
+      NAV.style.setProperty('--idx', Math.max(0, TABS.indexOf(tab)));
+      TABS.forEach(k => tabBtn(k).classList.toggle('active', k === tab));
+      document.body.classList.toggle('has-checkin-bar', tab === 'checkin');
+      setDockMini(false);
+      renderTab(tab);
+      const y = changed ? (tabScroll[tab] || 0) : 0;
+      window.scrollTo(0, y);
+      dockAnchorY = y;
+      enterAnim(PAGE, dir || 0, 300);
     }
 
-    function closeSheet(fromSwipe) {
-      if (document.activeElement && document.activeElement.blur) {
-        try { document.activeElement.blur(); } catch (e) {}
-      }
-      const backdrop = document.getElementById('sheetBackdrop');
-      const panel = document.getElementById('sheetPanel');
-      const viewEl = document.getElementById('view');
-
-      const wasSpotlight = panel.classList.contains('spotlight');
-      sheetMode = '';
-      sheetExpandable = false;
-
-      // Re-enable Apple spring transition BEFORE removing .open so it continues smoothly from finger position!
-      panel.style.transition = '';
-      backdrop.style.transition = '';
-      if (viewEl) viewEl.style.transition = '';
-      void panel.offsetHeight;
-
-      if (wasSpotlight && fromSwipe) panel.classList.add('exiting-down');
-      panel.style.transform = '';
-      panel.style.opacity = '';
-      backdrop.style.backgroundColor = '';
-      if (viewEl) {
-        viewEl.style.transform = '';
-        viewEl.style.opacity = '';
-        viewEl.classList.remove('sheet-recede');
-      }
-
-      backdrop.classList.remove('open');
-      document.getElementById('bubbleWrap').classList.remove('sheet-hidden');
-      document.getElementById('checkinBar').classList.remove('sheet-hidden');
-      document.documentElement.classList.remove('sheet-open');
-      document.body.classList.remove('sheet-open');
-      try { if (tg && tg.enableVerticalSwipes) tg.enableVerticalSwipes(); } catch (e) {}
-
-      // Keep structural classes intact until the full 440ms fluid exit completes
-      if (sheetCloseTimer) clearTimeout(sheetCloseTimer);
-      sheetCloseTimer = setTimeout(() => {
-        sheetCloseTimer = null;
-        if (!backdrop.classList.contains('open')) {
-          panel.classList.remove('sheet-full', 'expandable', 'spotlight', 'exiting-down');
-          if (viewEl) viewEl.style.transformOrigin = '';
-        }
-      }, 460);
+    // Data changed underneath: redraw where you are — same scroll position, no animation.
+    function refreshActiveTab() {
+      const y = window.scrollY;
+      renderTab(activeTab);
+      window.scrollTo(0, y);
     }
 
     function openAffirmationSheet() {
       const txt = (todayData && todayData.morning && todayData.morning.affirmation) || '';
-      openSheet({
-        title: 'Daily Affirmation',
-        mode: 'affirm',
-        expandable: true,
-        customHtml: `<div class="card"><div class="affirm-body">${esc(txt)}</div></div>`
-      });
+      openSheet({ title: 'Daily Affirmation', mode: 'affirm', size: 'auto', customHtml: `<div class="card"><div class="affirm-body">${esc(txt)}</div></div>` });
     }
 
     // ==================== INTERACTIVE PERFORMANCE CHARTS ====================
@@ -1401,18 +1576,15 @@
 
     function openNiftyChartSheet() {
       const n = stocksData && stocksData.nifty;
-      if (!n || !n.series || n.series.length < 2) {
-        showToast('Tap ↻ on Today to load Nifty chart');
-        return;
-      }
+      if (!n || !n.series || n.series.length < 2) { showToast('Tap ↻ on Today to load Nifty chart'); return; }
       const stickyHtml = `
         <div class="ch-ranges" id="niftyRanges" style="--sidx:${niftyChartRangeIdx};margin-bottom:10px;">
           <div class="seg-thumb" aria-hidden="true"></div>
           ${NIFTY_RANGES.map((r, i) => `<button class="ch-range ${i===niftyChartRangeIdx?'active':''}" data-ridx="${i}">${r.k}</button>`).join('')}
         </div>
       `;
-      openSheet({ title: 'NIFTY 50 · Performance', mode: 'nifty', expandable: false, stickyHtml, customHtml: '' });
-      document.querySelectorAll('#niftyRanges .ch-range').forEach(btn => btn.addEventListener('click', () => {
+      openSheet({ title: 'NIFTY 50 · Performance', mode: 'nifty', size: 'auto', stickyHtml, customHtml: '' });
+      STICKY.querySelectorAll('.ch-range').forEach(btn => btn.addEventListener('click', () => {
         const next = Number(btn.dataset.ridx);
         if (next === niftyChartRangeIdx) return;
         const dir = next > niftyChartRangeIdx ? 1 : -1;
@@ -1425,7 +1597,7 @@
 
     function renderNiftyChartSheet(dir) {
       const n = stocksData.nifty;
-      const bar = document.getElementById('niftyRanges');
+      const bar = $('niftyRanges');
       if (bar) {
         bar.style.setProperty('--sidx', niftyChartRangeIdx);
         bar.querySelectorAll('.ch-range').forEach((b, i) => b.classList.toggle('active', i === niftyChartRangeIdx));
@@ -1445,8 +1617,7 @@
         gradId: 'nifGrad'
       });
 
-      const listEl = document.getElementById('sheetList');
-      listEl.innerHTML = `
+      LIST.innerHTML = `
         <div id="chWrap">
           <div class="ch-hero">
             <div>
@@ -1467,28 +1638,28 @@
           ${n.below200 ? `<div class="rule-note" style="color:var(--green);border-color:rgba(52,211,153,0.35);">Rule triggered: Nifty is ${n.dist200Pct}% below 200 DMA — Bhar lo zone active.</div>` : `<div class="rule-note">Nifty is +${n.dist200Pct}% above its 200 DMA (${fmtNum(n.dma200)}).</div>`}
         </div>
       `;
-      if (dir) animateEl(document.getElementById('chWrap'), dir);
+      if (dir) enterAnim($('chWrap'), dir, 280);
 
       wireChartScrub('niftyChartBox', coords, (c) => {
         const dPct = firstV > 0 ? ((c.val - firstV) / firstV) * 100 : 0;
-        document.getElementById('chVal').textContent = fmtNum(c.val);
-        const de = document.getElementById('chDelta');
+        $('chVal').textContent = fmtNum(c.val);
+        const de = $('chDelta');
         de.textContent = (dPct >= 0 ? '▲ +' : '▼ ') + Math.abs(dPct).toFixed(2) + '% since ' + pts[0].l;
         de.className = 'ch-delta ' + (dPct >= 0 ? 'txt-up' : 'txt-down');
-        document.getElementById('chDate').innerHTML = esc(c.label) + '<br>Close';
+        $('chDate').innerHTML = esc(c.label) + '<br>Close';
       }, () => {
-        document.getElementById('chVal').textContent = fmtNum(n.price);
-        const de = document.getElementById('chDelta');
+        $('chVal').textContent = fmtNum(n.price);
+        const de = $('chDelta');
         de.textContent = (isUp ? '▲ +' : '▼ ') + Math.abs(diffPct).toFixed(2) + '% (' + spec.k + ')';
         de.className = 'ch-delta ' + (isUp ? 'txt-up' : 'txt-down');
-        document.getElementById('chDate').innerHTML = 'Scrub chart<br>' + esc(pts[0].l) + ' – ' + esc(pts[pts.length-1].l);
+        $('chDate').innerHTML = 'Scrub chart<br>' + esc(pts[0].l) + ' – ' + esc(pts[pts.length-1].l);
       });
     }
 
-    function openPnlChartSheet() {
+    function openPnlChartSheet(isBack) {
       const sw = stocksData;
       if (!sw || !sw.summary) return;
-      openSheet({ title: 'Portfolio · Performance', mode: 'pnl', expandable: true, customHtml: '' });
+      openSheet({ title: 'Portfolio · Performance', mode: 'pnl', size: 'large', customHtml: '', navDir: isBack ? -1 : 1 });
       renderPnlChartSheet();
     }
 
@@ -1498,6 +1669,7 @@
       const dayUp = s.dayPnl >= 0, ovUp = (s.totalGainPct || 0) >= 0;
       const totMoves = Math.max((s.upCount || 0) + (s.downCount || 0), 1);
       const upBarPct = Math.round(((s.upCount || 0) / totMoves) * 100);
+      const keepScroll = LIST.scrollTop;
 
       let chartBlock = '', chartCoords = [];
       if (hist.length >= 2) {
@@ -1531,8 +1703,7 @@
       }
 
       const upList = sw.impactUp || [], dnList = sw.impactDown || [];
-      const listEl = document.getElementById('sheetList');
-      listEl.innerHTML = `
+      LIST.innerHTML = `
         <div class="bh-summary" style="margin-bottom:10px;">
           <div class="bh-stat">
             <div class="bh-stat-lbl">Today</div>
@@ -1561,33 +1732,34 @@
           </div>
         ` : ''}
       `;
+      LIST.scrollTop = keepScroll;
 
-      const pmOv = document.getElementById('pmOv'), pmDp = document.getElementById('pmDp');
-      if (pmOv) pmOv.onclick = () => { feedback('tick'); pnlChartMetric = 'ov'; renderPnlChartSheet(); };
-      if (pmDp) pmDp.onclick = () => { feedback('tick'); pnlChartMetric = 'dp'; renderPnlChartSheet(); };
+      const pmOv = $('pmOv'), pmDp = $('pmDp');
+      if (pmOv) pmOv.onclick = () => { if (pnlChartMetric === 'ov') return; feedback('tick'); pnlChartMetric = 'ov'; renderPnlChartSheet(); };
+      if (pmDp) pmDp.onclick = () => { if (pnlChartMetric === 'dp') return; feedback('tick'); pnlChartMetric = 'dp'; renderPnlChartSheet(); };
 
       if (chartCoords.length) {
         const lastH = hist[hist.length - 1], lastVal = pnlChartMetric === 'ov' ? lastH.ov : lastH.dp;
         wireChartScrub('pnlChartBox', chartCoords, (c, idx) => {
-          const el = document.getElementById('pChVal');
+          const el = $('pChVal');
           el.textContent = (c.val >= 0 ? '+' : '') + c.val.toFixed(2) + '%';
           el.className = c.val >= 0 ? 'txt-up' : 'txt-down';
-          document.getElementById('pChDate').textContent = hist[idx].d;
+          $('pChDate').textContent = hist[idx].d;
         }, () => {
-          const el = document.getElementById('pChVal');
+          const el = $('pChVal');
           el.textContent = (lastVal >= 0 ? '+' : '') + Number(lastVal).toFixed(2) + '%';
           el.className = lastVal >= 0 ? 'txt-up' : 'txt-down';
-          document.getElementById('pChDate').textContent = lastH.d;
+          $('pChDate').textContent = lastH.d;
         });
       }
 
-      listEl.querySelectorAll('[data-p-sym]').forEach(row => row.addEventListener('click', () => {
+      LIST.querySelectorAll('[data-p-sym]').forEach(row => row.addEventListener('click', () => {
         feedback('tick');
         inspectStock(row.dataset.pSym, '', { type: 'pnl' }, row.dataset.pBrk);
       }));
     }
 
-    // ==================== LAZY-MOUNTED HOLDING ROWS ====================
+    // ==================== HOLDING ROWS ====================
 
     function holdingDetailHtml(h, brokerName) {
       const gUp = (h.gp || 0) >= 0;
@@ -1631,12 +1803,29 @@
               <div class="stk-cmp">${hideMoney ? ('₹' + h.cmp) : (fmtMoneySigned(h.dpnl||0) + ' · ₹' + h.cmp)}</div>
             </div>
           </div>
-          <div class="bh-detail" ${expanded ? 'data-built="1"' : ''}>${expanded ? holdingDetailHtml(h, brokerName) : ''}</div>
+          <div class="bh-detail"><div class="bh-detail-in"><div class="bh-detail-pad" ${expanded ? 'data-built="1"' : ''}>${expanded ? holdingDetailHtml(h, brokerName) : ''}</div></div></div>
         </div>
       `;
     }
 
-    // ==================== BROKER HOLDINGS INTERACTIVE SHEET ====================
+    // Long lists paint their first screenful immediately and append the tail once the sheet has settled,
+    // so opening a broker with 100+ trades costs the same as opening one with 10.
+    const ROW_CHUNK = 28;
+    function paintHoldingRows(showBrokerTag, expandedIdx, slideDir, all) {
+      const items = renderedSheetItems, token = ++rowToken;
+      const rowHtml = (x, i) => holdingRowLiteHtml(x.h, i, x.broker, expandedIdx === i, showBrokerTag);
+      const first = (all || expandedIdx >= ROW_CHUNK) ? items.length : Math.min(items.length, ROW_CHUNK);
+      LIST.innerHTML = `<div class="card" id="bhCard">${items.slice(0, first).map(rowHtml).join('')}</div>`;
+      if (slideDir) enterAnim($('bhCard'), slideDir, 280);
+      if (first >= items.length) return;
+      setTimeout(() => {
+        const card = $('bhCard');
+        if (token !== rowToken || !card) return;
+        card.insertAdjacentHTML('beforeend', items.slice(first).map((x, i) => rowHtml(x, first + i)).join(''));
+      }, sheet.state === 'open' ? 80 : 540);
+    }
+
+    // ==================== BROKER HOLDINGS SHEET ====================
 
     function setBrokerSort(sortKey, soundKind, dir) {
       const prevIdx = BH_SORTS.indexOf(brokerSheetState.sort);
@@ -1645,7 +1834,7 @@
       feedback(soundKind || 'tick');
       brokerSheetState.sort = sortKey;
       brokerSheetState.expandedIdx = -1;
-      const bar = document.getElementById('bhSortBar');
+      const bar = $('bhSortBar');
       if (bar) {
         bar.style.setProperty('--sidx', nextIdx);
         bar.querySelectorAll('.bh-sort').forEach(b => b.classList.toggle('active', b.dataset.sort === sortKey));
@@ -1653,16 +1842,20 @@
       renderBrokerRows(slideDir);
     }
 
-    function openBrokerSheet(brokerName) {
+    // restore=true comes from the back button: sort, search text, open card and scroll position are all kept.
+    function openBrokerSheet(brokerName, restore) {
       const sw = stocksData;
       if (!sw || !sw.brokerHoldings || !sw.brokerHoldings[brokerName]) {
         showToast('Tap ↻ to load ' + brokerName + ' holdings');
         return;
       }
       const bMeta = (sw.brokers || []).find(b => b.name === brokerName) || { name: brokerName, count: sw.brokerHoldings[brokerName].length, dayPnl: 0, dayPct: 0, overallPnl: 0, overallPct: 0 };
-      brokerSheetState = { name: brokerName, sort: 'day', query: '', expandedIdx: -1 };
+      const keep = Boolean(restore) && brokerSheetState.name === brokerName;
+      if (!keep) brokerSheetState = { name: brokerName, sort: 'day', query: '', expandedIdx: -1, scroll: 0 };
+      const st = brokerSheetState;
 
       const dUp = bMeta.dayPnl >= 0, oUp = (bMeta.overallPct || 0) >= 0;
+      const sortLabels = { day: 'Day %', overall: 'Overall %', target: 'Target', alpha: 'A–Z' };
       const stickyHtml = `
         <div class="bh-summary">
           <div class="bh-stat">
@@ -1675,46 +1868,44 @@
           </div>
         </div>
         <div class="bh-controls">
-          <input id="bhSearch" class="bh-search" placeholder="Search ticker, strategy, sector…" autocomplete="off" />
-          <div class="bh-sorts" id="bhSortBar" style="--sidx:0;">
+          <input id="bhSearch" class="bh-search" placeholder="Search ticker, strategy, sector…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" value="${esc(st.query)}" />
+          <div class="bh-sorts" id="bhSortBar" style="--sidx:${Math.max(0, BH_SORTS.indexOf(st.sort))};">
             <div class="seg-thumb" aria-hidden="true"></div>
-            <button class="bh-sort active" data-sort="day">Day %</button>
-            <button class="bh-sort" data-sort="overall">Overall %</button>
-            <button class="bh-sort" data-sort="target">Target</button>
-            <button class="bh-sort" data-sort="alpha">A–Z</button>
+            ${BH_SORTS.map(k => `<button class="bh-sort ${k===st.sort?'active':''}" data-sort="${k}">${sortLabels[k]}</button>`).join('')}
           </div>
         </div>
       `;
 
       openSheet({
         title: brokerName + ' · ' + bMeta.count + (bMeta.count === 1 ? ' Trade' : ' Trades'),
-        mode: 'broker',
-        expandable: true,
-        stickyHtml,
-        customHtml: ''
+        mode: 'broker', size: 'large', stickyHtml, customHtml: '', navDir: keep ? -1 : 1
       });
 
-      document.getElementById('bhSearch').addEventListener('input', (e) => {
+      let queued = false;
+      $('bhSearch').addEventListener('input', e => {
         brokerSheetState.query = e.target.value.trim().toLowerCase();
         brokerSheetState.expandedIdx = -1;
-        renderBrokerRows(0);
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => { queued = false; if (sheet.mode === 'broker') renderBrokerRows(0); });
       });
-      document.querySelectorAll('.bh-sort').forEach(btn => btn.addEventListener('click', () => {
+      STICKY.querySelectorAll('.bh-sort').forEach(btn => btn.addEventListener('click', () => {
         if (btn.dataset.sort !== brokerSheetState.sort) setBrokerSort(btn.dataset.sort, 'tick');
       }));
-      renderBrokerRows(0);
+      renderBrokerRows(0, keep);
+      if (keep && st.scroll) LIST.scrollTop = st.scroll;
     }
 
-    function renderBrokerRows(slideDir) {
-      const listEl = document.getElementById('sheetList');
-      const raw = (stocksData && stocksData.brokerHoldings && stocksData.brokerHoldings[brokerSheetState.name]) || [];
-      const q = brokerSheetState.query;
-      let items = raw.filter(h => {
+    function renderBrokerRows(slideDir, all) {
+      const st = brokerSheetState;
+      const raw = (stocksData && stocksData.brokerHoldings && stocksData.brokerHoldings[st.name]) || [];
+      const q = st.query;
+      const items = raw.filter(h => {
         if (!q) return true;
         return (h.s + ' ' + (h.st||'') + ' ' + (h.sec||'') + ' ' + (h.ab||'')).toLowerCase().includes(q);
       }).slice();
 
-      const srt = brokerSheetState.sort;
+      const srt = st.sort;
       if (srt === 'day') items.sort((a, b) => (b.dp || 0) - (a.dp || 0));
       else if (srt === 'overall') items.sort((a, b) => (b.gp || 0) - (a.gp || 0));
       else if (srt === 'target') items.sort((a, b) => {
@@ -1724,52 +1915,52 @@
       });
       else items.sort((a, b) => a.s.localeCompare(b.s));
 
-      listEl.scrollTop = 0;
-      renderedSheetItems = items.map(h => ({ h, broker: brokerSheetState.name }));
-
+      LIST.scrollTop = 0;
+      renderedSheetItems = items.map(h => ({ h, broker: st.name }));
       if (!items.length) {
-        listEl.innerHTML = `<div class="empty-row">No matching trades in ${esc(brokerSheetState.name)}.</div>`;
+        rowToken++;
+        LIST.innerHTML = `<div class="empty-row">No matching trades in ${esc(st.name)}.</div>`;
         return;
       }
-
-      listEl.innerHTML = `<div class="card" id="bhCard">${items.map((h, idx) => holdingRowLiteHtml(h, idx, brokerSheetState.name, brokerSheetState.expandedIdx === idx, false)).join('')}</div>`;
-      if (slideDir) animateEl(document.getElementById('bhCard'), slideDir);
+      paintHoldingRows(false, st.expandedIdx, slideDir, all);
     }
 
-    // ==================== APPLE SPOTLIGHT GLOBAL SEARCH ====================
+    // ==================== GLOBAL SEARCH SHEET ====================
 
-    function openGlobalSearchSheet() {
-      searchState = { query: '', expandedIdx: -1 };
+    function openGlobalSearchSheet(restore) {
+      if (!restore) searchState = { query: '', expandedIdx: -1, scroll: 0 };
       const stickyHtml = `
         <div class="bh-controls">
-          <input id="gsSearch" class="bh-search" placeholder="Search your portfolio or any NSE ticker…" autocomplete="off" />
+          <input id="gsSearch" class="bh-search" placeholder="Search your portfolio or any NSE ticker…" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" value="${esc(searchState.query)}" />
         </div>
       `;
+      // The keyboard is raised only after the sheet has landed, so the two animations never compete.
+      const focusInput = () => {
+        const i = $('gsSearch');
+        if (!i || sheet.mode !== 'search') return;
+        try { i.focus({ preventScroll: true }); } catch (e) { try { i.focus(); } catch (e2) {} }
+      };
       openSheet({
-        title: 'Search StockWatch',
-        mode: 'search',
-        spotlight: true,
-        stickyHtml,
-        customHtml: ''
+        title: 'Search StockWatch', mode: 'search', size: 'large', stickyHtml, customHtml: '',
+        navDir: restore ? -1 : 1, onOpened: restore ? null : focusInput
       });
-      const inp = document.getElementById('gsSearch');
-      let searchRaf = false;
-      inp.addEventListener('input', (e) => {
+      let queued = false;
+      $('gsSearch').addEventListener('input', e => {
         searchState.query = e.target.value.trim();
         searchState.expandedIdx = -1;
-        if (searchRaf) return;
-        searchRaf = true;
-        requestAnimationFrame(() => { searchRaf = false; renderGlobalSearchRows(); });
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => { queued = false; if (sheet.mode === 'search') renderGlobalSearchRows(); });
       });
       renderGlobalSearchRows();
-      setTimeout(() => { if (sheetMode === 'search' && inp) try { inp.focus(); } catch(e){} }, 350);
+      if (restore && searchState.scroll) LIST.scrollTop = searchState.scroll;
     }
 
     function renderGlobalSearchRows() {
-      const listEl = document.getElementById('sheetList');
       const sw = stocksData;
       const qRaw = searchState.query;
       const q = qRaw.toLowerCase();
+      rowToken++;
 
       if (!q) {
         renderedSheetItems = [];
@@ -1777,7 +1968,7 @@
         [...(sw && sw.gainers ? sw.gainers.slice(0, 4) : []), ...(sw && sw.losers ? sw.losers.slice(0, 4) : []), ...(sw && sw.radar && sw.radar.nearTarget ? sw.radar.nearTarget.slice(0, 4) : [])].forEach(x => {
           if (x && x.stock && !seen[x.stock]) { seen[x.stock] = true; chips.push(x); }
         });
-        listEl.innerHTML = chips.length ? `
+        LIST.innerHTML = chips.length ? `
           <div class="box-card">
             <div class="brief-kicker" style="margin:0;"><span>Quick Jump</span><span style="color:var(--muted);font-weight:500;">Tap or type any ticker</span></div>
             <div class="chip-wrap">
@@ -1823,46 +2014,40 @@
           </div>
         `;
       }
-
-      listEl.innerHTML = html;
+      LIST.innerHTML = html;
     }
 
+    // ==================== STOCK NEWS ====================
+
+    // Placeholder rows the same size as real headlines: nothing jumps when the news arrives.
+    const NEWS_SKELETON = '<div class="card">' + [86, 94, 72].map(w =>
+      `<div class="news-item"><div class="skel" style="height:13px;width:${w}%;"></div><div class="skel" style="height:13px;width:${w - 34}%;margin-top:7px;"></div><div class="skel" style="height:9px;width:36%;margin-top:11px;"></div></div>`
+    ).join('') + '</div>';
+
     async function inspectStock(sym, note, returnCtx, brokerHint) {
-      let backLabel = '';
+      const mine = ++inspectSeq;
+      let back = null;
       if (returnCtx) {
-        if (returnCtx.type === 'broker') backLabel = '← ' + returnCtx.name;
-        else if (returnCtx.type === 'pnl') backLabel = '← Portfolio';
-        else backLabel = '← Search';
+        if (returnCtx.type === 'broker') back = { label: '‹ ' + returnCtx.name, fn: () => openBrokerSheet(returnCtx.name, true) };
+        else if (returnCtx.type === 'pnl') back = { label: '‹ Portfolio', fn: () => openPnlChartSheet(true) };
+        else back = { label: '‹ Search', fn: () => openGlobalSearchSheet(true) };
       }
-      const backHtml = backLabel ? `<button class="sheet-back-btn" id="sheetBackBtn">${esc(backLabel)}</button>` : '';
       const infoLink = stockInfoUrl(sym, brokerHint);
-      const actionBar = `<div class="inspect-actions"><button class="bh-pill-btn info" data-ext-url="${esc(infoLink)}">Info (${isUsStock(sym, brokerHint) ? 'Yahoo' : 'Screener'}) ↗</button></div>`;
-      const noteHtml = note ? `<div class="rule-note" style="margin:0 0 10px;">Note: ${esc(note)}</div>` : '';
+      const top = `<div class="inspect-actions"><button class="bh-pill-btn info" data-ext-url="${esc(infoLink)}">Info (${isUsStock(sym, brokerHint) ? 'Yahoo' : 'Screener'}) ↗</button></div>`
+        + (note ? `<div class="rule-note" style="margin:0 0 10px;">Note: ${esc(note)}</div>` : '');
 
-      openSheet({
-        title: sym + ' · Insights & News',
-        mode: 'news',
-        expandable: false,
-        extraHeadHtml: backHtml,
-        customHtml: actionBar + noteHtml + '<div class="empty-row">Loading live headlines…</div>'
-      });
+      // Fresh from the page it opens at a fixed medium height; from inside another sheet it slides in as a pushed page.
+      openSheet({ title: sym + ' · Insights & News', mode: 'news', size: 'medium', back, navDir: 1, customHtml: top + NEWS_SKELETON });
 
-      if (returnCtx) {
-        document.getElementById('sheetBackBtn').onclick = () => {
-          feedback('tick');
-          if (returnCtx.type === 'broker') openBrokerSheet(returnCtx.name);
-          else if (returnCtx.type === 'pnl') openPnlChartSheet();
-          else openGlobalSearchSheet();
-        };
-      }
-      try {
-        const res = await callApi({ appAction:'stockNews', initData:tg.initData, symbol:sym });
-        const arts = (res && res.articles) || [];
-        let inner = actionBar + noteHtml;
-        if (!arts.length) inner += '<div class="empty-row">No recent headlines found for ' + esc(sym) + '.</div>';
-        else inner += `<div class="card">${arts.map(a => newsCardHtml(a, false)).join('')}</div>`;
-        document.getElementById('sheetList').innerHTML = inner;
-      } catch(e) { document.getElementById('sheetList').innerHTML = actionBar + noteHtml + '<div class="empty-row">Could not fetch news right now.</div>'; }
+      const res = await callApi({ appAction: 'stockNews', initData: tg.initData, symbol: sym });
+      if (mine !== inspectSeq || sheet.mode !== 'news') return;     // closed or moved on: never paint a stale answer into another sheet
+      const arts = (res && res.articles) || [];
+      let body;
+      if (!res || res.ok === false) body = '<div class="empty-row">Could not fetch news right now.</div>';
+      else if (!arts.length) body = '<div class="empty-row">No recent headlines found for ' + esc(sym) + '.</div>';
+      else body = `<div class="card">${arts.map(a => newsCardHtml(a, false)).join('')}</div>`;
+      LIST.innerHTML = top + body;
+      enterAnim(LIST.lastElementChild, 0, 240);
     }
 
     async function ensureDefaultNews() {
@@ -1870,10 +2055,8 @@
       const syms = (stocksData && stocksData.newsSymbols) || [];
       if (!syms.length) { newsArticles = []; return; }
       newsLoading = true;
-      try {
-        const res = await callApi({ appAction:'stockNews', initData:tg.initData, symbols:syms });
-        newsArticles = (res && res.articles) || [];
-      } catch(e) { newsArticles = []; }
+      const res = await callApi({ appAction: 'stockNews', initData: tg.initData, symbols: syms });
+      newsArticles = (res && res.articles) || [];
       newsLoading = false;
       if (activeTab === 'today' && swTab === 'news') renderSwBody(0);
     }
@@ -1969,21 +2152,64 @@
     }
 
     function renderSwBody(slideDir) {
-      const box = document.getElementById('swBody');
+      const box = $('swBody');
       if (!box) return;
       box.innerHTML = buildSwBodyHtml();
-      if (slideDir) animateEl(box, slideDir);
-      box.querySelectorAll('[data-sym]').forEach(el => el.onclick = () => { feedback('tick'); inspectStock(el.dataset.sym, el.dataset.note, null, el.dataset.brk); });
+      if (slideDir) enterAnim(box, slideDir, 280);
+    }
+
+    function mindHtml(kind) {
+      const m = (todayData && todayData.morning) || {};
+      if (kind === 'quote' && m.quote) return `<div class="brief-kicker">Quote of the Day</div><div class="brief-quote">“${esc(m.quote)}”</div>${m.author?`<div class="brief-author">— ${esc(m.author)}</div>`:''}`;
+      if (kind === 'wotd' && m.word) return `<div class="brief-kicker">Word of the Day</div><div><span class="brief-word">${esc(m.word)}</span>${m.pos?`<span class="brief-pos">${esc(m.pos)}</span>`:''}</div><div class="brief-meaning">${esc(m.meaning)}</div>${m.example?`<div class="brief-example">“${esc(m.example)}”</div>`:''}`;
+      return '';
+    }
+
+    // Quote / Word of the Day open in place: nothing else on the page is rebuilt.
+    function toggleMind(kind) {
+      const next = openMindPill === kind ? null : kind;
+      const body = next ? mindHtml(next) : '';
+      if (next && !body) { showToast('Nothing added for today yet'); return; }
+      const slot = $('mindSlot'), box = $('mindReveal');
+      if (!slot || !box) return;
+      const swapping = Boolean(next && openMindPill);
+      openMindPill = next;
+      if (next) box.innerHTML = body;
+      slot.classList.toggle('open', Boolean(next));
+      if (swapping) enterAnim(box, 0, 220);
+      const q = $('pillQuote'), w = $('pillWotd');
+      if (q) { q.classList.toggle('open', next === 'quote'); q.querySelector('.p-sub').textContent = next === 'quote' ? 'Hide' : 'Tap'; }
+      if (w) w.classList.toggle('open', next === 'wotd');
+    }
+
+    async function refreshStocks() {
+      if (swRefreshing) return;
+      swRefreshing = true;
+      feedback('tick');
+      const spin = on => { const b = $('refreshSwBtn'); if (b) b.classList.toggle('spin', on); };
+      spin(true);
+      const res = await callApi({ appAction: 'refreshStocks', initData: tg.initData });
+      swRefreshing = false;
+      if (res && res.ok && res.stocks) {
+        stocksData = res.stocks; newsArticles = null; saveCache();
+        feedback('chime'); showToast('StockWatch refreshed');
+        if (activeTab === 'today') refreshActiveTab();
+      } else {
+        spin(false);
+        showToast((res && res.error) || 'Refresh failed — try again');
+      }
     }
 
     function renderToday() {
       const m = todayData.morning || {}, sw = stocksData;
+      const mind = openMindPill ? mindHtml(openMindPill) : '';
+      if (!mind) openMindPill = null;
 
       let html = `
         <header>
           <div class="head-left"><h1>${esc(todayData.prettyDate)}</h1>${syncHtml()}</div>
           <div class="head-actions">
-            <button class="icon-btn" id="refreshSwBtn" title="Refresh StockWatch" aria-label="Refresh StockWatch">↻</button>
+            <button class="icon-btn ${swRefreshing?'spin':''}" id="refreshSwBtn" title="Refresh StockWatch" aria-label="Refresh StockWatch">↻</button>
             <span class="tag-pill">Morning OS</span>
           </div>
         </header>
@@ -2009,14 +2235,9 @@
               <span class="p-sub">${esc(m.word||'Tap')}</span>
             </button>
           </div>
+          <div class="slot ${openMindPill?'open':''}" id="mindSlot"><div class="slot-in"><div class="mind-reveal" id="mindReveal">${mind}</div></div></div>
+        </div>
       `;
-
-      if (openMindPill === 'quote' && m.quote) {
-        html += `<div class="mind-reveal"><div class="brief-kicker">Quote of the Day</div><div class="brief-quote">“${esc(m.quote)}”</div>${m.author?`<div class="brief-author">— ${esc(m.author)}</div>`:''}</div>`;
-      } else if (openMindPill === 'wotd' && m.word) {
-        html += `<div class="mind-reveal"><div class="brief-kicker">Word of the Day</div><div><span class="brief-word">${esc(m.word)}</span>${m.pos?`<span class="brief-pos">${esc(m.pos)}</span>`:''}</div><div class="brief-meaning">${esc(m.meaning)}</div>${m.example?`<div class="brief-example">“${esc(m.example)}”</div>`:''}</div>`;
-      }
-      html += `</div>`;
 
       html += `
         <div class="section">
@@ -2087,34 +2308,26 @@
       }
       html += `</div>`;
 
-      document.getElementById('view').innerHTML = html;
-
+      PAGE.innerHTML = html;
       if (sw && sw.connected) renderSwBody(0);
 
-      const b = document.getElementById('meBanner'); if (b) b.onclick = ()=>{ feedback('tick'); switchTab('review', false, 1); };
-      document.getElementById('pillAffirm').onclick = ()=>{ feedback('pop'); openAffirmationSheet(); };
-      document.getElementById('pillQuote').onclick = ()=>{ feedback('tick'); openMindPill = openMindPill==='quote' ? null : 'quote'; renderToday(); };
-      document.getElementById('pillWotd').onclick = ()=>{ feedback('tick'); openMindPill = openMindPill==='wotd' ? null : 'wotd'; renderToday(); };
-      const pt = document.getElementById('privToggle'); if (pt) pt.onclick = togglePrivacy;
-      const sb = document.getElementById('searchStockBtn'); if (sb) sb.onclick = () => { feedback('pop'); openGlobalSearchSheet(); };
-      const nt = document.getElementById('niftyTile'); if (nt) nt.onclick = () => { feedback('pop'); openNiftyChartSheet(); };
-      const pn = document.getElementById('pnlTile'); if (pn) pn.onclick = () => { feedback('pop'); openPnlChartSheet(); };
-      document.getElementById('refreshSwBtn').onclick = async (e) => {
-        feedback('tick');
-        e.currentTarget.textContent = '…';
-        try {
-          const res = await callApi({ appAction:'refreshStocks', initData:tg.initData });
-          if (res.ok && res.stocks) { stocksData = res.stocks; newsArticles = null; saveCache(); feedback('chime'); showToast('StockWatch refreshed'); renderToday(); }
-        } catch(err) { renderToday(); }
-      };
-      document.querySelectorAll('.broker-card[data-broker]').forEach(el => el.onclick = () => { feedback('pop'); openBrokerSheet(el.dataset.broker); });
-      document.querySelectorAll('.sw-tab').forEach(btn => btn.onclick = () => {
+      const b = $('meBanner'); if (b) b.onclick = () => { feedback('tick'); switchTab('review', 1); };
+      $('pillAffirm').onclick = () => { feedback('pop'); openAffirmationSheet(); };
+      $('pillQuote').onclick = () => { feedback('tick'); toggleMind('quote'); };
+      $('pillWotd').onclick = () => { feedback('tick'); toggleMind('wotd'); };
+      const pt = $('privToggle'); if (pt) pt.onclick = togglePrivacy;
+      const sb = $('searchStockBtn'); if (sb) sb.onclick = () => { feedback('pop'); openGlobalSearchSheet(); };
+      const nt = $('niftyTile'); if (nt) nt.onclick = () => { feedback('pop'); openNiftyChartSheet(); };
+      const pn = $('pnlTile'); if (pn) pn.onclick = () => { feedback('pop'); openPnlChartSheet(); };
+      $('refreshSwBtn').onclick = refreshStocks;
+      PAGE.querySelectorAll('.broker-card[data-broker]').forEach(el => el.onclick = () => { feedback('pop'); openBrokerSheet(el.dataset.broker); });
+      PAGE.querySelectorAll('.sw-tab').forEach(btn => btn.onclick = () => {
         const next = btn.dataset.sw;
         if (next === swTab) return;
         const prevIdx = SW_TABS.indexOf(swTab), nextIdx = SW_TABS.indexOf(next);
         swTab = next;
         feedback('tick');
-        const bar = document.getElementById('swTabBar');
+        const bar = $('swTabBar');
         if (bar) {
           bar.style.setProperty('--sidx', nextIdx);
           bar.querySelectorAll('.sw-tab').forEach(t => t.classList.toggle('active', t.dataset.sw === swTab));
@@ -2124,62 +2337,179 @@
     }
 
     // ==================== 2. TASKS ====================
+    // Lists update in place and optimistically: the row reacts the instant you tap, the server catches up behind it,
+    // and anything the server rejects is rolled back with a toast.
+
+    const todoList = () => (todoTarget === 'today' ? todayData.todos : todayData.tomorrowTodos);
+    const findRow = (sel, id) => Array.prototype.find.call(PAGE.querySelectorAll(sel), el => el.dataset.id === id) || null;
+
+    function todoRowHtml(t) {
+      return `<div class="row todo-row ${t.done?'checked':''} ${t.pending?'pending':''}" data-id="${esc(t.id)}"><div class="row-left"><div class="circle">${CHECK_SVG}</div><div class="label-wrap"><div class="habit-name">${esc(t.task)}</div>${t.carriedOver?'<div class="habit-sub due">carried over</div>':''}</div></div><button class="del-btn" data-del="${esc(t.id)}" aria-label="Delete">×</button></div>`;
+    }
+    function paintTodos() {
+      const box = $('todoCard');
+      if (!box) return;
+      const list = todoList();
+      box.innerHTML = list.length ? list.map(todoRowHtml).join('') : `<div class="empty-row">No to-dos for ${todoTarget}.</div>`;
+    }
+    function reminderRowHtml(r) {
+      return `<div class="row rem-row" data-id="${esc(r.id)}"><div class="row-left"><div class="circle">${CHECK_SVG}</div><div class="label-wrap"><div class="habit-name">${esc(r.title)}</div><div class="habit-sub ${r.overdue?'due':''}">${esc([r.recurrence,r.overdue?'overdue':''].filter(Boolean).join(' · '))}</div></div></div></div>`;
+    }
+    function paintReminders() {
+      const box = $('remCard');
+      if (box) box.innerHTML = todayData.reminders.length ? todayData.reminders.map(reminderRowHtml).join('') : `<div class="empty-row">No reminders due today.</div>`;
+      const tag = $('dueTag');
+      if (tag) tag.textContent = todayData.reminders.length + ' due';
+    }
+
+    function toggleTodo(rowEl) {
+      const item = todoList().find(x => x.id === rowEl.dataset.id);
+      if (!item || item.pending) return;
+      item.done = !item.done;
+      rowEl.classList.toggle('checked', item.done);
+      feedback(item.done ? 'pop' : 'unpop');
+      saveCache();
+      callApi({ appAction: 'toggleTodo', initData: tg.initData, id: item.id, done: item.done }).then(res => {
+        if (res && res.ok) return;
+        item.done = !item.done; saveCache();
+        const el = activeTab === 'tasks' ? findRow('.todo-row', item.id) : null;
+        if (el) el.classList.toggle('checked', item.done);
+        showToast('Could not sync — change undone');
+      });
+    }
+
+    function deleteTodo(id) {
+      const arr = todoList(), idx = arr.findIndex(x => x.id === id);
+      if (idx === -1 || arr[idx].pending) return;
+      const item = arr[idx];
+      arr.splice(idx, 1);
+      feedback('unpop'); saveCache();
+      const el = findRow('.todo-row', id);
+      if (el) collapseRow(el, () => { el.remove(); if (!arr.length && activeTab === 'tasks') paintTodos(); });
+      else paintTodos();
+      callApi({ appAction: 'deleteTodo', initData: tg.initData, id }).then(res => {
+        if (res && res.ok) return;
+        arr.splice(Math.min(idx, arr.length), 0, item); saveCache();
+        if (activeTab === 'tasks') paintTodos();
+        showToast('Could not delete — restored');
+      });
+    }
+
+    async function addTodo() {
+      const inp = $('todoIn'), val = inp ? inp.value.trim() : '';
+      if (!val) return;
+      const target = todoTarget, arr = todoList();
+      const temp = { id: 'tmp_' + Date.now(), task: val, done: false, carriedOver: false, pending: true };
+      arr.push(temp);
+      inp.value = '';
+      feedback('pop');
+      paintTodos();
+      const res = await callApi({ appAction: 'addTodo', initData: tg.initData, task: val, target });
+      const i = arr.indexOf(temp);
+      if (res && res.ok && res.item) { if (i !== -1) arr[i] = res.item; saveCache(); }
+      else {
+        if (i !== -1) arr.splice(i, 1);
+        const again = $('todoIn');
+        if (again && !again.value) again.value = val;        // hand the text back so nothing is lost
+        showToast((res && res.error) || 'Could not add — try again');
+      }
+      if (activeTab === 'tasks') paintTodos();
+    }
+
+    function completeReminder(rowEl) {
+      const id = rowEl.dataset.id, idx = todayData.reminders.findIndex(x => x.id === id);
+      if (idx === -1 || rowEl.classList.contains('checked')) return;
+      const item = todayData.reminders[idx];
+      rowEl.classList.add('checked');
+      feedback('chime');
+      todayData.reminders.splice(idx, 1); saveCache();
+      const tag = $('dueTag'); if (tag) tag.textContent = todayData.reminders.length + ' due';
+      setTimeout(() => collapseRow(rowEl, () => { rowEl.remove(); if (!todayData.reminders.length && activeTab === 'tasks') paintReminders(); }), 280);
+      callApi({ appAction: 'completeReminder', initData: tg.initData, id }).then(res => {
+        if (res && res.ok) { showToast(res.archived ? 'Done' : 'Moved to ' + res.nextDue); return; }
+        todayData.reminders.splice(Math.min(idx, todayData.reminders.length), 0, item); saveCache();
+        if (activeTab === 'tasks') paintReminders();
+        showToast((res && res.error) || 'Could not update — restored');
+      });
+    }
+
+    async function saveReminder() {
+      const title = remDraft.title.trim();
+      if (!title || !remDraft.dueDate) { showToast('Add a title and a date'); return; }
+      const btn = $('remSave');
+      if (!btn || btn.disabled) return;
+      btn.disabled = true; btn.textContent = 'Saving…';
+      const res = await callApi({ appAction: 'addReminder', initData: tg.initData, title, dueDate: remDraft.dueDate, recurrence: remDraft.recurrence, category: remDraft.category });
+      if (res && res.ok) {
+        if (res.item && res.item.dueDate <= todayData.todayStr) todayData.reminders.push(res.item);
+        remDraft = { title: '', dueDate: todayData.todayStr, recurrence: 'One-time', category: 'Personal' };
+        showRemForm = false;
+        saveCache(); feedback('chime'); showToast('Reminder saved');
+        if (activeTab === 'tasks') refreshActiveTab();
+      } else {
+        const b = $('remSave');
+        if (b) { b.disabled = false; b.textContent = 'Save Reminder'; }
+        showToast((res && res.error) || 'Could not save — try again');
+      }
+    }
 
     function renderTasks() {
-      const list = todoTarget==='today' ? todayData.todos : todayData.tomorrowTodos;
-      let html = `<header><div class="head-left"><h1>Tasks &amp; Reminders</h1>${syncHtml()}</div><span class="tag-pill">${todayData.reminders.length} due</span></header>`;
-      html += `<div class="section"><div class="section-head"><div class="section-title">To-Dos</div><div class="day-toggle"><button id="tTod" class="${todoTarget==='today'?'active':''}">Today</button><button id="tTom" class="${todoTarget==='tomorrow'?'active':''}">Tomorrow</button></div></div><div class="card">`;
-      if (!list || !list.length) html += `<div class="empty-row">No to-dos for ${todoTarget}.</div>`;
-      else list.forEach(t => html += `<div class="row todo-row ${t.done?'checked':''}" data-id="${esc(t.id)}"><div class="row-left"><div class="circle">${CHECK_SVG}</div><div class="label-wrap"><div class="habit-name">${esc(t.task)}</div>${t.carriedOver?'<div class="habit-sub due">carried over</div>':''}</div></div><button class="del-btn" data-del="${esc(t.id)}">×</button></div>`);
-      html += `</div><div class="add-bar"><input id="todoIn" class="text-input" placeholder="Add to-do for ${todoTarget}…" /><button class="btn btn-primary" id="todoAdd">Add</button></div></div>`;
+      todayData.todos = todayData.todos || [];
+      todayData.tomorrowTodos = todayData.tomorrowTodos || [];
+      todayData.reminders = todayData.reminders || [];
+      if (!remDraft.dueDate) remDraft.dueDate = todayData.todayStr;
 
-      html += `<div class="section"><div class="section-head"><div class="section-title">Reminders Due</div><button class="mini-link" id="remToggle">${showRemForm?'Cancel':'+ Add'}</button></div><div class="card">`;
-      if (!todayData.reminders.length) html += `<div class="empty-row">No reminders due today.</div>`;
-      else todayData.reminders.forEach(r => html += `<div class="row rem-row" data-id="${esc(r.id)}"><div class="row-left"><div class="circle">${CHECK_SVG}</div><div class="label-wrap"><div class="habit-name">${esc(r.title)}</div><div class="habit-sub ${r.overdue?'due':''}">${esc([r.recurrence,r.overdue?'overdue':''].filter(Boolean).join(' · '))}</div></div></div></div>`);
-      html += `</div>`;
-      if (showRemForm) {
-        if (!remDraft.dueDate) remDraft.dueDate = todayData.todayStr;
-        html += `<div class="box-card rem-form"><input id="remTitle" class="text-input" placeholder="Reminder title…" value="${esc(remDraft.title)}" /><div class="rem-form-row"><input id="remDate" class="text-input" type="date" value="${esc(remDraft.dueDate)}" /><button type="button" class="picker-btn" id="remRecBtn"><span>${esc(remDraft.recurrence)}</span>${CHEV_SVG}</button></div><button type="button" class="picker-btn" id="remCatBtn"><span>${esc(remDraft.category)}</span>${CHEV_SVG}</button><button class="btn btn-primary btn-full" id="remSave">Save Reminder</button></div>`;
-      }
-      html += `</div>`;
-      document.getElementById('view').innerHTML = html;
+      PAGE.innerHTML = `
+        <header><div class="head-left"><h1>Tasks &amp; Reminders</h1>${syncHtml()}</div><span class="tag-pill" id="dueTag">${todayData.reminders.length} due</span></header>
+        <div class="section">
+          <div class="section-head"><div class="section-title">To-Dos</div><div class="day-toggle"><button id="tTod" class="${todoTarget==='today'?'active':''}">Today</button><button id="tTom" class="${todoTarget==='tomorrow'?'active':''}">Tomorrow</button></div></div>
+          <div class="card" id="todoCard"></div>
+          <div class="add-bar"><input id="todoIn" class="text-input" placeholder="Add to-do for ${todoTarget}…" autocomplete="off" enterkeyhint="done" /><button class="btn btn-primary" id="todoAdd">Add</button></div>
+        </div>
+        <div class="section">
+          <div class="section-head"><div class="section-title">Reminders Due</div><button class="mini-link" id="remToggle">${showRemForm?'Cancel':'+ Add'}</button></div>
+          <div class="card" id="remCard"></div>
+          <div class="slot ${showRemForm?'open':''}" id="remSlot"><div class="slot-in">
+            <div class="box-card rem-form">
+              <input id="remTitle" class="text-input" placeholder="Reminder title…" autocomplete="off" value="${esc(remDraft.title)}" />
+              <div class="rem-form-row"><input id="remDate" class="text-input" type="date" value="${esc(remDraft.dueDate)}" /><button type="button" class="picker-btn" id="remRecBtn"><span>${esc(remDraft.recurrence)}</span>${CHEV_SVG}</button></div>
+              <button type="button" class="picker-btn" id="remCatBtn"><span>${esc(remDraft.category)}</span>${CHEV_SVG}</button>
+              <button class="btn btn-primary btn-full" id="remSave">Save Reminder</button>
+            </div>
+          </div></div>
+        </div>
+      `;
+      paintTodos();
+      paintReminders();
 
-      document.getElementById('tTod').onclick = ()=>{ feedback('tick'); todoTarget='today'; renderTasks(); };
-      document.getElementById('tTom').onclick = ()=>{ feedback('tick'); todoTarget='tomorrow'; renderTasks(); };
-      document.querySelectorAll('.todo-row').forEach(el => el.addEventListener('click', e => {
-        if (e.target.closest('.del-btn')) return;
-        const arr = todoTarget==='today'?todayData.todos:todayData.tomorrowTodos, item = arr.find(x=>x.id===el.dataset.id);
-        if (!item) return; item.done=!item.done; el.classList.toggle('checked', item.done); feedback(item.done ? 'pop' : 'unpop'); saveCache();
-        callApi({appAction:'toggleTodo',initData:tg.initData,id:item.id,done:item.done});
-      }));
-      document.querySelectorAll('.del-btn').forEach(b => b.addEventListener('click', e => {
-        e.stopPropagation(); const id=b.dataset.del;
-        if (todoTarget==='today') todayData.todos=todayData.todos.filter(x=>x.id!==id); else todayData.tomorrowTodos=todayData.tomorrowTodos.filter(x=>x.id!==id);
-        feedback('unpop'); saveCache(); renderTasks(); callApi({appAction:'deleteTodo',initData:tg.initData,id});
-      }));
-      const addTodo = async () => {
-        const inp = document.getElementById('todoIn'), val = inp.value.trim(); if (!val) return;
-        const res = await callApi({appAction:'addTodo',initData:tg.initData,task:val,target:todoTarget});
-        if (res.ok && res.item) { (todoTarget==='today'?todayData.todos:todayData.tomorrowTodos).push(res.item); saveCache(); feedback('pop'); renderTasks(); showToast('Added'); }
+      const setTarget = next => {
+        if (next === todoTarget) return;
+        feedback('tick');
+        todoTarget = next;
+        $('tTod').classList.toggle('active', next === 'today');
+        $('tTom').classList.toggle('active', next === 'tomorrow');
+        $('todoIn').placeholder = 'Add to-do for ' + next + '…';
+        paintTodos();
+        enterAnim($('todoCard'), next === 'tomorrow' ? 1 : -1, 260);
       };
-      document.getElementById('todoAdd').onclick = addTodo;
-      document.getElementById('todoIn').onkeydown = e => { if (e.key==='Enter') addTodo(); };
-      document.querySelectorAll('.rem-row').forEach(el => el.addEventListener('click', async () => {
-        const res = await callApi({appAction:'completeReminder',initData:tg.initData,id:el.dataset.id});
-        if (res.ok) { todayData.reminders = todayData.reminders.filter(x=>x.id!==el.dataset.id); saveCache(); feedback('chime'); renderTasks(); showToast(res.archived?'Done':'Moved to '+res.nextDue); }
-      }));
-      document.getElementById('remToggle').onclick = ()=>{ feedback('tick'); showRemForm=!showRemForm; renderTasks(); };
-      if (showRemForm) {
-        document.getElementById('remTitle').oninput = e=>remDraft.title=e.target.value;
-        document.getElementById('remDate').onchange = e=>remDraft.dueDate=e.target.value;
-        document.getElementById('remRecBtn').onclick = ()=>{ feedback('tick'); openSheet({title:'Repeat',options:RECURRENCE_OPTIONS,value:remDraft.recurrence,onSelect:v=>{remDraft.recurrence=v;renderTasks();}}); };
-        document.getElementById('remCatBtn').onclick = ()=>{ feedback('tick'); openSheet({title:'Category',options:CATEGORY_OPTIONS,value:remDraft.category,onSelect:v=>{remDraft.category=v;renderTasks();}}); };
-        document.getElementById('remSave').onclick = async () => {
-          if (!remDraft.title.trim() || !remDraft.dueDate) return;
-          const res = await callApi({appAction:'addReminder',initData:tg.initData,title:remDraft.title.trim(),dueDate:remDraft.dueDate,recurrence:remDraft.recurrence,category:remDraft.category});
-          if (res.ok) { showRemForm=false; if (res.item && res.item.dueDate<=todayData.todayStr) todayData.reminders.push(res.item); remDraft={title:'',dueDate:todayData.todayStr,recurrence:'One-time',category:'Personal'}; saveCache(); feedback('chime'); renderTasks(); showToast('Reminder saved'); }
-        };
-      }
+      $('tTod').onclick = () => setTarget('today');
+      $('tTom').onclick = () => setTarget('tomorrow');
+      $('todoAdd').onmousedown = e => e.preventDefault();      // keep the keyboard up so several to-dos can be added in a row
+      $('todoAdd').onclick = addTodo;
+      $('todoIn').onkeydown = e => { if (e.key === 'Enter') addTodo(); };
+
+      $('remToggle').onclick = () => {
+        feedback('tick');
+        showRemForm = !showRemForm;
+        $('remSlot').classList.toggle('open', showRemForm);
+        $('remToggle').textContent = showRemForm ? 'Cancel' : '+ Add';
+      };
+      $('remTitle').oninput = e => { remDraft.title = e.target.value; };
+      $('remDate').onchange = e => { remDraft.dueDate = e.target.value; };
+      const setLabel = (btnId, v) => { const s = document.querySelector('#' + btnId + ' span'); if (s) s.textContent = v; };
+      $('remRecBtn').onclick = () => { feedback('tick'); openSheet({ title: 'Repeat', options: RECURRENCE_OPTIONS, value: remDraft.recurrence, onSelect: v => { remDraft.recurrence = v; setLabel('remRecBtn', v); } }); };
+      $('remCatBtn').onclick = () => { feedback('tick'); openSheet({ title: 'Category', options: CATEGORY_OPTIONS, value: remDraft.category, onSelect: v => { remDraft.category = v; setLabel('remCatBtn', v); } }); };
+      $('remSave').onclick = saveReminder;
     }
 
     // ==================== 3. CHECK-IN ====================
@@ -2203,37 +2533,67 @@
         });
         html += `</div></div>`;
       });
-      html += `<div class="section"><input id="noteIn" class="text-input" placeholder="Quick note (optional)…" value="${esc(state.note||'')}" /></div>`;
-      document.getElementById('view').innerHTML = html;
+      html += `<div class="section"><input id="noteIn" class="text-input" placeholder="Quick note (optional)…" autocomplete="off" value="${esc(state.note||'')}" /></div>`;
+      PAGE.innerHTML = html;
 
-      document.getElementById('dp').onchange = async e => {
-        if (!e.target.value || e.target.value===state.dateStr) return;
-        feedback('tick');
-        if (checkinByDate[e.target.value]) { checkinData=checkinByDate[e.target.value]; checkinDirty=false; renderCheckin(); return; }
-        const res = await callApi({appAction:'init',initData:tg.initData,date:e.target.value,isTest:false});
-        if (res.ok) { checkinByDate[e.target.value]=res; checkinData=res; checkinDirty=false; renderCheckin(); }
-      };
-      document.querySelectorAll('.hist-col[data-jump]').forEach(c => c.onclick = ()=>{ if (c.dataset.jump && c.dataset.jump!==state.dateStr) { document.getElementById('dp').value=c.dataset.jump; document.getElementById('dp').dispatchEvent(new Event('change')); } });
-      document.querySelectorAll('.row[data-col]').forEach(el => el.onclick = ()=>{ const it=state.habits.find(x=>x.col===Number(el.dataset.col)); if(!it) return; it.done=!it.done; checkinDirty=true; feedback(it.done ? 'pop' : 'unpop'); renderCheckin(); });
-      document.getElementById('noteIn').oninput = e=>{ state.note=e.target.value; checkinDirty=true; };
+      $('dp').onchange = e => loadCheckinDate(e.target.value);
+      PAGE.querySelectorAll('.hist-col[data-jump]').forEach(c => c.onclick = () => loadCheckinDate(c.dataset.jump));
+      $('noteIn').oninput = e => { state.note = e.target.value; checkinDirty = true; };
       updateFooter();
+    }
+
+    // A habit tap updates just that row (so the check animation and the bar chart actually animate) — the page is not rebuilt.
+    function toggleHabit(rowEl) {
+      const it = checkinData.habits.find(x => x.col === Number(rowEl.dataset.col));
+      if (!it) return;
+      it.done = !it.done;
+      checkinDirty = true;
+      rowEl.classList.toggle('checked', it.done);
+      const dots = rowEl.querySelectorAll('.h7-dot');
+      if (dots.length) dots[dots.length - 1].classList.toggle('on', it.done);
+      const cnt = rowEl.querySelector('.h7-cnt');
+      if (cnt) cnt.textContent = (it.hist7 || []).reduce((a, v, idx) => a + ((idx === 6 ? it.done : v) ? 1 : 0), 0) + '/7d';
+      feedback(it.done ? 'pop' : 'unpop');
+      updateFooter();
+    }
+
+    async function loadCheckinDate(date) {
+      if (!date || date === checkinData.dateStr) return;
+      feedback('tick');
+      const from = checkinData.dateStr;
+      if (!checkinByDate[date]) {
+        showToast('Loading ' + date + '…');
+        const res = await callApi({ appAction: 'init', initData: tg.initData, date, isTest: false });
+        if (!res || !res.ok) {
+          showToast((res && res.error) || 'Could not load that day');
+          if (activeTab === 'checkin') refreshActiveTab();
+          return;
+        }
+        checkinByDate[date] = res;
+      }
+      checkinData = checkinByDate[date];
+      checkinDirty = false;
+      if (activeTab === 'checkin') { renderCheckin(); enterAnim(PAGE, date > from ? 1 : -1, 280); }
     }
 
     function updateFooter() {
       let c=0, e=0; const tot=Math.max(checkinData.habits.length,1);
       checkinData.habits.forEach(h=>{if(h.done){c++;e+=h.base;}});
-      document.getElementById('selCount').textContent=`${c} of ${checkinData.habits.length} done`;
-      document.getElementById('selEarn').textContent=`~₹${e} base`;
-      if (document.getElementById('hNum')) document.getElementById('hNum').textContent=c;
-      if (document.getElementById('hBar')) document.getElementById('hBar').style.height=Math.max(6,Math.round(c/tot*100))+'%';
-      if (document.getElementById('hRatio')) document.getElementById('hRatio').textContent=`${c}/${tot}`;
+      $('selCount').textContent=`${c} of ${checkinData.habits.length} done`;
+      $('selEarn').textContent=`~₹${e} base`;
+      if ($('hNum')) $('hNum').textContent=c;
+      if ($('hBar')) $('hBar').style.height=Math.max(6,Math.round(c/tot*100))+'%';
+      if ($('hRatio')) $('hRatio').textContent=`${c}/${tot}`;
     }
 
     async function submitCheckinForm() {
-      const btn = document.getElementById('saveBtn'); btn.disabled=true; btn.textContent='Saving…';
-      const res = await callApi({appAction:'submit',initData:tg.initData,date:checkinData.dateStr,shieldOn:false,doneCols:checkinData.habits.filter(h=>h.done).map(h=>h.col),note:checkinData.note||''});
-      btn.disabled=false; btn.textContent='Save';
-      if (res.ok) { checkinDirty=false; saveCache(); feedback('chime'); showToast('Saved · ₹'+res.earnings); }
+      const btn = $('saveBtn');
+      if (btn.disabled) return;
+      btn.disabled = true; btn.textContent = 'Saving…';
+      const res = await callApi({ appAction: 'submit', initData: tg.initData, date: checkinData.dateStr, shieldOn: false, doneCols: checkinData.habits.filter(h => h.done).map(h => h.col), note: checkinData.note || '' });
+      btn.disabled = false; btn.textContent = 'Save';
+      if (res && res.ok) { checkinDirty = false; saveCache(); feedback('chime'); showToast('Saved · ₹' + res.earnings); }
+      else showToast((res && res.error) || 'Could not save — try again');
     }
 
     // ==================== 4. REVIEW ====================
@@ -2244,6 +2604,7 @@
       const pool = reflMode==='quarterly' ? QUARTER_OPTIONS : MONTH_OPTIONS;
       const pOpt = pool.find(o=>o.value===reflPeriodKey) || pool[0];
       const fOpt = FONT_PRESETS.find(f=>f.id===currentFontId) || FONT_PRESETS[0];
+      if (!reflDraft) loadReflDraft(reflPeriodKey);
 
       const pts = rv.months.map((m,i)=>{
         const x = rv.months.length>1 ? (i/(rv.months.length-1))*280+14 : 154;
@@ -2260,29 +2621,67 @@
       else rv.slipping.forEach(h => html += `<div class="slip-row"><div><div>${esc(h.name)}</div><div class="habit-sub">${h.hits}/${h.days} days</div></div><div class="slip-pct ${h.pct<60?'low':'ok'}">${h.pct}%</div></div>`);
       html += `</div></div>`;
 
-      html += `<div class="section"><div class="section-head"><div class="section-title">Month &amp; Quarter Reflections</div><div class="day-toggle"><button id="rmM" class="${reflMode==='monthly'?'active':''}">Monthly</button><button id="rmQ" class="${reflMode==='quarterly'?'active':''}">Quarterly</button></div></div><div class="box-card"><button type="button" class="picker-btn" id="rpBtn"><span>${esc(pOpt.label)}</span>${CHEV_SVG}</button><div class="rating-row">${[1,2,3,4,5].map(n=>`<button class="rate-btn rf-r ${reflDraft.rating===n?'active':''}" data-r="${n}">${n}</button>`).join('')}</div><input id="rfW" class="text-input" placeholder="Biggest win…" value="${esc(reflDraft.win)}" /><input id="rfL" class="text-input" placeholder="What didn't work / lesson…" value="${esc(reflDraft.lesson)}" /><textarea id="rfB" class="textarea-input" placeholder="Open reflection…">${esc(reflDraft.body)}</textarea><button class="btn btn-primary btn-full" id="rfSave">Save Reflection</button></div></div>`;
-      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Layered glass clicks, pops &amp; swipes</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div></div><div class="version-foot">2027 OS · Liquid Glass · v15.2</div></div>`;
-      document.getElementById('view').innerHTML = html;
+      html += `<div class="section"><div class="section-head"><div class="section-title">Month &amp; Quarter Reflections</div><div class="day-toggle"><button id="rmM" class="${reflMode==='monthly'?'active':''}">Monthly</button><button id="rmQ" class="${reflMode==='quarterly'?'active':''}">Quarterly</button></div></div><div class="box-card"><button type="button" class="picker-btn" id="rpBtn"><span>${esc(pOpt.label)}</span>${CHEV_SVG}</button><div class="rating-row">${[1,2,3,4,5].map(n=>`<button class="rate-btn rf-r ${reflDraft.rating===n?'active':''}" data-r="${n}">${n}</button>`).join('')}</div><input id="rfW" class="text-input" placeholder="Biggest win…" value="${esc(reflDraft.win)}" /><input id="rfL" class="text-input" placeholder="What didn't work / lesson…" value="${esc(reflDraft.lesson)}" /><input id="rfF" class="text-input" placeholder="Next focus…" value="${esc(reflDraft.focus)}" /><textarea id="rfB" class="textarea-input" placeholder="Open reflection…">${esc(reflDraft.body)}</textarea><button class="btn btn-primary btn-full" id="rfSave">Save Reflection</button></div></div>`;
+      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Layered glass clicks, pops &amp; swipes</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div></div><div class="version-foot">2027 OS · Liquid Glass · v16.0</div></div>`;
+      PAGE.innerHTML = html;
 
-      document.getElementById('rmM').onclick = ()=>{ feedback('tick'); reflMode='monthly'; reflPeriodKey=reflectionsData.defaultMonthKey||'2027-01'; loadReflDraft(reflPeriodKey); renderReview(); };
-      document.getElementById('rmQ').onclick = ()=>{ feedback('tick'); reflMode='quarterly'; reflPeriodKey=reflectionsData.defaultQuarterKey||'Q1-2027'; loadReflDraft(reflPeriodKey); renderReview(); };
-      document.getElementById('rpBtn').onclick = ()=>{ feedback('tick'); openSheet({title:'Period',options:pool,value:reflPeriodKey,onSelect:v=>{reflPeriodKey=v;loadReflDraft(v);renderReview();}}); };
-      document.querySelectorAll('.rf-r').forEach(b=>b.onclick=()=>{ reflDraft.rating=Number(b.dataset.r); feedback('pop'); renderReview(); });
-      document.getElementById('rfW').oninput = e=>reflDraft.win=e.target.value;
-      document.getElementById('rfL').oninput = e=>reflDraft.lesson=e.target.value;
-      document.getElementById('rfB').oninput = e=>reflDraft.body=e.target.value;
-      document.getElementById('rfSave').onclick = async ()=>{
-        const res = await callApi({appAction:'saveReflection',initData:tg.initData,periodKey:reflPeriodKey,periodType:reflMode==='quarterly'?'Quarterly':'Monthly',label:pOpt.label,rating:reflDraft.rating,win:reflDraft.win,lesson:reflDraft.lesson,body:reflDraft.body});
-        if (res.ok) { reflectionsData.entries[reflPeriodKey]=res.item; saveCache(); feedback('chime'); showToast('Reflection saved'); }
+      const setMode = mode => {
+        if (reflMode === mode) return;
+        feedback('tick');
+        reflMode = mode;
+        reflPeriodKey = mode === 'quarterly' ? (reflectionsData.defaultQuarterKey || 'Q1-2027') : (reflectionsData.defaultMonthKey || '2027-01');
+        loadReflDraft(reflPeriodKey);
+        refreshActiveTab();
       };
-      document.getElementById('fontBtn').onclick = ()=>{ feedback('tick'); openSheet({title:'App Font',options:FONT_PRESETS.map(f=>({value:f.id,label:f.label,sub:f.sub})),value:currentFontId,onSelect:id=>{applyFont(id);renderReview();}}); };
-      document.getElementById('soundToggle').onclick = toggleSound;
+      $('rmM').onclick = () => setMode('monthly');
+      $('rmQ').onclick = () => setMode('quarterly');
+      $('rpBtn').onclick = () => { feedback('tick'); openSheet({ title: 'Period', options: pool, value: reflPeriodKey, onSelect: v => { reflPeriodKey = v; loadReflDraft(v); if (activeTab === 'review') refreshActiveTab(); } }); };
+      const rates = PAGE.querySelectorAll('.rf-r');
+      rates.forEach(b => b.onclick = () => {
+        reflDraft.rating = Number(b.dataset.r); reflTouched = true;
+        rates.forEach(x => x.classList.toggle('active', x === b));
+        feedback('pop');
+      });
+      $('rfW').oninput = e => { reflDraft.win = e.target.value; reflTouched = true; };
+      $('rfL').oninput = e => { reflDraft.lesson = e.target.value; reflTouched = true; };
+      $('rfF').oninput = e => { reflDraft.focus = e.target.value; reflTouched = true; };
+      $('rfB').oninput = e => { reflDraft.body = e.target.value; reflTouched = true; };
+      $('rfSave').onclick = async () => {
+        const btn = $('rfSave');
+        if (btn.disabled) return;
+        btn.disabled = true; btn.textContent = 'Saving…';
+        const key = reflPeriodKey, draft = reflDraft;
+        const res = await callApi({ appAction: 'saveReflection', initData: tg.initData, periodKey: key, periodType: reflMode === 'quarterly' ? 'Quarterly' : 'Monthly', label: pOpt.label, rating: draft.rating, win: draft.win, lesson: draft.lesson, focus: draft.focus || '', body: draft.body });
+        const b = $('rfSave');
+        if (b) { b.disabled = false; b.textContent = 'Save Reflection'; }
+        if (res && res.ok) {
+          reflectionsData.entries = reflectionsData.entries || {};
+          reflectionsData.entries[key] = res.item;
+          reflTouched = false;
+          saveCache(); feedback('chime'); showToast('Reflection saved');
+        } else showToast((res && res.error) || 'Could not save — try again');
+      };
+      $('fontBtn').onclick = () => { feedback('tick'); openSheet({ title: 'App Font', options: FONT_PRESETS.map(f => ({ value: f.id, label: f.label, sub: f.sub })), value: currentFontId, onSelect: id => {
+        applyFont(id);
+        const s = document.querySelector('#fontBtn span');
+        const p = FONT_PRESETS.find(f => f.id === currentFontId);
+        if (s && p) s.textContent = 'Font · ' + p.label;
+      } }); };
+      $('soundToggle').onclick = toggleSound;
     }
 
+    // ==================== UTILITIES ====================
     function fmtInt(n) { return Math.round(Number(n)||0).toLocaleString('en-IN'); }
     function fmtNum(n) { return (Number(n)||0).toLocaleString('en-IN', {maximumFractionDigits:1}); }
-    function showToast(m) { const el=document.getElementById('toast'); el.textContent=m; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2200); }
+    let toastTimer = 0;
+    function showToast(m) {
+      const el = $('toast');
+      el.textContent = m; el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
     function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
     boot();
   </script>
 </body>
