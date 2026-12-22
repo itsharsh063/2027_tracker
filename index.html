@@ -603,58 +603,124 @@
     .sheet-opt-sub { font-size: 12px; color: var(--muted); }
 
 
-    /* ---------- Apple Reminders Interface (v16.3) ---------- */
+    /* ---------- Focus & Reminders Redesign (v17.0) ---------- */
     .sync-dot.off { cursor: pointer; }
     .sync-dot.off:active { opacity: 0.72; }
 
-    .ar-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 10px;
+    .nudge-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      border: 1px solid rgba(110, 180, 255, 0.26);
+      background: rgba(10, 122, 255, 0.13);
+      color: #8AC4FF; border-radius: 999px; padding: 5px 11px;
+      font-family: inherit; font-size: 11.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+      transition: transform 0.18s var(--ios-spring), background 0.16s ease;
     }
-    .ar-tile {
-      display: flex; flex-direction: column; gap: 7px; text-align: left;
-      background: var(--glass); border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-rim); border-radius: 16px; padding: 11px 12px;
-      color: var(--text); font-family: inherit; cursor: pointer;
-      transition: transform 0.22s var(--ios-spring), border-color 0.2s ease, background 0.2s ease;
-    }
-    .ar-tile:active { transform: scale(0.965); }
-    .ar-tile.active.t-today {
-      background: linear-gradient(155deg, rgba(10, 122, 255, 0.20) 0%, rgba(255, 255, 255, 0.04) 65%);
-      border-color: rgba(110, 180, 255, 0.42);
-    }
-    .ar-tile.active.t-sched {
-      background: linear-gradient(155deg, rgba(248, 113, 113, 0.19) 0%, rgba(255, 255, 255, 0.04) 65%);
-      border-color: rgba(248, 113, 113, 0.42);
-    }
-    .ar-tile.active.t-all {
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 65%);
-      border-color: rgba(255, 255, 255, 0.32);
-    }
-    .ar-tile.active.t-back {
-      background: linear-gradient(155deg, rgba(245, 185, 82, 0.19) 0%, rgba(255, 255, 255, 0.04) 65%);
-      border-color: rgba(245, 185, 82, 0.42);
-    }
-    .ar-top { display: flex; align-items: center; justify-content: space-between; width: 100%; }
-    .ar-ico {
-      width: 28px; height: 28px; border-radius: 50%;
-      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
-    .ar-ico svg { width: 14px; height: 14px; stroke: #fff; stroke-width: 2.2; fill: none; }
-    .ar-ico.c-blue  { background: #0A7AFF; }
-    .ar-ico.c-coral { background: #F05252; }
-    .ar-ico.c-slate { background: #525B6B; }
-    .ar-ico.c-amber { background: #D98A1A; }
-    .ar-cnt { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1; }
-    .ar-lbl { font-size: 12px; font-weight: 600; color: var(--muted); }
-    .ar-tile.active .ar-lbl { color: var(--text); }
+    .nudge-pill:active { transform: scale(0.95); background: rgba(10, 122, 255, 0.24); }
 
-    .ar-search-wrap { position: relative; margin-bottom: 8px; }
+    /* Daily Momentum Tracker Card */
+    .mom-card {
+      background: var(--glass); border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-rim); border-radius: 18px;
+      padding: 12px 14px; margin-bottom: 12px; contain: layout style;
+    }
+    .mom-card.clear {
+      background: linear-gradient(155deg, rgba(52, 211, 153, 0.12) 0%, rgba(255, 255, 255, 0.03) 65%);
+      border-color: rgba(52, 211, 153, 0.26);
+    }
+    .mom-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .mom-title { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
+    .mom-nums { font-size: 11.5px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .mom-track { height: 5px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 9px; }
+    .mom-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #4DA3FF 0%, #34D399 100%); transition: width 0.4s var(--ios-spring); }
+
+    /* Smart 1-Line Capture Box */
+    .cap-card {
+      background: linear-gradient(160deg, rgba(255,255,255,0.085) 0%, rgba(255,255,255,0.032) 100%);
+      border: 1px solid rgba(255,255,255,0.13); box-shadow: var(--glass-rim);
+      border-radius: 18px; padding: 10px 10px 9px; margin-bottom: 13px;
+    }
+    .cap-row { display: flex; align-items: center; gap: 8px; }
+    .cap-input {
+      flex: 1; min-width: 0; border: none; background: transparent;
+      color: var(--text); font-family: inherit; font-size: 14.5px;
+      padding: 6px 6px; outline: none;
+    }
+    .cap-input::placeholder { color: var(--muted); }
+    .cap-go {
+      width: 34px; height: 34px; border-radius: 50%; border: none; flex-shrink: 0;
+      background: linear-gradient(180deg, #2188FF 0%, var(--accent) 100%);
+      color: #fff; font-size: 20px; font-weight: 600; line-height: 1;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.32);
+      transition: transform 0.18s var(--ios-spring), opacity 0.16s ease;
+    }
+    .cap-go:active { transform: scale(0.9); }
+    .cap-go:disabled { opacity: 0.45; }
+    .cap-chips {
+      display: flex; align-items: center; gap: 6px; overflow-x: auto;
+      padding-top: 8px; margin-top: 6px; border-top: 1px solid var(--divider);
+      scrollbar-width: none; -ms-overflow-style: none;
+    }
+    .cap-chips::-webkit-scrollbar { display: none; }
+    .cap-chip {
+      border: 1px solid var(--glass-border); background: rgba(255,255,255,0.045);
+      color: var(--muted); border-radius: 999px; padding: 4px 10px;
+      font-family: inherit; font-size: 11px; font-weight: 600;
+      white-space: nowrap; flex-shrink: 0; cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .cap-chip.active {
+      background: rgba(10, 122, 255, 0.22); border-color: rgba(110, 180, 255, 0.42); color: #A6D1FF;
+    }
+    .cap-chip.more { color: var(--text-soft); }
+    .cap-preview {
+      display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; padding: 0 4px;
+    }
+    .cap-preview:empty { display: none; }
+    .cap-badge {
+      font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+      background: rgba(52, 211, 153, 0.14); border: 1px solid rgba(52, 211, 153, 0.28); color: var(--green);
+    }
+    .cap-badge.blue { background: rgba(10, 122, 255, 0.16); border-color: rgba(110, 180, 255, 0.30); color: #8AC4FF; }
+    .cap-badge.amber { background: var(--amber-soft); border-color: rgba(245,185,82,0.30); color: var(--amber); }
+
+    /* 3-Tab Calm Focus Switcher */
+    .f-tabs {
+      --fidx: 0;
+      position: relative;
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      background: var(--glass); border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-rim); border-radius: 999px; padding: 3px;
+      margin-bottom: 14px;
+    }
+    .f-tabs .seg-thumb { width: calc((100% - 6px) / 3); transform: translate3d(calc(var(--fidx) * 100%), 0, 0); }
+    .f-tab {
+      position: relative; z-index: 1; border: none; background: transparent;
+      color: var(--muted); font-family: inherit; font-size: 12px; font-weight: 600;
+      padding: 7px 4px; border-radius: 999px; cursor: pointer;
+      transition: color 0.2s ease; white-space: nowrap;
+    }
+    .f-tab.active { color: #FFFFFF; }
+
+    /* Rescue Overdue Action Bar */
+    .rescue-bar { display: inline-flex; align-items: center; gap: 6px; }
+    .rescue-btn {
+      border: 1px solid rgba(245, 185, 82, 0.30); background: rgba(245, 185, 82, 0.12);
+      color: var(--amber); border-radius: 999px; padding: 3px 9px;
+      font-family: inherit; font-size: 10.5px; font-weight: 700; cursor: pointer;
+      transition: transform 0.16s var(--ios-spring);
+    }
+    .rescue-btn:active { transform: scale(0.94); }
+
+    /* Library Search & Smart Filter Pills */
+    .ar-search-wrap { position: relative; margin-bottom: 9px; }
     .ar-search-wrap svg {
       position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
       width: 14px; height: 14px; stroke: var(--muted); stroke-width: 2.2; fill: none; pointer-events: none;
     }
     .ar-search {
-      width: 100%; padding: 9px 32px 9px 34px; border-radius: 12px;
+      width: 100%; padding: 10px 32px 10px 34px; border-radius: 13px;
       background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border);
       color: var(--text); font-family: inherit; font-size: 13.5px; outline: none;
       transition: border-color 0.2s ease, background 0.2s ease;
@@ -667,9 +733,8 @@
       width: 20px; height: 20px; border-radius: 50%; font-size: 13px; line-height: 1;
       display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
     }
-
     .ar-cats {
-      display: flex; gap: 6px; overflow-x: auto; padding: 1px 0 9px;
+      display: flex; gap: 6px; overflow-x: auto; padding: 1px 0 11px;
       scrollbar-width: none; -ms-overflow-style: none;
     }
     .ar-cats::-webkit-scrollbar { display: none; }
@@ -684,19 +749,8 @@
       background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.28); color: #fff;
     }
 
-    .ar-list-head {
-      display: flex; align-items: baseline; justify-content: space-between;
-      margin: 2px 4px 8px;
-    }
-    .ar-list-title { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
-    .ar-list-title.c-today { color: #54A7FF; }
-    .ar-list-title.c-sched { color: #F87171; }
-    .ar-list-title.c-all   { color: var(--text); }
-    .ar-list-title.c-back  { color: var(--amber); }
-    .ar-list-title.c-done  { color: var(--green); }
-    .ar-list-sub { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
-
-    .row.rem-row { align-items: flex-start; padding: 12px 14px; }
+    /* Clean Human Reminder Row */
+    .row.rem-row { align-items: flex-start; padding: 12px 13px; gap: 10px; }
     .rem-check-hit {
       display: inline-flex; align-items: center; justify-content: center;
       margin: -8px -4px -8px -10px; padding: 9px 6px 9px 10px;
@@ -724,8 +778,17 @@
     .rem-due-tod  { color: var(--accent-text); font-weight: 600; }
     .rem-rep-tag  { color: var(--muted); }
     .rem-rep-tag.over { color: var(--rose); }
-    .rem-caret { color: var(--muted); font-size: 16px; flex-shrink: 0; opacity: 0.55; padding-top: 1px; }
+    .rem-row-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .rem-snz-btn {
+      border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05);
+      color: var(--muted); border-radius: 999px; height: 28px; padding: 0 9px;
+      font-family: inherit; font-size: 11px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 3px;
+      transition: transform 0.16s var(--ios-spring), background 0.15s ease;
+    }
+    .rem-snz-btn:active { transform: scale(0.92); background: rgba(255,255,255,0.14); color: var(--text); }
 
+    /* Reminder Detail, Snooze Strip & Edit Sheet */
     .rem-sheet-title { font-size: 17px; font-weight: 700; line-height: 1.35; letter-spacing: -0.015em; color: var(--text); }
     .rem-sheet-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .rem-sheet-notes {
@@ -744,14 +807,28 @@
       transition: transform 0.18s var(--ios-spring), background 0.16s ease;
     }
     .rem-link-pill:active { transform: scale(0.95); background: rgba(10, 122, 255, 0.28); }
-    .rem-sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
-    .rem-date-btn {
-      position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      border: 1px solid var(--glass-border); background: rgba(255,255,255,0.07);
-      color: var(--text); border-radius: 12px; padding: 11px 12px;
-      font-family: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+    .snz-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .snz-chip {
+      position: relative; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.06);
+      color: var(--text-soft); border-radius: 11px; padding: 8px 4px;
+      font-family: inherit; font-size: 11.5px; font-weight: 600; text-align: center; cursor: pointer;
+      transition: transform 0.16s var(--ios-spring), background 0.15s ease;
     }
-    .rem-date-btn input[type="date"] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+    .snz-chip:active { transform: scale(0.95); background: rgba(255,255,255,0.14); color: #fff; }
+    .snz-chip input[type="date"] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+    .rem-sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+    .btn-ghost {
+      border: 1px solid var(--glass-border); background: rgba(255,255,255,0.07);
+      color: var(--text); border-radius: 12px; padding: 11px 14px;
+      font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .btn-ghost:active { transform: scale(0.96); background: rgba(255,255,255,0.12); }
+    .btn-danger {
+      border: 1px solid rgba(248, 113, 113, 0.34); background: rgba(248, 113, 113, 0.12);
+      color: var(--rose); border-radius: 12px; padding: 11px 14px;
+      font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .btn-danger:active { transform: scale(0.96); background: rgba(248, 113, 113, 0.22); }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
@@ -988,7 +1065,7 @@
     // ==================== STATE ====================
     let activeTab = resolveTab(), syncState = 'syncing', dockMini = false, dockAnchorY = 0;
     let todayData = null, stocksData = null, checkinData = null, statusData = null, reviewData = null, reflectionsData = null;
-    let checkinByDate = {}, checkinDirty = false, todoTarget = 'today', remView = 'today', remCat = 'All', remSearch = '', showRemForm = false, swRefreshing = false;
+    let checkinByDate = {}, checkinDirty = false, todoTarget = 'today', focusTab = 'focus', libFilter = 'All', remSearch = '', capText = '', capQuickDue = 'auto', swRefreshing = false;
     let remDraft = { title: '', dueDate: '', recurrence: 'One-time', category: 'Personal', notes: '' };
     let wotdOpen = false, lastSyncErr = '';
     let swTab = 'movers', newsArticles = null, newsLoading = false;
@@ -1511,6 +1588,8 @@
         if (del) { deleteTodo(del.dataset.del); return; }
         const todo = t.closest('.todo-row');
         if (todo) { toggleTodo(todo); return; }
+        const remSnz = t.closest('[data-quick-snz]');
+        if (remSnz) { e.stopPropagation(); feedback('tick'); snoozeReminderDays(remSnz.dataset.quickSnz, 1); return; }
         const remChk = t.closest('.rem-check-hit');
         if (remChk) { completeReminder(remChk.closest('.rem-row')); return; }
         const rem = t.closest('.rem-row');
@@ -2611,6 +2690,20 @@
       }
       return null;
     }
+    function addDaysLocal(baseStr, days) {
+      const p = (baseStr || todayIST()).split('-');
+      const d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      d.setDate(d.getDate() + days);
+      const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), dd = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${dd}`;
+    }
+    function addMonthsLocal(baseStr, months) {
+      const p = (baseStr || todayIST()).split('-');
+      const d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      d.setMonth(d.getMonth() + months);
+      const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), dd = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${dd}`;
+    }
     function extractUrls(text) {
       const matches = String(text || '').match(/https?:\/\/[^\s<>"]+/g) || [];
       const seen = {}, out = [];
@@ -2634,41 +2727,147 @@
       } catch (e) { return 'Open Link ↗'; }
     }
     function shortDueLabel(dateStr) {
-      if (!dateStr) return 'Backlog';
-      if (todayData && dateStr === todayData.todayStr) return 'Today';
-      if (todayData && dateStr === todayData.tomorrowStr) return 'Tomorrow';
+      if (!dateStr) return 'Someday';
+      const tStr = (todayData && todayData.todayStr) || todayIST();
+      const tomStr = (todayData && todayData.tomorrowStr) || addDaysLocal(tStr, 1);
+      if (dateStr === tStr) return 'Today';
+      if (dateStr === tomStr) return 'Tomorrow';
       const p = dateStr.split('-');
       if (p.length !== 3) return dateStr;
       const d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
       const m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()] || '';
-      const yr = Number(p[0]) !== Number((todayData.todayStr || '2026').slice(0, 4)) ? (' ' + p[0].slice(2)) : '';
+      const yr = Number(p[0]) !== Number(tStr.slice(0, 4)) ? (' ' + p[0].slice(2)) : '';
       return d.getDate() + ' ' + m + yr;
     }
 
-    function filteredReminders() {
-      ensureRemBuckets();
-      let list = [];
-      if (remView === 'today') list = todayData.reminders.slice();
-      else if (remView === 'scheduled') list = [...todayData.reminders, ...todayData.upcomingReminders];
-      else if (remView === 'backlog') list = todayData.backlogReminders.slice();
-      else if (remView === 'completed') list = todayData.completedReminders.slice();
-      else list = allActiveReminders();
+    // Natural-language reminder parser (mirrors Apps Script V15.3) — works for typing, pasting links, or voice dictation.
+    function parseSmartInput(raw, quickDueOverride) {
+      const tStr = (todayData && todayData.todayStr) || todayIST();
+      let text = String(raw || '').trim();
+      const urls = extractUrls(text);
+      urls.forEach(u => { text = text.split(u).join(' '); });
+      text = text.replace(/^(?:remind\s+me\s+(?:to\s+)?|reminder\s*[:\-]?\s*)/i, '').trim();
 
-      if (remCat !== 'All' && remView !== 'completed') {
-        list = list.filter(r => (r.category || 'Personal').toLowerCase() === remCat.toLowerCase());
+      let recurrence = 'One-time';
+      const recRules = [
+        { rx: /\bevery\s+(\d+)\s*(day|week|month|year)s?\b/i, fn: m => {
+          const n = Number(m[1]), u = m[2].toLowerCase();
+          if (n === 1) return u === 'day' ? 'Daily' : (u === 'week' ? 'Weekly' : (u === 'month' ? 'Monthly' : 'Yearly'));
+          if (u === 'week' && n === 2) return 'Biweekly';
+          if (u === 'month' && n === 3) return 'Quarterly';
+          return 'Every ' + n + ' ' + u + 's';
+        }},
+        { rx: /\b(daily|every\s+day)\b/i, val: 'Daily' },
+        { rx: /\b(biweekly|every\s+two\s+weeks)\b/i, val: 'Biweekly' },
+        { rx: /\b(weekly|every\s+week)\b/i, val: 'Weekly' },
+        { rx: /\b(quarterly|every\s+quarter)\b/i, val: 'Quarterly' },
+        { rx: /\b(monthly|every\s+month)\b/i, val: 'Monthly' },
+        { rx: /\b(yearly|annually|every\s+year)\b/i, val: 'Yearly' }
+      ];
+      for (let i = 0; i < recRules.length; i++) {
+        const r = recRules[i], m = text.match(r.rx);
+        if (m) {
+          recurrence = r.fn ? r.fn(m) : r.val;
+          text = text.replace(r.rx, ' ');
+          break;
+        }
       }
-      const q = remSearch.trim().toLowerCase();
-      if (q) {
-        list = list.filter(r => (r.title + ' ' + (r.notes || '') + ' ' + (r.category || '') + ' ' + (r.recurrence || '')).toLowerCase().includes(q));
+
+      let dueDate = tStr, dateMatched = false;
+      const p = tStr.split('-');
+      const base = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      const mMap = { jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11 };
+      const dMap = { sun:0, mon:1, tue:2, wed:3, thu:4, fri:5, sat:6 };
+
+      if (/\b(someday|backlog|later|no\s+date)\b/i.test(text)) {
+        dueDate = ''; dateMatched = true;
+        text = text.replace(/\b(someday|backlog|later|no\s+date)\b/i, ' ');
+      } else if (/\b(?:on\s+)?(tomorrow|tmrw|tom)\b/i.test(text)) {
+        dueDate = addDaysLocal(tStr, 1); dateMatched = true;
+        text = text.replace(/\b(?:on\s+)?(tomorrow|tmrw|tom)\b/i, ' ');
+      } else if (/\b(?:on\s+)?today\b/i.test(text)) {
+        dueDate = tStr; dateMatched = true;
+        text = text.replace(/\b(?:on\s+)?today\b/i, ' ');
+      } else if (/\bin\s+(\d+)\s*(day|week|month)s?\b/i.test(text)) {
+        const m = text.match(/\bin\s+(\d+)\s*(day|week|month)s?\b/i);
+        const n = Number(m[1]) || 1, u = m[2].toLowerCase();
+        dueDate = u === 'day' ? addDaysLocal(tStr, n) : (u === 'week' ? addDaysLocal(tStr, n * 7) : addMonthsLocal(tStr, n));
+        dateMatched = true;
+        text = text.replace(m[0], ' ');
+      } else if (/\bnext\s+week\b/i.test(text)) {
+        dueDate = addDaysLocal(tStr, 7); dateMatched = true;
+        text = text.replace(/\bnext\s+week\b/i, ' ');
+      } else if (/\bnext\s+month\b/i.test(text)) {
+        dueDate = addMonthsLocal(tStr, 1); dateMatched = true;
+        text = text.replace(/\bnext\s+month\b/i, ' ');
+      } else if (/\b(?:on\s+|next\s+)?(sunday|monday|tuesday|wednesday|thursday|friday|saturday|sun|mon|tue|wed|thu|fri|sat)\b/i.test(text)) {
+        const m = text.match(/\b(?:on\s+|next\s+)?(sunday|monday|tuesday|wednesday|thursday|friday|saturday|sun|mon|tue|wed|thu|fri|sat)\b/i);
+        const dow = dMap[m[1].slice(0, 3).toLowerCase()];
+        let diff = (dow - base.getDay() + 7) % 7;
+        if (diff === 0) diff = 7;
+        dueDate = addDaysLocal(tStr, diff); dateMatched = true;
+        text = text.replace(m[0], ' ');
+      } else if (/\b(?:on\s+)?(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?:\s+(\d{4}))?\b/i.test(text)) {
+        const m = text.match(/\b(?:on\s+)?(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?:\s+(\d{4}))?\b/i);
+        const day = Number(m[1]), mon = mMap[m[2].toLowerCase()];
+        let yr = m[3] ? Number(m[3]) : base.getFullYear();
+        let cand = new Date(yr, mon, day);
+        if (!m[3] && cand < base) cand = new Date(yr + 1, mon, day);
+        dueDate = `${cand.getFullYear()}-${String(cand.getMonth()+1).padStart(2,'0')}-${String(cand.getDate()).padStart(2,'0')}`;
+        dateMatched = true; text = text.replace(m[0], ' ');
+      } else if (/\b(?:on\s+)?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2})(?:st|nd|rd|th)?(?:\s+(\d{4}))?\b/i.test(text)) {
+        const m = text.match(/\b(?:on\s+)?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2})(?:st|nd|rd|th)?(?:\s+(\d{4}))?\b/i);
+        const mon = mMap[m[1].toLowerCase()], day = Number(m[2]);
+        let yr = m[3] ? Number(m[3]) : base.getFullYear();
+        let cand = new Date(yr, mon, day);
+        if (!m[3] && cand < base) cand = new Date(yr + 1, mon, day);
+        dueDate = `${cand.getFullYear()}-${String(cand.getMonth()+1).padStart(2,'0')}-${String(cand.getDate()).padStart(2,'0')}`;
+        dateMatched = true; text = text.replace(m[0], ' ');
       }
-      return list;
+
+      if (!dateMatched && quickDueOverride && quickDueOverride !== 'auto') {
+        if (quickDueOverride === 'today') dueDate = tStr;
+        else if (quickDueOverride === 'tomorrow') dueDate = addDaysLocal(tStr, 1);
+        else if (quickDueOverride === 'week') dueDate = addDaysLocal(tStr, 7);
+        else if (quickDueOverride === 'someday') dueDate = '';
+      }
+
+      let title = text.replace(/\s+/g, ' ').replace(/^[\s,.:;\-]+|[\s,.:;\-]+$/g, '').trim();
+      if (!title && urls.length) {
+        title = urls[0].includes('instagram.com') ? 'Watch saved Instagram Reel' : (urls[0].includes('youtu') ? 'Watch saved YouTube video' : 'Check saved link');
+      }
+      if (title) title = title.charAt(0).toUpperCase() + title.slice(1);
+
+      const low = (title + ' ' + urls.join(' ')).toLowerCase();
+      let category = 'Personal';
+      if (/(bill|card|icici|hdfc|bank|pay|stock|sip|invest|tax|money|salary|rent|gold|silver|finance)/.test(low)) category = 'Finance';
+      else if (/(gym|workout|run|swim|cardio|creatine|doctor|dentist|health|sleep|med|stretch|pushup|badminton)/.test(low)) category = 'Health';
+      else if (/(amex|work|job|cv|resume|linkedin|youtube|video|content|meeting|email|client|interview|apply)/.test(low)) category = 'Work';
+      else if (/(buy|order|amazon|flipkart|pollution|service|repair|passport|ticket|renew|plant)/.test(low)) category = 'Admin';
+      else if (/(goal|book|read|learn|trip|travel|dream|manifest)/.test(low)) category = 'Goals';
+
+      return { title, dueDate, recurrence, category, notes: urls.join('\n'), urlCount: urls.length, dateMatched };
     }
 
-    function reminderRowHtml(r) {
-      const isDone = remView === 'completed';
+    function paintCapturePreview() {
+      const box = $('capPreview');
+      if (!box) return;
+      if (!capText.trim()) { box.innerHTML = ''; return; }
+      const p = parseSmartInput(capText, capQuickDue);
+      const chips = [];
+      chips.push(`<span class="cap-badge blue">📅 ${esc(shortDueLabel(p.dueDate))}</span>`);
+      if (p.recurrence !== 'One-time') chips.push(`<span class="cap-badge">↻ ${esc(p.recurrence)}</span>`);
+      chips.push(`<span class="cap-badge amber">${esc(p.category)}</span>`);
+      if (p.urlCount) chips.push(`<span class="cap-badge blue">🔗 ${p.urlCount} link${p.urlCount>1?'s':''}</span>`);
+      box.innerHTML = chips.join('');
+    }
+
+    function reminderRowHtml(r, opts) {
+      const isDone = Boolean(opts && opts.isDone);
+      const showSnooze = Boolean(opts && opts.showSnooze && !isDone);
       const urls = extractUrls(r.notes);
       const plain = stripUrlsFromNotes(r.notes, urls);
-      const dueTxt = r.dueDate ? shortDueLabel(r.dueDate) : '';
+      const dueTxt = r.dueDate ? shortDueLabel(r.dueDate) : 'Someday';
       const isToday = Boolean(r.dueDate && todayData && r.dueDate === todayData.todayStr);
       const dueCls = r.overdue ? 'rem-due-over' : (isToday ? 'rem-due-tod' : '');
       const hasRep = Boolean(r.recurrence && r.recurrence !== 'One-time');
@@ -2687,86 +2886,314 @@
               ${linkChips}
               <div class="rem-meta-line">
                 ${r.category ? `<span class="rem-cat-lbl">${esc(r.category)}</span>` : ''}
-                ${isDone && r.lastCompleted ? `<span>Done ${esc(shortDueLabel(r.lastCompleted))}</span>` : (dueTxt ? `<span class="${dueCls}">${esc(dueTxt)}</span>` : '<span>Backlog</span>')}
+                ${isDone && r.lastCompleted ? `<span>Done ${esc(shortDueLabel(r.lastCompleted))}</span>` : `<span class="${dueCls}">${esc(dueTxt)}</span>`}
                 ${hasRep ? `<span class="rem-rep-tag ${r.overdue && !isDone?'over':''}">↻ ${esc(r.recurrence)}</span>` : ''}
               </div>
             </div>
           </div>
-          <span class="rem-caret">›</span>
+          <div class="rem-row-right">
+            ${showSnooze ? `<button type="button" class="rem-snz-btn" data-quick-snz="${esc(r.id)}" title="Snooze to Tomorrow">⏰ +1d</button>` : '<span class="rem-caret">›</span>'}
+          </div>
         </div>
       `;
     }
 
-    function buildScheduledGroupedHtml(list) {
-      if (!list.length) return '<div class="empty-row">No scheduled reminders match.</div>';
+    function buildFocusBodyHtml() {
+      ensureRemBuckets();
       const tStr = todayData.todayStr || todayIST();
-      const wkDate = (() => {
-        const p = tStr.split('-');
-        const d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
-        d.setDate(d.getDate() + 7);
-        return d.toISOString().slice(0, 10);
-      })();
+      const dueToday = todayData.reminders.filter(r => r.dueDate === tStr);
+      const overdue = todayData.reminders.filter(r => r.dueDate && r.dueDate < tStr);
+      const todos = todoList();
+
+      let html = `
+        <div class="section">
+          <div class="section-head">
+            <div class="section-title">Quick To-Dos</div>
+            <div class="day-toggle"><button id="tTod" class="${todoTarget==='today'?'active':''}">Today</button><button id="tTom" class="${todoTarget==='tomorrow'?'active':''}">Tomorrow</button></div>
+          </div>
+          <div class="card" id="todoCard">${todos.length ? todos.map(todoRowHtml).join('') : `<div class="empty-row">No to-dos for ${todoTarget}.</div>`}</div>
+          <div class="add-bar"><input id="todoIn" class="text-input" placeholder="Quick to-do for ${todoTarget}…" autocomplete="off" enterkeyhint="done" /><button class="btn btn-primary" id="todoAdd">Add</button></div>
+        </div>
+
+        <div class="section">
+          <div class="section-head">
+            <div class="section-title">Due Today (${dueToday.length})</div>
+          </div>
+          <div class="card">
+            ${dueToday.length ? dueToday.map(r => reminderRowHtml(r, { showSnooze: true })).join('') : '<div class="empty-row">Nothing else due today — smooth sailing.</div>'}
+          </div>
+        </div>
+      `;
+
+      if (overdue.length) {
+        html += `
+          <div class="section">
+            <div class="section-head">
+              <div class="section-title" style="color:var(--amber);">Needs Attention (${overdue.length})</div>
+              <div class="rescue-bar">
+                <button type="button" class="rescue-btn" id="rescueTodayBtn">Move → Today</button>
+                <button type="button" class="rescue-btn" id="rescueTomBtn">→ Tomorrow</button>
+              </div>
+            </div>
+            <div class="card">
+              ${overdue.map(r => reminderRowHtml(r, { showSnooze: true })).join('')}
+            </div>
+          </div>
+        `;
+      }
+      return html;
+    }
+
+    function buildUpcomingBodyHtml() {
+      ensureRemBuckets();
+      const tStr = todayData.todayStr || todayIST();
+      const tomStr = todayData.tomorrowStr || addDaysLocal(tStr, 1);
+      const wkStr = addDaysLocal(tStr, 7);
+      const moStr = addDaysLocal(tStr, 30);
+      const list = todayData.upcomingReminders.slice();
+
+      if (!list.length) return '<div class="card"><div class="empty-row">No upcoming reminders scheduled yet.</div></div>';
+
       const groups = [
-        { lbl: 'Overdue', items: list.filter(r => r.dueDate && r.dueDate < tStr) },
-        { lbl: 'Today', items: list.filter(r => r.dueDate === tStr) },
-        { lbl: 'Next 7 Days', items: list.filter(r => r.dueDate > tStr && r.dueDate <= wkDate) },
-        { lbl: 'Later', items: list.filter(r => r.dueDate > wkDate) }
+        { lbl: 'Tomorrow', items: list.filter(r => r.dueDate === tomStr) },
+        { lbl: 'This Week', items: list.filter(r => r.dueDate > tomStr && r.dueDate <= wkStr) },
+        { lbl: 'Next 30 Days', items: list.filter(r => r.dueDate > wkStr && r.dueDate <= moStr) },
+        { lbl: 'Later', items: list.filter(r => r.dueDate > moStr) }
       ].filter(g => g.items.length > 0);
-      return groups.map(g => `<div class="sub-kicker"><span>${esc(g.lbl)}</span><span>${g.items.length}</span></div>` + g.items.map(reminderRowHtml).join('')).join('');
+
+      return `<div class="card">${groups.map(g => `<div class="sub-kicker"><span>${esc(g.lbl)}</span><span>${g.items.length}</span></div>` + g.items.map(r => reminderRowHtml(r, {})).join('')).join('')}</div>`;
+    }
+
+    function buildLibraryBodyHtml() {
+      ensureRemBuckets();
+      const all = allActiveReminders();
+      const linkCount = all.filter(r => extractUrls(r.notes).length > 0).length;
+      const backCount = todayData.backlogReminders.length;
+      const doneCount = todayData.completedReminders.length;
+
+      const pills = [
+        { k: 'All',      l: 'All (' + all.length + ')' },
+        { k: 'Links',    l: '🔗 Links & Reels (' + linkCount + ')' },
+        { k: 'Someday',  l: '⏳ Someday (' + backCount + ')' },
+        { k: 'Personal', l: 'Personal' },
+        { k: 'Work',     l: 'Work' },
+        { k: 'Finance',  l: 'Finance' },
+        { k: 'Health',   l: 'Health' },
+        { k: 'Admin',    l: 'Admin' },
+        { k: 'Goals',    l: 'Goals' },
+        { k: 'Done',     l: '✓ Done (' + doneCount + ')' }
+      ];
+
+      let list = [];
+      if (libFilter === 'Done') list = todayData.completedReminders.slice();
+      else if (libFilter === 'Someday') list = todayData.backlogReminders.slice();
+      else if (libFilter === 'Links') list = all.filter(r => extractUrls(r.notes).length > 0);
+      else if (libFilter === 'All') list = all;
+      else list = all.filter(r => (r.category || 'Personal').toLowerCase() === libFilter.toLowerCase());
+
+      const q = remSearch.trim().toLowerCase();
+      if (q) {
+        list = list.filter(r => (r.title + ' ' + (r.notes || '') + ' ' + (r.category || '') + ' ' + (r.recurrence || '')).toLowerCase().includes(q));
+      }
+
+      return `
+        <div class="ar-search-wrap">
+          ${SEARCH_SVG}
+          <input id="arSearch" class="ar-search" placeholder="Search reminders, reels, notes…" autocomplete="off" value="${esc(remSearch)}" />
+          ${remSearch ? '<button type="button" class="ar-search-clr" id="arSearchClr" aria-label="Clear">×</button>' : ''}
+        </div>
+        <div class="ar-cats" id="arCats">
+          ${pills.map(p => `<button type="button" class="ar-cat ${libFilter===p.k?'active':''}" data-libf="${esc(p.k)}">${esc(p.l)}</button>`).join('')}
+        </div>
+        <div class="card" id="libCard">
+          ${list.length ? list.map(r => reminderRowHtml(r, { isDone: libFilter === 'Done' })).join('') : `<div class="empty-row">${q ? 'Nothing matches "' + esc(remSearch) + '".' : 'Nothing in this view yet.'}</div>`}
+        </div>
+      `;
+    }
+
+    function paintMomentum() {
+      ensureRemBuckets();
+      const todos = todayData.todos || [];
+      const todosDone = todos.filter(t => t.done).length;
+      const todosLeft = todos.filter(t => !t.done).length;
+      const remDone = Number(todayData.doneTodayCount || 0);
+      const remLeft = todayData.reminders.length;
+      const totalDone = todosDone + remDone;
+      const totalLeft = todosLeft + remLeft;
+      const denom = Math.max(totalDone + totalLeft, 1);
+      const pct = totalLeft === 0 ? 100 : Math.min(100, Math.round((totalDone / denom) * 100));
+
+      const card = $('momCard');
+      if (card) card.classList.toggle('clear', totalLeft === 0);
+      const tEl = $('momTitle'), nEl = $('momNums'), fEl = $('momFill');
+      if (tEl) tEl.textContent = totalLeft === 0 ? '✓ All clear for today' : (totalLeft + (totalLeft === 1 ? ' item' : ' items') + ' in focus today');
+      if (nEl) nEl.textContent = totalDone > 0 ? (totalDone + ' done today') : (todayData.upcomingReminders.length + ' upcoming');
+      if (fEl) fEl.style.width = Math.max(totalDone > 0 ? 8 : 0, pct) + '%';
+
+      const cF = $('ftCntFocus'), cU = $('ftCntUp'), cL = $('ftCntLib');
+      if (cF) cF.textContent = totalLeft;
+      if (cU) cU.textContent = todayData.upcomingReminders.length;
+      if (cL) cL.textContent = allActiveReminders().length;
+    }
+
+    function paintFocusBody(slideDir) {
+      const box = $('focusBody');
+      if (!box) return;
+      paintMomentum();
+      if (focusTab === 'focus') {
+        box.innerHTML = buildFocusBodyHtml();
+        wireFocusHandlers();
+      } else if (focusTab === 'upcoming') {
+        box.innerHTML = buildUpcomingBodyHtml();
+      } else {
+        box.innerHTML = buildLibraryBodyHtml();
+        wireLibraryHandlers();
+      }
+      if (slideDir) enterAnim(box, slideDir, 260);
+    }
+
+    function wireFocusHandlers() {
+      const setTarget = next => {
+        if (next === todoTarget) return;
+        feedback('tick');
+        todoTarget = next;
+        const t1 = $('tTod'), t2 = $('tTom'), inp = $('todoIn');
+        if (t1) t1.classList.toggle('active', next === 'today');
+        if (t2) t2.classList.toggle('active', next === 'tomorrow');
+        if (inp) inp.placeholder = 'Quick to-do for ' + next + '…';
+        paintTodos();
+        enterAnim($('todoCard'), next === 'tomorrow' ? 1 : -1, 240);
+      };
+      const t1 = $('tTod'), t2 = $('tTom'), addB = $('todoAdd'), inp = $('todoIn');
+      if (t1) t1.onclick = () => setTarget('today');
+      if (t2) t2.onclick = () => setTarget('tomorrow');
+      if (addB) { addB.onmousedown = e => e.preventDefault(); addB.onclick = addTodo; }
+      if (inp) inp.onkeydown = e => { if (e.key === 'Enter') addTodo(); };
+
+      const rt = $('rescueTodayBtn'), rtom = $('rescueTomBtn');
+      if (rt) rt.onclick = () => bulkRescueOverdue(todayData.todayStr, 'Moved all overdue to Today');
+      if (rtom) rtom.onclick = () => bulkRescueOverdue(todayData.tomorrowStr || addDaysLocal(todayData.todayStr, 1), 'Snoozed overdue to Tomorrow');
+    }
+
+    function wireLibraryHandlers() {
+      const box = $('focusBody');
+      if (!box) return;
+      box.querySelectorAll('[data-libf]').forEach(btn => btn.onclick = () => {
+        const next = btn.dataset.libf;
+        if (next === libFilter) return;
+        feedback('tick');
+        libFilter = next;
+        paintFocusBody(0);
+        enterAnim($('libCard'), 0, 200);
+      });
+      const inp = $('arSearch');
+      if (inp) {
+        let raf = false;
+        inp.oninput = e => {
+          remSearch = e.target.value;
+          if (raf) return;
+          raf = true;
+          requestAnimationFrame(() => {
+            raf = false;
+            const card = $('libCard');
+            if (!card) return;
+            const all = allActiveReminders();
+            let list = libFilter === 'Done' ? todayData.completedReminders.slice()
+              : (libFilter === 'Someday' ? todayData.backlogReminders.slice()
+              : (libFilter === 'Links' ? all.filter(r => extractUrls(r.notes).length > 0)
+              : (libFilter === 'All' ? all : all.filter(r => (r.category || 'Personal').toLowerCase() === libFilter.toLowerCase()))));
+            const q = remSearch.trim().toLowerCase();
+            if (q) list = list.filter(r => (r.title + ' ' + (r.notes || '') + ' ' + (r.category || '') + ' ' + (r.recurrence || '')).toLowerCase().includes(q));
+            card.innerHTML = list.length ? list.map(r => reminderRowHtml(r, { isDone: libFilter === 'Done' })).join('') : `<div class="empty-row">Nothing matches "${esc(remSearch)}".</div>`;
+          });
+        };
+      }
+      const clr = $('arSearchClr');
+      if (clr) clr.onclick = () => { feedback('tick'); remSearch = ''; paintFocusBody(0); };
     }
 
     function paintReminders() {
-      ensureRemBuckets();
-      const dueCnt = todayData.reminders.length;
-      const schedCnt = dueCnt + todayData.upcomingReminders.length;
-      const allCnt = schedCnt + todayData.backlogReminders.length;
-      const backCnt = todayData.backlogReminders.length;
-      const doneCnt = todayData.completedReminders.length;
-
-      const setTxt = (id, v) => { const el = $(id); if (el) el.textContent = v; };
-      setTxt('dueTag', dueCnt + ' due');
-      setTxt('arCntToday', dueCnt);
-      setTxt('arCntSched', schedCnt);
-      setTxt('arCntAll', allCnt);
-      setTxt('arCntBack', backCnt);
-      setTxt('arCntDone', doneCnt);
-
-      const meta = {
-        today:     { t: 'Today',     c: 'c-today' },
-        scheduled: { t: 'Scheduled', c: 'c-sched' },
-        all:       { t: 'All Reminders', c: 'c-all' },
-        backlog:   { t: 'Backlog',   c: 'c-back' },
-        completed: { t: 'Completed', c: 'c-done' }
-      }[remView] || { t: 'Today', c: 'c-today' };
-
-      const list = filteredReminders();
-      const titleEl = $('arListTitle');
-      if (titleEl) { titleEl.textContent = remCat !== 'All' && remView !== 'completed' ? (meta.t + ' · ' + remCat) : meta.t; titleEl.className = 'ar-list-title ' + meta.c; }
-      setTxt('arListSub', list.length + (list.length === 1 ? ' item' : ' items'));
-
-      const box = $('remCard');
-      if (!box) return;
-      if (!list.length) {
-        const msg = remSearch ? 'No reminders match "' + esc(remSearch) + '".' : (remView === 'today' ? 'All clear for today.' : (remView === 'completed' ? 'No completed one-time reminders yet.' : 'Nothing here yet.'));
-        box.innerHTML = `<div class="empty-row">${msg}</div>`;
-        return;
-      }
-      box.innerHTML = (remView === 'scheduled' && !remSearch)
-        ? buildScheduledGroupedHtml(list)
-        : list.map(reminderRowHtml).join('');
+      if (activeTab === 'tasks') paintFocusBody(0);
     }
 
-    function openReminderSheet(id) {
+    function openReminderSheet(id, editMode) {
       const found = findReminderAny(id);
       if (!found) return;
       const r = found.item;
       const isCompleted = found.key === 'completedReminders';
       const urls = extractUrls(r.notes);
       const plainNotes = stripUrlsFromNotes(r.notes, urls);
-      const isLong = plainNotes.length > 260;
 
+      if (editMode) {
+        if (!window._remEditDraft || window._remEditDraft.id !== r.id) {
+          window._remEditDraft = { id: r.id, title: r.title, dueDate: r.dueDate || '', recurrence: r.recurrence || 'One-time', category: r.category || 'Personal', notes: r.notes || '' };
+        }
+        const draft = window._remEditDraft;
+        const html = `
+          <div class="box-card">
+            <input id="edTitle" class="text-input" placeholder="Title…" value="${esc(draft.title)}" />
+            <div class="rem-form-row">
+              <input id="edDate" class="text-input" type="date" value="${esc(draft.dueDate)}" />
+              <button type="button" class="picker-btn" id="edRecBtn"><span>${esc(draft.recurrence)}</span>${CHEV_SVG}</button>
+            </div>
+            <button type="button" class="picker-btn" id="edCatBtn"><span>${esc(draft.category)}</span>${CHEV_SVG}</button>
+            <textarea id="edNotes" class="textarea-input" style="min-height:110px;" placeholder="Notes or links…">${esc(draft.notes)}</textarea>
+            <button type="button" class="btn btn-primary btn-full" id="edSave">Save Changes</button>
+          </div>
+          <button type="button" class="btn-danger btn-full" id="edDelete">Delete Reminder</button>
+        `;
+        openSheet({
+          title: 'Edit Reminder',
+          mode: 'remEdit',
+          size: 'large',
+          back: { label: '‹ Details', fn: () => { window._remEditDraft = null; openReminderSheet(id, false); } },
+          navDir: 1,
+          customHtml: html
+        });
+        $('edTitle').oninput = e => { draft.title = e.target.value; };
+        $('edDate').onchange = e => { draft.dueDate = e.target.value; };
+        $('edNotes').oninput = e => { draft.notes = e.target.value; };
+        $('edRecBtn').onclick = () => { feedback('tick'); openSheet({ title: 'Repeat', options: RECURRENCE_OPTIONS, value: draft.recurrence, back: { label: '‹ Edit', fn: () => openReminderSheet(id, true) }, onSelect: v => { draft.recurrence = v; openReminderSheet(id, true); } }); };
+        $('edCatBtn').onclick = () => { feedback('tick'); openSheet({ title: 'Category', options: CATEGORY_OPTIONS, value: draft.category, back: { label: '‹ Edit', fn: () => openReminderSheet(id, true) }, onSelect: v => { draft.category = v; openReminderSheet(id, true); } }); };
+        $('edSave').onclick = async () => {
+          const t = draft.title.trim();
+          if (!t) { showToast('Title cannot be empty'); return; }
+          const btn = $('edSave');
+          btn.disabled = true; btn.textContent = 'Saving…';
+          const res = await callApi({ appAction: 'updateReminder', initData: tg.initData, id: r.id, title: t, dueDate: draft.dueDate, recurrence: draft.recurrence, category: draft.category, notes: draft.notes.trim() });
+          if (res && res.ok) {
+            const cur = findReminderAny(r.id);
+            if (cur) cur.arr.splice(cur.idx, 1);
+            r.title = t; r.dueDate = draft.dueDate; r.recurrence = draft.recurrence; r.category = draft.category; r.notes = draft.notes.trim();
+            if (isCompleted) todayData.completedReminders.unshift(r);
+            else placeReminderInBucket(r);
+            window._remEditDraft = null; saveCache(); feedback('chime'); closeSheet(); showToast('Updated');
+            if (activeTab === 'tasks') paintFocusBody(0);
+          } else {
+            btn.disabled = false; btn.textContent = 'Save Changes';
+            showToast((res && res.error) || 'Could not update');
+          }
+        };
+        $('edDelete').onclick = async () => {
+          feedback('unpop');
+          const cur = findReminderAny(r.id);
+          if (cur) cur.arr.splice(cur.idx, 1);
+          saveCache(); closeSheet();
+          if (activeTab === 'tasks') paintFocusBody(0);
+          const res = await callApi({ appAction: 'deleteReminder', initData: tg.initData, id: r.id });
+          if (res && res.ok) showToast('Reminder deleted');
+          else {
+            placeReminderInBucket(r); saveCache();
+            if (activeTab === 'tasks') paintFocusBody(0);
+            showToast((res && res.error) || 'Could not delete');
+          }
+        };
+        return;
+      }
+
+      const isLong = plainNotes.length > 240;
       const metaTags = [
-        r.dueDate ? `<span class="stk-tag ${r.overdue && !isCompleted?'warn':''}">${r.overdue && !isCompleted ? 'Overdue · ' : ''}${esc(shortDueLabel(r.dueDate))}</span>` : '<span class="stk-tag">Backlog</span>',
+        r.dueDate ? `<span class="stk-tag ${r.overdue && !isCompleted?'warn':''}">${r.overdue && !isCompleted ? 'Overdue · ' : ''}${esc(shortDueLabel(r.dueDate))}</span>` : '<span class="stk-tag">Someday</span>',
         `<span class="stk-tag">${esc(r.recurrence || 'One-time')}</span>`,
         r.category ? `<span class="stk-tag">${esc(r.category)}</span>` : ''
       ].filter(Boolean).join('');
@@ -2779,10 +3206,6 @@
         ? `<div class="box-card"><div class="brief-kicker" style="margin:0;"><span>Attached ${urls.length === 1 ? 'Link' : 'Links'}</span></div><div class="rem-links-wrap">${urls.map(u => `<button type="button" class="rem-link-pill" data-ext-url="${esc(u)}">${esc(linkLabel(u))}</button>`).join('')}</div></div>`
         : '';
 
-      const emptyNote = (!plainNotes && !urls.length)
-        ? `<div class="rule-note" style="margin:0;">No notes or links attached to this reminder.</div>`
-        : '';
-
       const html = `
         <div class="box-card">
           <div class="rem-sheet-title">${esc(r.title)}</div>
@@ -2790,23 +3213,43 @@
         </div>
         ${linksCard}
         ${notesCard}
-        ${emptyNote}
+        <div class="box-card">
+          <div class="brief-kicker" style="margin:0;"><span>Follow Up / Reschedule</span></div>
+          <div class="snz-strip">
+            <button type="button" class="snz-chip" data-snz-d="0">Today</button>
+            <button type="button" class="snz-chip" data-snz-d="1">Tomorrow</button>
+            <button type="button" class="snz-chip" data-snz-d="3">+3 Days</button>
+            <label class="snz-chip"><span>📅 Pick</span><input type="date" id="remSheetDate" value="${esc(r.dueDate || todayData.todayStr)}" /></label>
+          </div>
+        </div>
         <div class="rem-sheet-actions">
-          <label class="rem-date-btn">
-            <span>📅 ${r.dueDate ? 'Reschedule' : 'Schedule'}</span>
-            <input type="date" id="remSheetDate" value="${esc(r.dueDate || todayData.todayStr)}" />
-          </label>
-          <button type="button" class="btn btn-primary" id="remSheetDone">${isCompleted ? 'Restore' : 'Mark Done'}</button>
+          <button type="button" class="btn-ghost" id="remSheetEdit">✎ Edit</button>
+          <button type="button" class="btn btn-primary" id="remSheetDone">${isCompleted ? 'Restore' : '✓ Mark Done'}</button>
         </div>
       `;
 
       openSheet({
-        title: (r.category || 'Reminder') + ' · Details',
+        title: (r.category || 'Reminder') + ' · Follow Up',
         mode: 'reminder',
         size: isLong ? 'large' : 'auto',
+        navDir: -1,
         customHtml: html
       });
 
+      LIST.querySelectorAll('[data-snz-d]').forEach(btn => btn.onclick = () => {
+        const d = Number(btn.dataset.snzD) || 0;
+        feedback('tick'); closeSheet();
+        snoozeReminderDays(r.id, d);
+      });
+      const dateInp = $('remSheetDate');
+      if (dateInp) dateInp.onchange = e => {
+        const newDue = e.target.value;
+        if (!newDue || newDue === r.dueDate) return;
+        feedback('tick'); closeSheet();
+        rescheduleReminder(r.id, newDue);
+      };
+      const editBtn = $('remSheetEdit');
+      if (editBtn) editBtn.onclick = () => { feedback('tick'); window._remEditDraft = null; openReminderSheet(r.id, true); };
       const doneBtn = $('remSheetDone');
       if (doneBtn) doneBtn.onclick = () => {
         closeSheet();
@@ -2814,15 +3257,84 @@
         if (isCompleted) restoreReminderById(r.id, rowEl);
         else completeReminderById(r.id, rowEl);
       };
+    }
 
-      const dateInp = $('remSheetDate');
-      if (dateInp) dateInp.onchange = (e) => {
-        const newDue = e.target.value;
-        if (!newDue || newDue === r.dueDate) return;
-        feedback('tick');
-        closeSheet();
-        rescheduleReminder(r.id, newDue);
+    function openAddDetailsSheet(keepDraft) {
+      if (!keepDraft) {
+        const parsed = capText.trim() ? parseSmartInput(capText, capQuickDue) : null;
+        if (parsed && parsed.title) {
+          remDraft = { title: parsed.title, dueDate: parsed.dueDate, recurrence: parsed.recurrence, category: parsed.category, notes: parsed.notes };
+        } else {
+          remDraft = { title: '', dueDate: capQuickDue === 'someday' ? '' : (capQuickDue === 'tomorrow' ? addDaysLocal(todayData.todayStr, 1) : (capQuickDue === 'week' ? addDaysLocal(todayData.todayStr, 7) : todayData.todayStr)), recurrence: 'One-time', category: 'Personal', notes: '' };
+        }
+      }
+      const html = `
+        <div class="box-card">
+          <input id="adTitle" class="text-input" placeholder="What do you want to remember?" value="${esc(remDraft.title)}" />
+          <div class="rem-form-row">
+            <input id="adDate" class="text-input" type="date" value="${esc(remDraft.dueDate)}" />
+            <button type="button" class="picker-btn" id="adRecBtn"><span>${esc(remDraft.recurrence)}</span>${CHEV_SVG}</button>
+          </div>
+          <button type="button" class="picker-btn" id="adCatBtn"><span>${esc(remDraft.category)}</span>${CHEV_SVG}</button>
+          <textarea id="adNotes" class="textarea-input" style="min-height:84px;" placeholder="Notes or link (Instagram, YouTube, web)…">${esc(remDraft.notes || '')}</textarea>
+          <button type="button" class="btn btn-primary btn-full" id="adSave">Save Reminder</button>
+        </div>
+      `;
+      openSheet({ title: 'New Reminder · Details', mode: 'addRem', size: 'auto', customHtml: html });
+      $('adTitle').oninput = e => { remDraft.title = e.target.value; };
+      $('adDate').onchange = e => { remDraft.dueDate = e.target.value; };
+      $('adNotes').oninput = e => { remDraft.notes = e.target.value; };
+      $('adRecBtn').onclick = () => { feedback('tick'); openSheet({ title: 'Repeat', options: RECURRENCE_OPTIONS, value: remDraft.recurrence, back: { label: '‹ New Reminder', fn: () => openAddDetailsSheet(true) }, onSelect: v => { remDraft.recurrence = v; openAddDetailsSheet(true); } }); };
+      $('adCatBtn').onclick = () => { feedback('tick'); openSheet({ title: 'Category', options: CATEGORY_OPTIONS, value: remDraft.category, back: { label: '‹ New Reminder', fn: () => openAddDetailsSheet(true) }, onSelect: v => { remDraft.category = v; openAddDetailsSheet(true); } }); };
+      $('adSave').onclick = async () => {
+        const title = remDraft.title.trim();
+        if (!title) { showToast('Add a title first'); return; }
+        const btn = $('adSave');
+        btn.disabled = true; btn.textContent = 'Saving…';
+        const res = await callApi({ appAction: 'addReminder', initData: tg.initData, title, dueDate: remDraft.dueDate || '', recurrence: remDraft.recurrence, category: remDraft.category, notes: (remDraft.notes || '').trim() });
+        if (res && res.ok) {
+          if (res.item) placeReminderInBucket(res.item);
+          capText = ''; remDraft = { title: '', dueDate: todayData.todayStr, recurrence: 'One-time', category: 'Personal', notes: '' };
+          saveCache(); feedback('chime'); closeSheet(); showToast('Reminder saved');
+          if (activeTab === 'tasks') refreshActiveTab();
+        } else {
+          btn.disabled = false; btn.textContent = 'Save Reminder';
+          showToast((res && res.error) || 'Could not save');
+        }
       };
+    }
+
+    async function submitQuickCapture() {
+      const inp = $('capInput'), raw = inp ? inp.value.trim() : capText.trim();
+      if (!raw) { openAddDetailsSheet(); return; }
+      const parsed = parseSmartInput(raw, capQuickDue);
+      if (!parsed.title) return;
+      const btn = $('capGoBtn');
+      if (btn && btn.disabled) return;
+      if (btn) btn.disabled = true;
+      feedback('pop');
+
+      const res = await callApi({
+        appAction: 'addReminder',
+        initData: tg.initData,
+        title: parsed.title,
+        dueDate: parsed.dueDate,
+        recurrence: parsed.recurrence,
+        category: parsed.category,
+        notes: parsed.notes
+      });
+      if (btn) btn.disabled = false;
+      if (res && res.ok) {
+        if (res.item) placeReminderInBucket(res.item);
+        capText = '';
+        if (inp) inp.value = '';
+        paintCapturePreview();
+        saveCache(); feedback('chime');
+        showToast('Saved · ' + shortDueLabel(parsed.dueDate) + (parsed.recurrence !== 'One-time' ? (' · ' + parsed.recurrence) : ''));
+        if (activeTab === 'tasks') paintFocusBody(0);
+      } else {
+        showToast((res && res.error) || 'Could not save — try again');
+      }
     }
 
     function placeReminderInBucket(item) {
@@ -2840,6 +3352,11 @@
       }
     }
 
+    function snoozeReminderDays(id, days) {
+      const target = addDaysLocal(todayData.todayStr || todayIST(), days);
+      rescheduleReminder(id, target);
+    }
+
     function rescheduleReminder(id, newDue) {
       const found = findReminderAny(id);
       if (!found) return;
@@ -2849,7 +3366,7 @@
       item.dueDate = newDue;
       placeReminderInBucket(item);
       saveCache();
-      if (activeTab === 'tasks') paintReminders();
+      if (activeTab === 'tasks') paintFocusBody(0);
       showToast('Moved to ' + shortDueLabel(newDue));
       const payload = { appAction: 'updateReminder', initData: tg.initData, id, dueDate: newDue };
       if (wasCompleted) payload.active = true;
@@ -2861,9 +3378,30 @@
         if (wasCompleted) todayData.completedReminders.unshift(item);
         else placeReminderInBucket(item);
         saveCache();
-        if (activeTab === 'tasks') paintReminders();
+        if (activeTab === 'tasks') paintFocusBody(0);
         showToast((res && res.error) || 'Could not reschedule — restored');
       });
+    }
+
+    async function bulkRescueOverdue(targetDate, msg) {
+      feedback('chime');
+      const tStr = todayData.todayStr || todayIST();
+      const overdue = todayData.reminders.filter(r => r.dueDate && r.dueDate < tStr);
+      if (!overdue.length) return;
+      overdue.forEach(r => {
+        const idx = todayData.reminders.indexOf(r);
+        if (idx !== -1) todayData.reminders.splice(idx, 1);
+        r.dueDate = targetDate;
+        placeReminderInBucket(r);
+      });
+      saveCache();
+      paintFocusBody(0);
+      showToast(msg);
+      const res = await callApi({ appAction: 'bulkMoveOverdue', initData: tg.initData, targetDate, includeToday: false });
+      if (!res || !res.ok) {
+        showToast((res && res.error) || 'Sync issue — tap ↻');
+        syncAll(false, false);
+      }
     }
 
     function restoreReminderById(id, rowEl) {
@@ -2873,15 +3411,15 @@
       feedback('pop');
       placeReminderInBucket(item);
       saveCache();
-      if (rowEl) collapseRow(rowEl, () => { rowEl.remove(); if (activeTab === 'tasks') paintReminders(); });
-      else if (activeTab === 'tasks') paintReminders();
+      if (rowEl) collapseRow(rowEl, () => { rowEl.remove(); if (activeTab === 'tasks') paintFocusBody(0); });
+      else if (activeTab === 'tasks') paintFocusBody(0);
       callApi({ appAction: 'restoreReminder', initData: tg.initData, id }).then(res => {
         if (res && res.ok) { showToast('Reminder restored'); return; }
         const cur = findReminderAny(id);
         if (cur) cur.arr.splice(cur.idx, 1);
         todayData.completedReminders.unshift(item);
         saveCache();
-        if (activeTab === 'tasks') paintReminders();
+        if (activeTab === 'tasks') paintFocusBody(0);
         showToast((res && res.error) || 'Could not restore');
       });
     }
@@ -2892,10 +3430,11 @@
       item.done = !item.done;
       rowEl.classList.toggle('checked', item.done);
       feedback(item.done ? 'pop' : 'unpop');
+      paintMomentum();
       saveCache();
       callApi({ appAction: 'toggleTodo', initData: tg.initData, id: item.id, done: item.done }).then(res => {
         if (res && res.ok) return;
-        item.done = !item.done; saveCache();
+        item.done = !item.done; saveCache(); paintMomentum();
         const el = activeTab === 'tasks' ? findRow('.todo-row', item.id) : null;
         if (el) el.classList.toggle('checked', item.done);
         showToast((res && res.error) || 'Could not sync — change undone');
@@ -2907,13 +3446,13 @@
       if (idx === -1 || arr[idx].pending) return;
       const item = arr[idx];
       arr.splice(idx, 1);
-      feedback('unpop'); saveCache();
+      feedback('unpop'); saveCache(); paintMomentum();
       const el = findRow('.todo-row', id);
       if (el) collapseRow(el, () => { el.remove(); if (!arr.length && activeTab === 'tasks') paintTodos(); });
       else paintTodos();
       callApi({ appAction: 'deleteTodo', initData: tg.initData, id }).then(res => {
         if (res && res.ok) return;
-        arr.splice(Math.min(idx, arr.length), 0, item); saveCache();
+        arr.splice(Math.min(idx, arr.length), 0, item); saveCache(); paintMomentum();
         if (activeTab === 'tasks') paintTodos();
         showToast((res && res.error) || 'Could not delete — restored');
       });
@@ -2927,7 +3466,7 @@
       arr.push(temp);
       inp.value = '';
       feedback('pop');
-      paintTodos();
+      paintTodos(); paintMomentum();
       const res = await callApi({ appAction: 'addTodo', initData: tg.initData, task: val, target });
       const i = arr.indexOf(temp);
       if (res && res.ok && res.item) { if (i !== -1) arr[i] = res.item; saveCache(); }
@@ -2937,12 +3476,12 @@
         if (again && !again.value) again.value = val;
         showToast((res && res.error) || 'Could not add — try again');
       }
-      if (activeTab === 'tasks') paintTodos();
+      if (activeTab === 'tasks') { paintTodos(); paintMomentum(); }
     }
 
     function completeReminder(rowEl) {
       if (!rowEl) return;
-      if (remView === 'completed') { restoreReminderById(rowEl.dataset.id, rowEl); return; }
+      if (focusTab === 'library' && libFilter === 'Done') { restoreReminderById(rowEl.dataset.id, rowEl); return; }
       if (rowEl.classList.contains('checked')) return;
       completeReminderById(rowEl.dataset.id, rowEl);
     }
@@ -2953,9 +3492,11 @@
       const { arr, idx, item } = found;
       if (rowEl) rowEl.classList.add('checked');
       feedback('chime');
-      arr.splice(idx, 1); saveCache();
-      if (rowEl) setTimeout(() => collapseRow(rowEl, () => { rowEl.remove(); if (activeTab === 'tasks') paintReminders(); }), 260);
-      else if (activeTab === 'tasks') paintReminders();
+      arr.splice(idx, 1);
+      todayData.doneTodayCount = Number(todayData.doneTodayCount || 0) + 1;
+      saveCache();
+      if (rowEl) setTimeout(() => collapseRow(rowEl, () => { rowEl.remove(); if (activeTab === 'tasks') paintFocusBody(0); }), 240);
+      else if (activeTab === 'tasks') paintFocusBody(0);
 
       callApi({ appAction: 'completeReminder', initData: tg.initData, id }).then(res => {
         if (res && res.ok) {
@@ -2967,196 +3508,101 @@
             todayData.completedReminders.unshift(item);
           }
           saveCache();
-          if (activeTab === 'tasks') paintReminders();
-          showToast(res.archived ? 'Completed' : 'Next: ' + shortDueLabel(res.nextDue));
+          if (activeTab === 'tasks') paintFocusBody(0);
+          showToast(res.archived ? 'Completed!' : 'Done · Next ' + shortDueLabel(res.nextDue));
           return;
         }
+        todayData.doneTodayCount = Math.max(0, Number(todayData.doneTodayCount || 1) - 1);
         arr.splice(Math.min(idx, arr.length), 0, item); saveCache();
-        if (activeTab === 'tasks') paintReminders();
+        if (activeTab === 'tasks') paintFocusBody(0);
         showToast((res && res.error) || 'Could not update — restored');
       });
-    }
-
-    async function saveReminder() {
-      const title = remDraft.title.trim();
-      if (!title) { showToast('Add a reminder title'); return; }
-      const btn = $('remSave');
-      if (!btn || btn.disabled) return;
-      btn.disabled = true; btn.textContent = 'Saving…';
-      const res = await callApi({
-        appAction: 'addReminder',
-        initData: tg.initData,
-        title,
-        dueDate: remDraft.dueDate || '',
-        recurrence: remDraft.recurrence,
-        category: remDraft.category,
-        notes: (remDraft.notes || '').trim()
-      });
-      if (res && res.ok) {
-        if (res.item) placeReminderInBucket(res.item);
-        remDraft = { title: '', dueDate: remView === 'backlog' ? '' : todayData.todayStr, recurrence: 'One-time', category: 'Personal', notes: '' };
-        showRemForm = false;
-        saveCache(); feedback('chime'); showToast('Reminder saved');
-        if (activeTab === 'tasks') refreshActiveTab();
-      } else {
-        const b = $('remSave');
-        if (b) { b.disabled = false; b.textContent = 'Save Reminder'; }
-        showToast((res && res.error) || 'Could not save — try again');
-      }
     }
 
     function renderTasks() {
       todayData.todos = todayData.todos || [];
       todayData.tomorrowTodos = todayData.tomorrowTodos || [];
       ensureRemBuckets();
-      if (remDraft.dueDate === '' && remView !== 'backlog' && !showRemForm) remDraft.dueDate = todayData.todayStr;
-
-      const dueCnt = todayData.reminders.length;
-      const schedCnt = dueCnt + todayData.upcomingReminders.length;
-      const allCnt = schedCnt + todayData.backlogReminders.length;
-      const backCnt = todayData.backlogReminders.length;
-      const doneCnt = todayData.completedReminders.length;
-
-      const cats = ['All', 'Personal', 'Work', 'Finance', 'Health', 'Admin', 'Goals'];
-      const ICO_CAL = '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
-      const ICO_SCH = '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18M8 14h3M8 17h6"/></svg>';
-      const ICO_ALL = '<svg viewBox="0 0 24 24"><path d="M4 13V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7"/><path d="M4 13h4l2 3h4l2-3h4v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-5z"/></svg>';
-      const ICO_BCK = '<svg viewBox="0 0 24 24"><path d="M6 4h12a1 1 0 0 1 1 1v16l-7-4-7 4V5a1 1 0 0 1 1-1z"/></svg>';
+      const fIdx = focusTab === 'upcoming' ? 1 : (focusTab === 'library' ? 2 : 0);
 
       PAGE.innerHTML = `
-        <header><div class="head-left"><h1>Tasks &amp; Reminders</h1>${syncHtml()}</div><span class="tag-pill" id="dueTag">${dueCnt} due</span></header>
+        <header>
+          <div class="head-left"><h1>Focus &amp; Reminders</h1>${syncHtml()}</div>
+          <button type="button" class="nudge-pill" id="nudgeNowBtn">🔔 Send to Chat</button>
+        </header>
 
-        <div class="section">
-          <div class="section-head"><div class="section-title">Quick To-Dos</div><div class="day-toggle"><button id="tTod" class="${todoTarget==='today'?'active':''}">Today</button><button id="tTom" class="${todoTarget==='tomorrow'?'active':''}">Tomorrow</button></div></div>
-          <div class="card" id="todoCard"></div>
-          <div class="add-bar"><input id="todoIn" class="text-input" placeholder="Add to-do for ${todoTarget}…" autocomplete="off" enterkeyhint="done" /><button class="btn btn-primary" id="todoAdd">Add</button></div>
+        <div class="mom-card" id="momCard">
+          <div class="mom-top">
+            <div class="mom-title" id="momTitle">Focus today</div>
+            <div class="mom-nums" id="momNums"></div>
+          </div>
+          <div class="mom-track"><div class="mom-fill" id="momFill" style="width:0%;"></div></div>
         </div>
 
-        <div class="section">
-          <div class="section-head"><div class="section-title">Reminders</div><button class="mini-link" id="remToggle">${showRemForm?'Cancel':'+ New Reminder'}</button></div>
-
-          <div class="slot ${showRemForm?'open':''}" id="remSlot" style="margin-bottom:${showRemForm?'10px':'0'};"><div class="slot-in">
-            <div class="box-card rem-form" style="margin-top:0;margin-bottom:10px;">
-              <input id="remTitle" class="text-input" placeholder="Reminder title…" autocomplete="off" value="${esc(remDraft.title)}" />
-              <div class="rem-form-row"><input id="remDate" class="text-input" type="date" value="${esc(remDraft.dueDate)}" /><button type="button" class="picker-btn" id="remRecBtn"><span>${esc(remDraft.recurrence)}</span>${CHEV_SVG}</button></div>
-              <button type="button" class="picker-btn" id="remCatBtn"><span>${esc(remDraft.category)}</span>${CHEV_SVG}</button>
-              <textarea id="remNotes" class="textarea-input" style="min-height:68px;" placeholder="Notes or link (optional)…">${esc(remDraft.notes || '')}</textarea>
-              <button class="btn btn-primary btn-full" id="remSave">Save Reminder</button>
-            </div>
-          </div></div>
-
-          <div class="ar-grid">
-            <button type="button" class="ar-tile t-today ${remView==='today'?'active':''}" data-rv="today">
-              <div class="ar-top"><span class="ar-ico c-blue">${ICO_CAL}</span><span class="ar-cnt" id="arCntToday">${dueCnt}</span></div>
-              <div class="ar-lbl">Today</div>
-            </button>
-            <button type="button" class="ar-tile t-sched ${remView==='scheduled'?'active':''}" data-rv="scheduled">
-              <div class="ar-top"><span class="ar-ico c-coral">${ICO_SCH}</span><span class="ar-cnt" id="arCntSched">${schedCnt}</span></div>
-              <div class="ar-lbl">Scheduled</div>
-            </button>
-            <button type="button" class="ar-tile t-all ${remView==='all'?'active':''}" data-rv="all">
-              <div class="ar-top"><span class="ar-ico c-slate">${ICO_ALL}</span><span class="ar-cnt" id="arCntAll">${allCnt}</span></div>
-              <div class="ar-lbl">All</div>
-            </button>
-            <button type="button" class="ar-tile t-back ${remView==='backlog'?'active':''}" data-rv="backlog">
-              <div class="ar-top"><span class="ar-ico c-amber">${ICO_BCK}</span><span class="ar-cnt" id="arCntBack">${backCnt}</span></div>
-              <div class="ar-lbl">Backlog</div>
-            </button>
+        <div class="cap-card">
+          <div class="cap-row">
+            <input id="capInput" class="cap-input" placeholder="Remind me… e.g. Pay bill tomorrow monthly" autocomplete="off" enterkeyhint="done" value="${esc(capText)}" />
+            <button type="button" class="cap-go" id="capGoBtn" aria-label="Save reminder">+</button>
           </div>
-
-          <div class="ar-search-wrap">
-            ${SEARCH_SVG}
-            <input id="arSearch" class="ar-search" placeholder="Search reminders, notes, links…" autocomplete="off" value="${esc(remSearch)}" />
-            ${remSearch ? '<button type="button" class="ar-search-clr" id="arSearchClr" aria-label="Clear">×</button>' : ''}
+          <div class="cap-preview" id="capPreview"></div>
+          <div class="cap-chips" id="capChips">
+            <button type="button" class="cap-chip ${capQuickDue==='today'||capQuickDue==='auto'?'active':''}" data-qd="today">Today</button>
+            <button type="button" class="cap-chip ${capQuickDue==='tomorrow'?'active':''}" data-qd="tomorrow">Tomorrow</button>
+            <button type="button" class="cap-chip ${capQuickDue==='week'?'active':''}" data-qd="week">Next Week</button>
+            <button type="button" class="cap-chip ${capQuickDue==='someday'?'active':''}" data-qd="someday">Someday</button>
+            <button type="button" class="cap-chip more" id="capDetailsBtn">⚙ Details</button>
           </div>
-
-          <div class="ar-cats" id="arCats">
-            ${cats.map(c => `<button type="button" class="ar-cat ${remView!=='completed' && remCat===c?'active':''}" data-rcat="${esc(c)}">${esc(c === 'All' ? 'All Lists' : c)}</button>`).join('')}
-            <button type="button" class="ar-cat ${remView==='completed'?'active':''}" data-rv="completed">✓ Done (<span id="arCntDone">${doneCnt}</span>)</button>
-          </div>
-
-          <div class="ar-list-head">
-            <div class="ar-list-title c-today" id="arListTitle">Today</div>
-            <div class="ar-list-sub" id="arListSub"></div>
-          </div>
-
-          <div class="card" id="remCard"></div>
         </div>
+
+        <div class="f-tabs" id="focusTabBar" style="--fidx:${fIdx};">
+          <div class="seg-thumb" aria-hidden="true"></div>
+          <button type="button" class="f-tab ${focusTab==='focus'?'active':''}" data-ft="focus">Focus (<span id="ftCntFocus">0</span>)</button>
+          <button type="button" class="f-tab ${focusTab==='upcoming'?'active':''}" data-ft="upcoming">Upcoming (<span id="ftCntUp">0</span>)</button>
+          <button type="button" class="f-tab ${focusTab==='library'?'active':''}" data-ft="library">Library (<span id="ftCntLib">0</span>)</button>
+        </div>
+
+        <div id="focusBody"></div>
       `;
-      paintTodos();
-      paintReminders();
 
-      const setTarget = next => {
-        if (next === todoTarget) return;
-        feedback('tick');
-        todoTarget = next;
-        $('tTod').classList.toggle('active', next === 'today');
-        $('tTom').classList.toggle('active', next === 'tomorrow');
-        $('todoIn').placeholder = 'Add to-do for ' + next + '…';
-        paintTodos();
-        enterAnim($('todoCard'), next === 'tomorrow' ? 1 : -1, 260);
+      paintCapturePreview();
+      paintFocusBody(0);
+
+      $('nudgeNowBtn').onclick = async () => {
+        const btn = $('nudgeNowBtn');
+        if (btn.disabled) return;
+        btn.disabled = true; feedback('tick');
+        showToast('Sending interactive cards to chat…');
+        const res = await callApi({ appAction: 'sendNudgeNow', initData: tg.initData });
+        btn.disabled = false;
+        if (res && res.ok) { feedback('chime'); showToast('Sent to Telegram chat!'); }
+        else showToast((res && res.error) || 'Could not send nudge');
       };
-      $('tTod').onclick = () => setTarget('today');
-      $('tTom').onclick = () => setTarget('tomorrow');
-      $('todoAdd').onmousedown = e => e.preventDefault();
-      $('todoAdd').onclick = addTodo;
-      $('todoIn').onkeydown = e => { if (e.key === 'Enter') addTodo(); };
 
-      PAGE.querySelectorAll('[data-rv]').forEach(btn => btn.onclick = () => {
-        const next = btn.dataset.rv;
-        if (next === remView) return;
+      $('capInput').oninput = e => { capText = e.target.value; paintCapturePreview(); };
+      $('capInput').onkeydown = e => { if (e.key === 'Enter') submitQuickCapture(); };
+      $('capGoBtn').onclick = submitQuickCapture;
+      $('capDetailsBtn').onclick = () => { feedback('pop'); openAddDetailsSheet(); };
+      $('capChips').querySelectorAll('[data-qd]').forEach(btn => btn.onclick = () => {
         feedback('tick');
-        remView = next;
-        PAGE.querySelectorAll('.ar-tile').forEach(t => t.classList.toggle('active', t.dataset.rv === remView));
-        PAGE.querySelectorAll('#arCats .ar-cat').forEach(c => {
-          if (c.dataset.rv === 'completed') c.classList.toggle('active', remView === 'completed');
-          else c.classList.toggle('active', remView !== 'completed' && c.dataset.rcat === remCat);
-        });
-        paintReminders();
-        enterAnim($('remCard'), 0, 220);
+        capQuickDue = btn.dataset.qd;
+        $('capChips').querySelectorAll('[data-qd]').forEach(b => b.classList.toggle('active', b.dataset.qd === capQuickDue));
+        paintCapturePreview();
       });
 
-      PAGE.querySelectorAll('[data-rcat]').forEach(btn => btn.onclick = () => {
-        const next = btn.dataset.rcat;
+      const FT_ORDER = ['focus', 'upcoming', 'library'];
+      PAGE.querySelectorAll('.f-tab').forEach(btn => btn.onclick = () => {
+        const next = btn.dataset.ft;
+        if (next === focusTab) return;
+        const prevIdx = FT_ORDER.indexOf(focusTab), nextIdx = FT_ORDER.indexOf(next);
+        focusTab = next;
         feedback('tick');
-        if (remView === 'completed') {
-          remView = 'all';
-          PAGE.querySelectorAll('.ar-tile').forEach(t => t.classList.toggle('active', t.dataset.rv === remView));
+        const bar = $('focusTabBar');
+        if (bar) {
+          bar.style.setProperty('--fidx', nextIdx);
+          bar.querySelectorAll('.f-tab').forEach(t => t.classList.toggle('active', t.dataset.ft === focusTab));
         }
-        remCat = next;
-        PAGE.querySelectorAll('#arCats .ar-cat').forEach(c => {
-          if (c.dataset.rv === 'completed') c.classList.remove('active');
-          else c.classList.toggle('active', c.dataset.rcat === remCat);
-        });
-        paintReminders();
-        enterAnim($('remCard'), 0, 200);
+        paintFocusBody(nextIdx > prevIdx ? 1 : -1);
       });
-
-      let srchRaf = false;
-      $('arSearch').oninput = e => {
-        remSearch = e.target.value;
-        if (srchRaf) return;
-        srchRaf = true;
-        requestAnimationFrame(() => { srchRaf = false; paintReminders(); });
-      };
-      const clr = $('arSearchClr');
-      if (clr) clr.onclick = () => { feedback('tick'); remSearch = ''; $('arSearch').value = ''; clr.remove(); paintReminders(); };
-
-      $('remToggle').onclick = () => {
-        feedback('tick');
-        showRemForm = !showRemForm;
-        if (showRemForm && remView === 'backlog') { remDraft.dueDate = ''; if ($('remDate')) $('remDate').value = ''; }
-        else if (showRemForm && !remDraft.dueDate) { remDraft.dueDate = todayData.todayStr; if ($('remDate')) $('remDate').value = todayData.todayStr; }
-        $('remSlot').classList.toggle('open', showRemForm);
-        $('remToggle').textContent = showRemForm ? 'Cancel' : '+ New Reminder';
-      };
-      $('remTitle').oninput = e => { remDraft.title = e.target.value; };
-      $('remDate').onchange = e => { remDraft.dueDate = e.target.value; };
-      $('remNotes').oninput = e => { remDraft.notes = e.target.value; };
-      const setLabel = (btnId, v) => { const s = document.querySelector('#' + btnId + ' span'); if (s) s.textContent = v; };
-      $('remRecBtn').onclick = () => { feedback('tick'); openSheet({ title: 'Repeat', options: RECURRENCE_OPTIONS, value: remDraft.recurrence, onSelect: v => { remDraft.recurrence = v; setLabel('remRecBtn', v); } }); };
-      $('remCatBtn').onclick = () => { feedback('tick'); openSheet({ title: 'Category', options: CATEGORY_OPTIONS, value: remDraft.category, onSelect: v => { remDraft.category = v; setLabel('remCatBtn', v); } }); };
-      $('remSave').onclick = saveReminder;
     }
 
     // ==================== 3. CHECK-IN ====================
@@ -3269,7 +3715,7 @@
       html += `</div></div>`;
 
       html += `<div class="section"><div class="section-head"><div class="section-title">Month &amp; Quarter Reflections</div><div class="day-toggle"><button id="rmM" class="${reflMode==='monthly'?'active':''}">Monthly</button><button id="rmQ" class="${reflMode==='quarterly'?'active':''}">Quarterly</button></div></div><div class="box-card"><button type="button" class="picker-btn" id="rpBtn"><span>${esc(pOpt.label)}</span>${CHEV_SVG}</button><div class="rating-row">${[1,2,3,4,5].map(n=>`<button class="rate-btn rf-r ${reflDraft.rating===n?'active':''}" data-r="${n}">${n}</button>`).join('')}</div><input id="rfW" class="text-input" placeholder="Biggest win…" value="${esc(reflDraft.win)}" /><input id="rfL" class="text-input" placeholder="What didn't work / lesson…" value="${esc(reflDraft.lesson)}" /><input id="rfF" class="text-input" placeholder="Next focus…" value="${esc(reflDraft.focus)}" /><textarea id="rfB" class="textarea-input" placeholder="Open reflection…">${esc(reflDraft.body)}</textarea><button class="btn btn-primary btn-full" id="rfSave">Save Reflection</button></div></div>`;
-      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Layered glass clicks, pops &amp; swipes</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div></div><div class="version-foot">2027 OS · Liquid Glass · v16.3</div></div>`;
+      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Layered glass clicks, pops &amp; swipes</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div></div><div class="version-foot">2027 OS · Liquid Glass · v17.0</div></div>`;
       PAGE.innerHTML = html;
 
       const setMode = mode => {
