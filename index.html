@@ -925,10 +925,15 @@
     function saveCache() { lsSet(CACHE_KEY, JSON.stringify({ today: todayData, stocks: stocksData, checkin: checkinData, status: statusData, review: reviewData, reflections: reflectionsData })); }
     function readCache() { try { return JSON.parse(lsGet(CACHE_KEY) || 'null'); } catch (e) { return null; } }
 
+    // Exact YYYY-MM-DD in Asia/Kolkata (UTC+05:30, no DST) — matches Apps Script getTodayStr()
+    function todayIST() {
+      return new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
+    }
+
     // Never throws: a dropped connection comes back as { ok:false } so every caller can recover its UI.
     async function callApi(payload) {
       try {
-        const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        const r = await fetch(API_URL, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
         return await r.json();
       } catch (e) {
         return { ok: false, error: 'Network error — check your connection' };
@@ -1117,6 +1122,15 @@
       VIEW.style.transform = ''; VIEW.style.transformOrigin = ''; VIEW.style.willChange = '';
       STICKY.innerHTML = ''; LIST.innerHTML = ''; LIST.style.paddingBottom = ''; $('sheetBackSlot').innerHTML = '';
       renderedSheetItems = []; rowToken++;
+      if (pendingRefresh) {
+        pendingRefresh = false;
+        whenCalm(() => {
+          if (activeTab === 'checkin' && checkinDirty) return;
+          const ae = document.activeElement;
+          if (ae && PAGE.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) return;
+          refreshActiveTab();
+        });
+      }
     }
 
     function setupSheet() {
@@ -1401,6 +1415,69 @@
       switchTab(activeTab, 0);
     }
 
+    let syncingAll = false, syncSeq = 0, lastSyncedAt = 0, pendingRefresh = false;
+
+    function hydrateFromCache(cached) {
+      todayData = cached.today; stocksData = cached.stocks; checkinData = cached.checkin;
+      statusData = cached.status; reviewData = cached.review; reflectionsData = cached.reflections || { entries: {} };
+      checkinByDate[checkinData.dateStr] = checkinData;
+      initRefl();
+    }
+
+    // Unified full sync used on cold boot, foreground resume, and manual ↻ refresh.
+    async function syncAll(forceStocks, manual) {
+      if (!manual && syncingAll) return false;
+      const mySeq = ++syncSeq;
+      syncingAll = true;
+      const shown = SHELL.style.display !== 'none';
+      if (shown) setSyncState('syncing');
+      const before = shown ? JSON.stringify(tabData(activeTab)) : '';
+
+      const res = await callApi({
+        appAction: 'bootAll',
+        initData: tg.initData,
+        date: params.get('date') || '',
+        isTest: params.get('test') === '1',
+        forceStocks: Boolean(forceStocks)
+      });
+      if (mySeq !== syncSeq) return false;
+      syncingAll = false;
+
+      if (!res || !res.ok) {
+        if (shown) setSyncState('off');
+        if (manual) showToast((res && res.error) || 'Refresh failed — try again');
+        return false;
+      }
+
+      const dateChanged = Boolean(todayData && res.today && todayData.todayStr !== res.today.todayStr);
+      todayData = res.today; stocksData = res.stocks; statusData = res.status; reviewData = res.review; reflectionsData = res.reflections || { entries: {} };
+      if (forceStocks || dateChanged) newsArticles = null;
+      if (!checkinDirty || !checkinData) checkinData = res.checkin;
+      checkinByDate[res.checkin.dateStr] = res.checkin;
+      if (!reflTouched) initRefl();
+      lastSyncedAt = Date.now();
+      saveCache();
+      setSyncState('done');
+
+      if (!shown) { showShell(); return true; }
+      if (manual) {
+        pendingRefresh = false;
+        refreshActiveTab();
+        return true;
+      }
+      if (!dateChanged && JSON.stringify(tabData(activeTab)) === before) return true;
+      if (sheet.state !== 'closed') { pendingRefresh = true; return true; }
+      // Fresh data arrived behind an already-visible screen: redraw quietly, in place, once touch/scroll settles.
+      whenCalm(() => {
+        if (sheet.state !== 'closed') { pendingRefresh = true; return; }
+        if (activeTab === 'checkin' && checkinDirty) return;
+        const ae = document.activeElement;
+        if (ae && PAGE.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) return;      // never redraw under the keyboard
+        refreshActiveTab();
+      });
+      return true;
+    }
+
     async function boot() {
       if (!tg || !tg.initData) { $('boot').innerHTML = '<div class="center-box">Open from Telegram bot.</div>'; return; }
 
@@ -1419,42 +1496,39 @@
       setupSheet();
       setupGestures();
 
+      // Auto-sync when returning to a suspended Telegram Mini App after > 2 min or across midnight IST
+      const checkResumeSync = () => {
+        if (SHELL.style.display === 'none') return;
+        const staleDay = Boolean(todayData && todayData.todayStr !== todayIST());
+        if (staleDay || (Date.now() - lastSyncedAt > 120000)) syncAll(false, false);
+      };
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkResumeSync(); });
+      window.addEventListener('pageshow', e => { if (e.persisted) checkResumeSync(); });
+      try { if (tg && tg.onEvent) tg.onEvent('activated', checkResumeSync); } catch (e) {}
+
       // Give the typeface a brief head start so the first paint is already in the right font.
       await Promise.race([applyFont(currentFontId), sleep(500)]);
 
-      let shown = false;
       const cached = readCache();
-      if (cached && cached.today && cached.checkin && cached.review) {
-        todayData = cached.today; stocksData = cached.stocks; checkinData = cached.checkin;
-        statusData = cached.status; reviewData = cached.review; reflectionsData = cached.reflections || { entries: {} };
-        checkinByDate[checkinData.dateStr] = checkinData; initRefl();
-        showShell(); shown = true;
+      const hasValidCache = Boolean(cached && cached.today && cached.checkin && cached.review);
+      const isTodayCache = hasValidCache && cached.today.todayStr === todayIST();
+
+      // Only paint cache immediately if it's from today — never flash yesterday's WOTD/Quote/Date on a new morning.
+      if (isTodayCache) {
+        hydrateFromCache(cached);
+        showShell();
       }
 
-      const res = await callApi({ appAction: 'bootAll', initData: tg.initData, date: params.get('date') || '', isTest: params.get('test') === '1' });
-      if (!res || !res.ok) {
-        if (shown) setSyncState('off');
-        else $('boot').innerHTML = '<div class="center-box">' + esc((res && res.error) || 'Could not load. Close and reopen the app.') + '</div>';
-        return;
+      const ok = await syncAll(false, false);
+      if (!ok && SHELL.style.display === 'none') {
+        if (hasValidCache) {
+          hydrateFromCache(cached);
+          setSyncState('off');
+          showShell();
+        } else {
+          $('boot').innerHTML = '<div class="center-box">Could not load. Close and reopen the app.</div>';
+        }
       }
-
-      const before = shown ? JSON.stringify(tabData(activeTab)) : '';
-      todayData = res.today; stocksData = res.stocks; statusData = res.status; reviewData = res.review; reflectionsData = res.reflections || { entries: {} };
-      if (!checkinDirty || !checkinData) checkinData = res.checkin;
-      checkinByDate[res.checkin.dateStr] = res.checkin;
-      if (!reflTouched) initRefl();
-      saveCache();
-      setSyncState('done');
-
-      if (!shown) { showShell(); return; }
-      // Fresh data arrived behind an already-visible screen: redraw quietly, in place, and only if something changed.
-      whenCalm(() => {
-        if (activeTab === 'checkin' && checkinDirty) return;
-        const ae = document.activeElement;
-        if (ae && PAGE.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) return;      // never redraw under the keyboard
-        if (JSON.stringify(tabData(activeTab)) === before) return;
-        refreshActiveTab();
-      });
     }
 
     function initRefl() {
@@ -2188,16 +2262,10 @@
       feedback('tick');
       const spin = on => { const b = $('refreshSwBtn'); if (b) b.classList.toggle('spin', on); };
       spin(true);
-      const res = await callApi({ appAction: 'refreshStocks', initData: tg.initData });
+      const ok = await syncAll(true, true);
       swRefreshing = false;
-      if (res && res.ok && res.stocks) {
-        stocksData = res.stocks; newsArticles = null; saveCache();
-        feedback('chime'); showToast('StockWatch refreshed');
-        if (activeTab === 'today') refreshActiveTab();
-      } else {
-        spin(false);
-        showToast((res && res.error) || 'Refresh failed — try again');
-      }
+      spin(false);
+      if (ok) { feedback('chime'); showToast('2027 OS refreshed'); }
     }
 
     function renderToday() {
@@ -2209,7 +2277,7 @@
         <header>
           <div class="head-left"><h1>${esc(todayData.prettyDate)}</h1>${syncHtml()}</div>
           <div class="head-actions">
-            <button class="icon-btn ${swRefreshing?'spin':''}" id="refreshSwBtn" title="Refresh StockWatch" aria-label="Refresh StockWatch">↻</button>
+            <button class="icon-btn ${swRefreshing?'spin':''}" id="refreshSwBtn" title="Refresh 2027 OS" aria-label="Refresh 2027 OS">↻</button>
             <span class="tag-pill">Morning OS</span>
           </div>
         </header>
@@ -2622,7 +2690,7 @@
       html += `</div></div>`;
 
       html += `<div class="section"><div class="section-head"><div class="section-title">Month &amp; Quarter Reflections</div><div class="day-toggle"><button id="rmM" class="${reflMode==='monthly'?'active':''}">Monthly</button><button id="rmQ" class="${reflMode==='quarterly'?'active':''}">Quarterly</button></div></div><div class="box-card"><button type="button" class="picker-btn" id="rpBtn"><span>${esc(pOpt.label)}</span>${CHEV_SVG}</button><div class="rating-row">${[1,2,3,4,5].map(n=>`<button class="rate-btn rf-r ${reflDraft.rating===n?'active':''}" data-r="${n}">${n}</button>`).join('')}</div><input id="rfW" class="text-input" placeholder="Biggest win…" value="${esc(reflDraft.win)}" /><input id="rfL" class="text-input" placeholder="What didn't work / lesson…" value="${esc(reflDraft.lesson)}" /><input id="rfF" class="text-input" placeholder="Next focus…" value="${esc(reflDraft.focus)}" /><textarea id="rfB" class="textarea-input" placeholder="Open reflection…">${esc(reflDraft.body)}</textarea><button class="btn btn-primary btn-full" id="rfSave">Save Reflection</button></div></div>`;
-      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Layered glass clicks, pops &amp; swipes</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div></div><div class="version-foot">2027 OS · Liquid Glass · v16.0</div></div>`;
+      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Layered glass clicks, pops &amp; swipes</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div></div><div class="version-foot">2027 OS · Liquid Glass · v16.1</div></div>`;
       PAGE.innerHTML = html;
 
       const setMode = mode => {
