@@ -228,6 +228,40 @@
     .dma-inline.norm { background: rgba(255,255,255,.07); color: var(--muted); }
     .txt-up { color: var(--green); } .txt-down { color: var(--rose); } .txt-blue { color: var(--accent-text); } .txt-amber { color: var(--amber); }
 
+    /* Swipeable Global Market Index Card (v17.1) */
+    .idx-swipe-tile {
+      position: relative; display: flex; flex-direction: column; justify-content: space-between;
+      touch-action: pan-y; user-select: none; overflow: hidden;
+      transition: transform 0.24s var(--ios-spring), border-color 0.28s ease, background 0.28s ease;
+    }
+    .idx-inner { will-change: transform, opacity; }
+    .idx-dots {
+      display: flex; align-items: center; gap: 4px; margin-top: 8px; padding-top: 1px;
+    }
+    .idx-dot {
+      height: 3.5px; width: 4px; border-radius: 99px;
+      background: rgba(255, 255, 255, 0.22);
+      transition: width 0.3s var(--ios-spring), background 0.25s ease;
+    }
+    .idx-dot.active { width: 14px; background: rgba(255, 255, 255, 0.88); }
+    .idx-pill-strip {
+      display: flex; gap: 6px; overflow-x: auto; padding: 0 0 9px;
+      scrollbar-width: none; -ms-overflow-style: none;
+    }
+    .idx-pill-strip::-webkit-scrollbar { display: none; }
+    .idx-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      border: 1px solid var(--glass-border); background: rgba(255,255,255,0.045);
+      color: var(--muted); border-radius: 999px; padding: 5px 11px;
+      font-family: inherit; font-size: 11.5px; font-weight: 600;
+      white-space: nowrap; flex-shrink: 0; cursor: pointer; font-variant-numeric: tabular-nums;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+    .idx-pill.active {
+      background: rgba(255, 255, 255, 0.17); border-color: rgba(255, 255, 255, 0.30); color: #fff;
+    }
+    .dma-inline.fear { background: var(--rose-soft); color: var(--rose); border: 1px solid rgba(248,113,113,.32); }
+
     /* Interactive Broker Bubbles */
     .broker-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 9px; margin-bottom: 12px; }
     .broker-card {
@@ -1073,7 +1107,7 @@
     let brokerSheetState = { name: '', sort: 'day', query: '', expandedIdx: -1, scroll: 0 };
     let searchState = { query: '', expandedIdx: -1, scroll: 0 };
     let renderedSheetItems = [], rowToken = 0, inspectSeq = 0;
-    let niftyChartRangeIdx = 1, pnlChartMetric = 'ov';
+    let activeIdxIndex = 0, niftyChartRangeIdx = 1, pnlChartMetric = 'ov';
     let touching = false, lastScrollAt = 0;
     const tabScroll = { today: 0, tasks: 0, checkin: 0, review: 0 };
 
@@ -1635,7 +1669,7 @@
       let sx = 0, sy = 0, swiping = false;
       document.addEventListener('touchstart', e => {
         swiping = false;
-        if (sheet.state !== 'closed' || !e.touches[0] || e.target.closest('.bubble-nav, .sheet-root, input, textarea')) return;
+        if (sheet.state !== 'closed' || !e.touches[0] || e.target.closest('.bubble-nav, .sheet-root, .idx-swipe-tile, input, textarea')) return;
         sx = e.touches[0].clientX; sy = e.touches[0].clientY; swiping = true;
       }, { passive: true });
       document.addEventListener('touchend', e => {
@@ -1910,16 +1944,74 @@
       }, { passive: true });
     }
 
-    function openNiftyChartSheet() {
-      const n = stocksData && stocksData.nifty;
-      if (!n || !n.series || n.series.length < 2) { showToast('Tap ↻ on Today to load Nifty chart'); return; }
+    function getMarketIndices() {
+      const sw = stocksData || {};
+      if (Array.isArray(sw.indices) && sw.indices.length) return sw.indices;
+      if (sw.nifty) {
+        return [Object.assign({ key: 'NIFTY', short: 'Nifty', region: 'INDIA', prefix: '', isVix: false }, sw.nifty)];
+      }
+      return [{ key: 'NIFTY', label: 'NIFTY 50', short: 'Nifty', region: 'INDIA', prefix: '', isVix: false, price: 0, chgPct: 0, dma200: 0, dist200Pct: null, below200: false, series: [] }];
+    }
+
+    function fmtIndexVal(idxObj, val) {
+      const v = Number(val || 0);
+      if (!v) return '—';
+      const pre = idxObj && idxObj.prefix ? idxObj.prefix : '';
+      if (idxObj && idxObj.isVix) return pre + v.toFixed(2);
+      return pre + fmtNum(v);
+    }
+
+    function indexBadgeHtml(idxObj) {
+      if (!idxObj || !idxObj.price) return '';
+      if (idxObj.isVix) {
+        const p = idxObj.price;
+        if (p < 14) return '<span class="dma-inline load">CALM</span>';
+        if (p < 18) return '<span class="dma-inline norm">NORMAL</span>';
+        if (p < 22) return '<span class="dma-inline near">ALERT</span>';
+        return '<span class="dma-inline fear">FEAR</span>';
+      }
+      if (idxObj.dma200 && idxObj.dist200Pct !== null && idxObj.dist200Pct !== undefined) {
+        if (idxObj.below200) return `<span class="dma-inline load">${idxObj.key==='NIFTY'?'BHAR LO':'<200D'} (${idxObj.dist200Pct}%)</span>`;
+        if (idxObj.dist200Pct <= 1.5) return `<span class="dma-inline near">200D +${idxObj.dist200Pct}%</span>`;
+        return `<span class="dma-inline norm">200D +${idxObj.dist200Pct}%</span>`;
+      }
+      return '';
+    }
+
+    function openNiftyChartSheet(startIdx) {
+      const list = getMarketIndices();
+      if (typeof startIdx === 'number' && startIdx >= 0 && startIdx < list.length) activeIdxIndex = startIdx;
+      else if (activeIdxIndex >= list.length) activeIdxIndex = 0;
+      const cur = list[activeIdxIndex];
+      if (!cur || !cur.series || cur.series.length < 2) { showToast('Tap ↻ on Today to load live charts'); return; }
+
+      const pillBar = list.length > 1 ? `
+        <div class="idx-pill-strip" id="idxSheetPills">
+          ${list.map((x, i) => {
+            const up = (x.chgPct || 0) >= 0;
+            const cCls = x.isVix ? (up ? 'txt-down' : 'txt-up') : (up ? 'txt-up' : 'txt-down');
+            return `<button type="button" class="idx-pill ${i===activeIdxIndex?'active':''}" data-iidx="${i}"><span>${esc(x.short || x.label)}</span><span class="${cCls}" style="font-size:10px;">${up?'+':''}${(x.chgPct||0).toFixed(1)}%</span></button>`;
+          }).join('')}
+        </div>
+      ` : '';
+
       const stickyHtml = `
+        ${pillBar}
         <div class="ch-ranges" id="niftyRanges" style="--sidx:${niftyChartRangeIdx};margin-bottom:10px;">
           <div class="seg-thumb" aria-hidden="true"></div>
           ${NIFTY_RANGES.map((r, i) => `<button class="ch-range ${i===niftyChartRangeIdx?'active':''}" data-ridx="${i}">${r.k}</button>`).join('')}
         </div>
       `;
-      openSheet({ title: 'NIFTY 50 · Performance', mode: 'nifty', size: 'auto', stickyHtml, customHtml: '' });
+      openSheet({ title: (cur.label || 'Market') + ' · Performance', mode: 'nifty', size: 'auto', stickyHtml, customHtml: '' });
+      STICKY.querySelectorAll('.idx-pill').forEach(btn => btn.addEventListener('click', () => {
+        const next = Number(btn.dataset.iidx);
+        if (next === activeIdxIndex) return;
+        const dir = next > activeIdxIndex ? 1 : -1;
+        activeIdxIndex = next;
+        feedback('tick');
+        renderNiftyChartSheet(dir);
+        if (activeTab === 'today') paintIndexDeckTile(0);
+      }));
       STICKY.querySelectorAll('.ch-range').forEach(btn => btn.addEventListener('click', () => {
         const next = Number(btn.dataset.ridx);
         if (next === niftyChartRangeIdx) return;
@@ -1932,33 +2024,57 @@
     }
 
     function renderNiftyChartSheet(dir) {
-      const n = stocksData.nifty;
+      const list = getMarketIndices();
+      const n = list[activeIdxIndex] || list[0];
+      $('sheetTitle').textContent = (n.label || 'Market') + ' · ' + (n.region || 'INDEX');
+
+      const pillStrip = $('idxSheetPills');
+      if (pillStrip) {
+        pillStrip.querySelectorAll('.idx-pill').forEach((b, i) => b.classList.toggle('active', i === activeIdxIndex));
+      }
       const bar = $('niftyRanges');
       if (bar) {
         bar.style.setProperty('--sidx', niftyChartRangeIdx);
         bar.querySelectorAll('.ch-range').forEach((b, i) => b.classList.toggle('active', i === niftyChartRangeIdx));
       }
+
       const spec = NIFTY_RANGES[niftyChartRangeIdx] || NIFTY_RANGES[1];
-      const raw = n.series.slice(-spec.n);
+      // Adjust slice count smoothly for ~130-pt secondary index series vs ~250-pt NIFTY series
+      const totalPts = (n.series || []).length;
+      const ratio = spec.n / 260;
+      const sliceCount = Math.max(8, Math.round(totalPts * Math.min(1, ratio)));
+      const raw = (n.series || []).slice(-sliceCount);
+      if (raw.length < 2) { LIST.innerHTML = '<div class="empty-row">Tap ↻ on Today to refresh chart data.</div>'; return; }
+
       const pts = raw.map(p => ({ l: p[0], v: Number(p[1]) }));
       const firstV = pts[0].v, lastV = pts[pts.length - 1].v;
       const diff = lastV - firstV, diffPct = firstV > 0 ? ((diff / firstV) * 100) : 0;
       const isUp = diff >= 0;
-      const color = isUp ? '#34D399' : '#F87171';
+      const color = n.isVix ? (isUp ? '#F87171' : '#34D399') : (isUp ? '#34D399' : '#F87171');
+      const deltaCls = n.isVix ? (isUp ? 'txt-down' : 'txt-up') : (isUp ? 'txt-up' : 'txt-down');
 
       const { svg, coords } = buildInteractiveChartSvg({
         points: pts,
-        refLine: n.dma200 ? { v: n.dma200, label: '200 DMA · ' + fmtNum(n.dma200) } : null,
+        refLine: (!n.isVix && n.dma200) ? { v: n.dma200, label: '200 DMA · ' + fmtIndexVal(n, n.dma200) } : (n.isVix ? { v: 15, label: 'Calm < 15' } : null),
         color,
         gradId: 'nifGrad'
       });
+
+      let noteHtml = '';
+      if (n.isVix) {
+        noteHtml = `<div class="rule-note">India VIX is at ${fmtIndexVal(n, n.price)} (${esc(n.regime || 'Normal')}). Below 14 signals calm trend; above 20 signals fear &amp; dip-buying windows.</div>`;
+      } else if (n.below200) {
+        noteHtml = `<div class="rule-note" style="color:var(--green);border-color:rgba(52,211,153,0.35);">${n.key==='NIFTY'?'Rule triggered: ':''}${esc(n.label)} is ${n.dist200Pct}% below its 200 DMA${n.key==='NIFTY'?' — Bhar lo zone active':''}.</div>`;
+      } else if (n.dma200) {
+        noteHtml = `<div class="rule-note">${esc(n.label)} is +${n.dist200Pct}% above its 200 DMA (${fmtIndexVal(n, n.dma200)}).</div>`;
+      }
 
       LIST.innerHTML = `
         <div id="chWrap">
           <div class="ch-hero">
             <div>
-              <div class="ch-big" id="chVal">${fmtNum(n.price)}</div>
-              <div class="ch-delta ${isUp?'txt-up':'txt-down'}" id="chDelta">${isUp?'▲ +':'▼ '}${Math.abs(diffPct).toFixed(2)}% (${spec.k})</div>
+              <div class="ch-big" id="chVal">${fmtIndexVal(n, n.price)}</div>
+              <div class="ch-delta ${deltaCls}" id="chDelta">${isUp?'▲ +':'▼ '}${Math.abs(diffPct).toFixed(2)}% (${spec.k})</div>
             </div>
             <div class="ch-date" id="chDate">Scrub chart<br>${esc(pts[0].l)} – ${esc(pts[pts.length-1].l)}</div>
           </div>
@@ -1967,27 +2083,28 @@
             <div class="ch-axis"><span>${esc(pts[0].l)}</span><span>${esc(pts[Math.floor(pts.length/2)].l)}</span><span>${esc(pts[pts.length-1].l)}</span></div>
           </div>
           <div class="ch-stats">
-            <div class="bh-cell"><div class="bh-c-lbl">200 DMA</div><div class="bh-c-val ${n.below200?'txt-up':''}">${n.dma200 ? fmtNum(n.dma200) : '—'}</div></div>
-            <div class="bh-cell"><div class="bh-c-lbl">1Y High</div><div class="bh-c-val">${n.high1Y ? fmtNum(n.high1Y) : '—'}</div></div>
-            <div class="bh-cell"><div class="bh-c-lbl">1Y Low</div><div class="bh-c-val">${n.low1Y ? fmtNum(n.low1Y) : '—'}</div></div>
+            <div class="bh-cell"><div class="bh-c-lbl">${n.isVix?'Regime':'200 DMA'}</div><div class="bh-c-val ${n.below200?'txt-up':''}">${n.isVix ? esc(n.regime || '—') : (n.dma200 ? fmtIndexVal(n, n.dma200) : '—')}</div></div>
+            <div class="bh-cell"><div class="bh-c-lbl">1Y High</div><div class="bh-c-val">${n.high1Y ? fmtIndexVal(n, n.high1Y) : '—'}</div></div>
+            <div class="bh-cell"><div class="bh-c-lbl">1Y Low</div><div class="bh-c-val">${n.low1Y ? fmtIndexVal(n, n.low1Y) : '—'}</div></div>
           </div>
-          ${n.below200 ? `<div class="rule-note" style="color:var(--green);border-color:rgba(52,211,153,0.35);">Rule triggered: Nifty is ${n.dist200Pct}% below 200 DMA — Bhar lo zone active.</div>` : `<div class="rule-note">Nifty is +${n.dist200Pct}% above its 200 DMA (${fmtNum(n.dma200)}).</div>`}
+          ${noteHtml}
         </div>
       `;
-      if (dir) enterAnim($('chWrap'), dir, 280);
+      if (dir) enterAnim($('chWrap'), dir, 260);
 
       wireChartScrub('niftyChartBox', coords, (c) => {
         const dPct = firstV > 0 ? ((c.val - firstV) / firstV) * 100 : 0;
-        $('chVal').textContent = fmtNum(c.val);
+        const dCls = n.isVix ? (dPct >= 0 ? 'txt-down' : 'txt-up') : (dPct >= 0 ? 'txt-up' : 'txt-down');
+        $('chVal').textContent = fmtIndexVal(n, c.val);
         const de = $('chDelta');
         de.textContent = (dPct >= 0 ? '▲ +' : '▼ ') + Math.abs(dPct).toFixed(2) + '% since ' + pts[0].l;
-        de.className = 'ch-delta ' + (dPct >= 0 ? 'txt-up' : 'txt-down');
+        de.className = 'ch-delta ' + dCls;
         $('chDate').innerHTML = esc(c.label) + '<br>Close';
       }, () => {
-        $('chVal').textContent = fmtNum(n.price);
+        $('chVal').textContent = fmtIndexVal(n, n.price);
         const de = $('chDelta');
         de.textContent = (isUp ? '▲ +' : '▼ ') + Math.abs(diffPct).toFixed(2) + '% (' + spec.k + ')';
-        de.className = 'ch-delta ' + (isUp ? 'txt-up' : 'txt-down');
+        de.className = 'ch-delta ' + deltaCls;
         $('chDate').innerHTML = 'Scrub chart<br>' + esc(pts[0].l) + ' – ' + esc(pts[pts.length-1].l);
       });
     }
@@ -2524,6 +2641,66 @@
       if (ok) { feedback('chime'); showToast('2027 OS refreshed'); }
     }
 
+    function paintIndexDeckTile(slideDir) {
+      const tile = $('niftyTile'), inner = $('idxInner');
+      if (!tile || !inner) return;
+      const list = getMarketIndices();
+      if (activeIdxIndex >= list.length) activeIdxIndex = 0;
+      const x = list[activeIdxIndex] || {};
+      const chg = Number(x.chgPct || 0);
+      const isPos = chg >= 0;
+      const toneUp = x.isVix ? (chg <= 0) : isPos;
+      const chgCls = x.isVix ? (isPos ? 'txt-down' : 'txt-up') : (isPos ? 'txt-up' : 'txt-down');
+      const rightTag = x.key === 'NIFTY' && stocksData && stocksData.summary ? (stocksData.summary.count + ' stocks') : (x.region || 'INDEX');
+
+      tile.classList.toggle('up', toneUp);
+      tile.classList.toggle('down', !toneUp);
+      inner.innerHTML = `
+        <div class="sw-lbl"><span>${esc(x.label || 'NIFTY 50')}</span><span>${esc(rightTag)} <span class="broker-caret">›</span></span></div>
+        <div class="sw-val">${fmtIndexVal(x, x.price)}</div>
+        <div class="sw-sub">
+          <span class="${chgCls}">${x.price ? ((isPos?'▲ +':'▼ ') + Math.abs(chg).toFixed(2) + '%') : 'Closed'}</span>
+          ${indexBadgeHtml(x)}
+        </div>
+      `;
+      const dots = $('idxDots');
+      if (dots) {
+        dots.querySelectorAll('.idx-dot').forEach((d, i) => d.classList.toggle('active', i === activeIdxIndex));
+      }
+      if (slideDir) enterAnim(inner, slideDir, 240);
+    }
+
+    function wireIndexDeckGestures() {
+      const tile = $('niftyTile');
+      if (!tile) return;
+      let sx = 0, sy = 0, swiped = false;
+      const stepIndex = dir => {
+        const list = getMarketIndices();
+        if (list.length < 2) return;
+        activeIdxIndex = (activeIdxIndex + dir + list.length) % list.length;
+        feedback('swipe');
+        paintIndexDeckTile(dir);
+      };
+      tile.addEventListener('touchstart', e => {
+        swiped = false;
+        if (e.touches[0]) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
+      }, { passive: true });
+      tile.addEventListener('touchend', e => {
+        if (!e.changedTouches[0]) return;
+        const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 26 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+          swiped = true;
+          stepIndex(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+      tile.onclick = e => {
+        if (swiped) { swiped = false; return; }
+        if (e.target.closest('#idxDots')) { stepIndex(1); return; }
+        feedback('pop');
+        openNiftyChartSheet(activeIdxIndex);
+      };
+    }
+
     function renderToday() {
       const m = todayData.morning || {}, sw = stocksData;
       const wBody = wotdOpen ? wotdHtml() : '';
@@ -2574,25 +2751,18 @@
       if (!sw || !sw.connected) {
         html += `<div class="box-card"><div class="empty-row" style="padding:4px 0;">${esc((sw && sw.error) || 'Connect StockWatch in Apps Script line 10.')}</div></div>`;
       } else {
-        const s = sw.summary, n = sw.nifty || {};
-        const dayUp = s.dayPnl >= 0, nifUp = (n.chgPct || 0) >= 0, ovUp = (s.totalGainPct || 0) >= 0;
-
-        let dmaInline = '';
-        if (n.dma200 && n.dist200Pct !== null && n.dist200Pct !== undefined) {
-          if (n.below200) dmaInline = `<span class="dma-inline load">BHAR LO (${n.dist200Pct}%)</span>`;
-          else if (n.dist200Pct <= 1.5) dmaInline = `<span class="dma-inline near">200D +${n.dist200Pct}%</span>`;
-          else dmaInline = `<span class="dma-inline norm">200D +${n.dist200Pct}%</span>`;
-        }
+        const s = sw.summary;
+        const idxList = getMarketIndices();
+        if (activeIdxIndex >= idxList.length) activeIdxIndex = 0;
+        const curIdx = idxList[activeIdxIndex] || {};
+        const dayUp = s.dayPnl >= 0, ovUp = (s.totalGainPct || 0) >= 0;
+        const idxUp = curIdx.isVix ? ((curIdx.chgPct || 0) <= 0) : ((curIdx.chgPct || 0) >= 0);
 
         html += `
           <div class="sw-hero">
-            <div class="sw-tile ${nifUp?'up':'down'}" id="niftyTile">
-              <div class="sw-lbl"><span>${esc(n.label||'NIFTY 50')}</span><span>${s.count} stocks <span class="broker-caret">›</span></span></div>
-              <div class="sw-val">${n.price ? fmtNum(n.price) : '—'}</div>
-              <div class="sw-sub">
-                <span class="${nifUp?'txt-up':'txt-down'}">${n.price ? ((nifUp?'▲ +':'▼ ') + Math.abs(n.chgPct).toFixed(2) + '%') : 'Closed'}</span>
-                ${dmaInline}
-              </div>
+            <div class="sw-tile idx-swipe-tile ${idxUp?'up':'down'}" id="niftyTile">
+              <div class="idx-inner" id="idxInner"></div>
+              ${idxList.length > 1 ? `<div class="idx-dots" id="idxDots">${idxList.map((_, i) => `<span class="idx-dot ${i===activeIdxIndex?'active':''}"></span>`).join('')}</div>` : ''}
             </div>
             <div class="sw-tile ${dayUp?'up':'down'}" id="pnlTile">
               <div class="sw-lbl"><span>Day P&amp;L</span><span>${s.upCount}↑ ${s.downCount}↓ <span class="broker-caret">›</span></span></div>
@@ -2636,7 +2806,7 @@
       $('pillWotd').onclick = () => { feedback('tick'); toggleWotd(); };
       const pt = $('privToggle'); if (pt) pt.onclick = togglePrivacy;
       const sb = $('searchStockBtn'); if (sb) sb.onclick = () => { feedback('pop'); openGlobalSearchSheet(); };
-      const nt = $('niftyTile'); if (nt) nt.onclick = () => { feedback('pop'); openNiftyChartSheet(); };
+      if (sw && sw.connected) { paintIndexDeckTile(0); wireIndexDeckGestures(); }
       const pn = $('pnlTile'); if (pn) pn.onclick = () => { feedback('pop'); openPnlChartSheet(); };
       $('refreshSwBtn').onclick = refreshStocks;
       PAGE.querySelectorAll('.broker-card[data-broker]').forEach(el => el.onclick = () => { feedback('pop'); openBrokerSheet(el.dataset.broker); });
@@ -2739,6 +2909,12 @@
       const yr = Number(p[0]) !== Number(tStr.slice(0, 4)) ? (' ' + p[0].slice(2)) : '';
       return d.getDate() + ' ' + m + yr;
     }
+    function formatClock12(hhmm) {
+      const p = String(hhmm || '').split(':');
+      if (p.length !== 2) return hhmm || '';
+      const h = Number(p[0]), m = p[1], ap = h >= 12 ? 'PM' : 'AM', h12 = (h % 12) || 12;
+      return h12 + ':' + m + ' ' + ap;
+    }
 
     // Natural-language reminder parser (mirrors Apps Script V15.3) — works for typing, pasting links, or voice dictation.
     function parseSmartInput(raw, quickDueOverride) {
@@ -2832,6 +3008,18 @@
         else if (quickDueOverride === 'someday') dueDate = '';
       }
 
+      let dueTime = '';
+      const tm = text.match(/\b(?:at\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i) || text.match(/\bat\s+(\d{1,2}):(\d{2})\b/i);
+      if (tm) {
+        let hh = Number(tm[1]), mm = Number(tm[2] || 0), ap = (tm[3] || '').toLowerCase();
+        if (ap === 'pm' && hh < 12) hh += 12;
+        if (ap === 'am' && hh === 12) hh = 0;
+        if (hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59) {
+          dueTime = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+          text = text.replace(tm[0], ' ');
+        }
+      }
+
       let title = text.replace(/\s+/g, ' ').replace(/^[\s,.:;\-]+|[\s,.:;\-]+$/g, '').trim();
       if (!title && urls.length) {
         title = urls[0].includes('instagram.com') ? 'Watch saved Instagram Reel' : (urls[0].includes('youtu') ? 'Watch saved YouTube video' : 'Check saved link');
@@ -2846,7 +3034,7 @@
       else if (/(buy|order|amazon|flipkart|pollution|service|repair|passport|ticket|renew|plant)/.test(low)) category = 'Admin';
       else if (/(goal|book|read|learn|trip|travel|dream|manifest)/.test(low)) category = 'Goals';
 
-      return { title, dueDate, recurrence, category, notes: urls.join('\n'), urlCount: urls.length, dateMatched };
+      return { title, dueDate, dueTime, recurrence, category, notes: urls.join('\n'), urlCount: urls.length, dateMatched };
     }
 
     function paintCapturePreview() {
@@ -2855,7 +3043,7 @@
       if (!capText.trim()) { box.innerHTML = ''; return; }
       const p = parseSmartInput(capText, capQuickDue);
       const chips = [];
-      chips.push(`<span class="cap-badge blue">📅 ${esc(shortDueLabel(p.dueDate))}</span>`);
+      chips.push(`<span class="cap-badge blue">📅 ${esc(shortDueLabel(p.dueDate))}${p.dueTime ? ' · ' + esc(formatClock12(p.dueTime)) : ''}</span>`);
       if (p.recurrence !== 'One-time') chips.push(`<span class="cap-badge">↻ ${esc(p.recurrence)}</span>`);
       chips.push(`<span class="cap-badge amber">${esc(p.category)}</span>`);
       if (p.urlCount) chips.push(`<span class="cap-badge blue">🔗 ${p.urlCount} link${p.urlCount>1?'s':''}</span>`);
@@ -2886,7 +3074,7 @@
               ${linkChips}
               <div class="rem-meta-line">
                 ${r.category ? `<span class="rem-cat-lbl">${esc(r.category)}</span>` : ''}
-                ${isDone && r.lastCompleted ? `<span>Done ${esc(shortDueLabel(r.lastCompleted))}</span>` : `<span class="${dueCls}">${esc(dueTxt)}</span>`}
+                ${isDone && r.lastCompleted ? `<span>Done ${esc(shortDueLabel(r.lastCompleted))}</span>` : `<span class="${dueCls}">${esc(dueTxt)}${r.dueTime ? ' · ' + esc(formatClock12(r.dueTime)) : ''}</span>`}
                 ${hasRep ? `<span class="rem-rep-tag ${r.overdue && !isDone?'over':''}">↻ ${esc(r.recurrence)}</span>` : ''}
               </div>
             </div>
@@ -3193,7 +3381,7 @@
 
       const isLong = plainNotes.length > 240;
       const metaTags = [
-        r.dueDate ? `<span class="stk-tag ${r.overdue && !isCompleted?'warn':''}">${r.overdue && !isCompleted ? 'Overdue · ' : ''}${esc(shortDueLabel(r.dueDate))}</span>` : '<span class="stk-tag">Someday</span>',
+        r.dueDate ? `<span class="stk-tag ${r.overdue && !isCompleted?'warn':''}">${r.overdue && !isCompleted ? 'Overdue · ' : ''}${esc(shortDueLabel(r.dueDate))}${r.dueTime ? ' · ' + esc(formatClock12(r.dueTime)) : ''}</span>` : '<span class="stk-tag">Someday</span>',
         `<span class="stk-tag">${esc(r.recurrence || 'One-time')}</span>`,
         r.category ? `<span class="stk-tag">${esc(r.category)}</span>` : ''
       ].filter(Boolean).join('');
@@ -3319,6 +3507,7 @@
         initData: tg.initData,
         title: parsed.title,
         dueDate: parsed.dueDate,
+        dueTime: parsed.dueTime || '',
         recurrence: parsed.recurrence,
         category: parsed.category,
         notes: parsed.notes
@@ -3715,7 +3904,7 @@
       html += `</div></div>`;
 
       html += `<div class="section"><div class="section-head"><div class="section-title">Month &amp; Quarter Reflections</div><div class="day-toggle"><button id="rmM" class="${reflMode==='monthly'?'active':''}">Monthly</button><button id="rmQ" class="${reflMode==='quarterly'?'active':''}">Quarterly</button></div></div><div class="box-card"><button type="button" class="picker-btn" id="rpBtn"><span>${esc(pOpt.label)}</span>${CHEV_SVG}</button><div class="rating-row">${[1,2,3,4,5].map(n=>`<button class="rate-btn rf-r ${reflDraft.rating===n?'active':''}" data-r="${n}">${n}</button>`).join('')}</div><input id="rfW" class="text-input" placeholder="Biggest win…" value="${esc(reflDraft.win)}" /><input id="rfL" class="text-input" placeholder="What didn't work / lesson…" value="${esc(reflDraft.lesson)}" /><input id="rfF" class="text-input" placeholder="Next focus…" value="${esc(reflDraft.focus)}" /><textarea id="rfB" class="textarea-input" placeholder="Open reflection…">${esc(reflDraft.body)}</textarea><button class="btn btn-primary btn-full" id="rfSave">Save Reflection</button></div></div>`;
-      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Layered glass clicks, pops &amp; swipes</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div></div><div class="version-foot">2027 OS · Liquid Glass · v17.0</div></div>`;
+      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Layered glass clicks, pops &amp; swipes</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div></div><div class="version-foot">2027 OS · Liquid Glass · v17.1</div></div>`;
       PAGE.innerHTML = html;
 
       const setMode = mode => {
