@@ -603,35 +603,129 @@
     .sheet-opt-sub { font-size: 12px; color: var(--muted); }
 
 
-    /* ---------- Reminders Pro (Notes, Links & Backlog) ---------- */
-    .rem-tabs {
-      --ridx: 0;
-      position: relative;
-      display: grid; grid-template-columns: repeat(3, 1fr);
+    /* ---------- Apple Reminders Interface (v16.3) ---------- */
+    .sync-dot.off { cursor: pointer; }
+    .sync-dot.off:active { opacity: 0.72; }
+
+    .ar-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 10px;
+    }
+    .ar-tile {
+      display: flex; flex-direction: column; gap: 7px; text-align: left;
       background: var(--glass); border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-rim);
-      border-radius: 999px; padding: 3px; margin-bottom: 10px;
+      box-shadow: var(--glass-rim); border-radius: 16px; padding: 11px 12px;
+      color: var(--text); font-family: inherit; cursor: pointer;
+      transition: transform 0.22s var(--ios-spring), border-color 0.2s ease, background 0.2s ease;
     }
-    .rem-tabs .seg-thumb { width: calc((100% - 6px) / 3); transform: translate3d(calc(var(--ridx) * 100%), 0, 0); }
-    .rem-tab {
-      position: relative; z-index: 1;
-      border: none; background: transparent; color: var(--muted);
+    .ar-tile:active { transform: scale(0.965); }
+    .ar-tile.active.t-today {
+      background: linear-gradient(155deg, rgba(10, 122, 255, 0.20) 0%, rgba(255, 255, 255, 0.04) 65%);
+      border-color: rgba(110, 180, 255, 0.42);
+    }
+    .ar-tile.active.t-sched {
+      background: linear-gradient(155deg, rgba(248, 113, 113, 0.19) 0%, rgba(255, 255, 255, 0.04) 65%);
+      border-color: rgba(248, 113, 113, 0.42);
+    }
+    .ar-tile.active.t-all {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 65%);
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+    .ar-tile.active.t-back {
+      background: linear-gradient(155deg, rgba(245, 185, 82, 0.19) 0%, rgba(255, 255, 255, 0.04) 65%);
+      border-color: rgba(245, 185, 82, 0.42);
+    }
+    .ar-top { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+    .ar-ico {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .ar-ico svg { width: 14px; height: 14px; stroke: #fff; stroke-width: 2.2; fill: none; }
+    .ar-ico.c-blue  { background: #0A7AFF; }
+    .ar-ico.c-coral { background: #F05252; }
+    .ar-ico.c-slate { background: #525B6B; }
+    .ar-ico.c-amber { background: #D98A1A; }
+    .ar-cnt { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1; }
+    .ar-lbl { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .ar-tile.active .ar-lbl { color: var(--text); }
+
+    .ar-search-wrap { position: relative; margin-bottom: 8px; }
+    .ar-search-wrap svg {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      width: 14px; height: 14px; stroke: var(--muted); stroke-width: 2.2; fill: none; pointer-events: none;
+    }
+    .ar-search {
+      width: 100%; padding: 9px 32px 9px 34px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border);
+      color: var(--text); font-family: inherit; font-size: 13.5px; outline: none;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .ar-search:focus { border-color: rgba(255,255,255,0.28); background: rgba(255,255,255,0.08); }
+    .ar-search::placeholder { color: var(--muted); }
+    .ar-search-clr {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      border: none; background: rgba(255,255,255,0.12); color: var(--text-soft);
+      width: 20px; height: 20px; border-radius: 50%; font-size: 13px; line-height: 1;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+
+    .ar-cats {
+      display: flex; gap: 6px; overflow-x: auto; padding: 1px 0 9px;
+      scrollbar-width: none; -ms-overflow-style: none;
+    }
+    .ar-cats::-webkit-scrollbar { display: none; }
+    .ar-cat {
+      border: 1px solid var(--glass-border); background: var(--glass);
+      color: var(--muted); border-radius: 999px; padding: 5px 11px;
       font-family: inherit; font-size: 11.5px; font-weight: 600;
-      padding: 6px 4px; border-radius: 999px; cursor: pointer;
-      transition: color 0.2s ease; white-space: nowrap;
+      white-space: nowrap; flex-shrink: 0; cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
     }
-    .rem-tab.active { color: #FFFFFF; }
+    .ar-cat.active {
+      background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.28); color: #fff;
+    }
+
+    .ar-list-head {
+      display: flex; align-items: baseline; justify-content: space-between;
+      margin: 2px 4px 8px;
+    }
+    .ar-list-title { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+    .ar-list-title.c-today { color: #54A7FF; }
+    .ar-list-title.c-sched { color: #F87171; }
+    .ar-list-title.c-all   { color: var(--text); }
+    .ar-list-title.c-back  { color: var(--amber); }
+    .ar-list-title.c-done  { color: var(--green); }
+    .ar-list-sub { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    .row.rem-row { align-items: flex-start; padding: 12px 14px; }
     .rem-check-hit {
       display: inline-flex; align-items: center; justify-content: center;
-      margin: -10px -4px -10px -10px; padding: 10px 6px 10px 10px;
+      margin: -8px -4px -8px -10px; padding: 9px 6px 9px 10px;
       flex-shrink: 0; cursor: pointer;
     }
-    .rem-meta-badge {
-      display: inline-flex; align-items: center; gap: 4px;
-      font-size: 10.5px; font-weight: 600; color: var(--accent-text);
-      margin-left: 5px;
+    .rem-note-prev {
+      font-size: 12.5px; line-height: 1.42; color: var(--muted); margin-top: 3px;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden; word-break: break-word;
     }
-    .rem-caret { color: var(--muted); font-size: 15px; flex-shrink: 0; opacity: 0.65; }
+    .rem-row-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .rem-chip-link {
+      display: inline-flex; align-items: center; gap: 4px;
+      border: 1px solid rgba(110, 180, 255, 0.28); background: rgba(10, 122, 255, 0.14);
+      color: #8AC4FF; border-radius: 9px; padding: 3px 9px;
+      font-family: inherit; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .rem-chip-link:active { background: rgba(10, 122, 255, 0.28); }
+    .rem-meta-line {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+      margin-top: 5px; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums;
+    }
+    .rem-cat-lbl { font-weight: 600; color: var(--text-soft); }
+    .rem-due-over { color: var(--rose); font-weight: 600; }
+    .rem-due-tod  { color: var(--accent-text); font-weight: 600; }
+    .rem-rep-tag  { color: var(--muted); }
+    .rem-rep-tag.over { color: var(--rose); }
+    .rem-caret { color: var(--muted); font-size: 16px; flex-shrink: 0; opacity: 0.55; padding-top: 1px; }
+
     .rem-sheet-title { font-size: 17px; font-weight: 700; line-height: 1.35; letter-spacing: -0.015em; color: var(--text); }
     .rem-sheet-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .rem-sheet-notes {
@@ -894,9 +988,9 @@
     // ==================== STATE ====================
     let activeTab = resolveTab(), syncState = 'syncing', dockMini = false, dockAnchorY = 0;
     let todayData = null, stocksData = null, checkinData = null, statusData = null, reviewData = null, reflectionsData = null;
-    let checkinByDate = {}, checkinDirty = false, todoTarget = 'today', remFilter = 'due', showRemForm = false, swRefreshing = false;
+    let checkinByDate = {}, checkinDirty = false, todoTarget = 'today', remView = 'today', remCat = 'All', remSearch = '', showRemForm = false, swRefreshing = false;
     let remDraft = { title: '', dueDate: '', recurrence: 'One-time', category: 'Personal', notes: '' };
-    let openMindPill = null;
+    let wotdOpen = false, lastSyncErr = '';
     let swTab = 'movers', newsArticles = null, newsLoading = false;
     let reflMode = params.get('rtype') === 'quarterly' ? 'quarterly' : 'monthly', reflPeriodKey = '', reflDraft = null, reflTouched = false;
     let brokerSheetState = { name: '', sort: 'day', query: '', expandedIdx: -1, scroll: 0 };
@@ -987,13 +1081,33 @@
       return new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
     }
 
-    // Never throws: a dropped connection comes back as { ok:false } so every caller can recover its UI.
-    async function callApi(payload) {
+    // Clean CORS-safe POST (no extra cache headers) with auto-retry and exact diagnostics if Apps Script returns HTML.
+    async function callApi(payload, isRetry) {
       try {
-        const r = await fetch(API_URL, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-        return await r.json();
+        const r = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const txt = await r.text();
+        let data = null;
+        try { data = JSON.parse(txt); } catch (parseErr) {}
+        if (data && typeof data === 'object') return data;
+        if (!isRetry && r.status >= 500) {
+          await sleep(700);
+          return callApi(payload, true);
+        }
+        const isHtml = /^\s*</.test(txt);
+        const hint = isHtml
+          ? ('Apps Script returned HTML (HTTP ' + r.status + ') — redeploy under Manage deployments as Anyone')
+          : ('Server error (HTTP ' + r.status + ')');
+        return { ok: false, error: hint };
       } catch (e) {
-        return { ok: false, error: 'Network error — check your connection' };
+        if (!isRetry) {
+          await sleep(700);
+          return callApi(payload, true);
+        }
+        return { ok: false, error: 'Connection failed (' + (e && e.message ? e.message : 'fetch blocked') + ')' };
       }
     }
 
@@ -1326,7 +1440,15 @@
         const t = e.target;
 
         const ext = t.closest('[data-ext-url]');
-        if (ext) { e.preventDefault(); openExternalUrl(ext.dataset.extUrl); return; }
+        if (ext) { e.preventDefault(); e.stopPropagation(); openExternalUrl(ext.dataset.extUrl); return; }
+
+        const syncTap = t.closest('[data-sync-retry]');
+        if (syncTap && syncState === 'off') {
+          feedback('tick');
+          if (lastSyncErr) showToast(lastSyncErr);
+          syncAll(true, true);
+          return;
+        }
 
         const bhNews = t.closest('[data-bh-news]');
         if (bhNews) {
@@ -1465,8 +1587,8 @@
         if (txt) txt.textContent = syncLabel();
       });
     }
-    const syncLabel = () => syncState === 'done' ? 'Synced' : (syncState === 'off' ? 'Offline · showing saved data' : 'Syncing…');
-    function syncHtml() { return `<div class="sync-dot ${syncState==='done'?'done':''} ${syncState==='off'?'off':''}"><span class="dot"></span><span class="sync-txt">${syncLabel()}</span></div>`; }
+    const syncLabel = () => syncState === 'done' ? 'Synced' : (syncState === 'off' ? 'Sync failed · tap to retry' : 'Syncing…');
+    function syncHtml() { return `<div class="sync-dot ${syncState==='done'?'done':''} ${syncState==='off'?'off':''}" data-sync-retry="1"><span class="dot"></span><span class="sync-txt">${syncLabel()}</span></div>`; }
 
     function showShell() {
       $('boot').style.display = 'none';
@@ -1503,10 +1625,12 @@
       syncingAll = false;
 
       if (!res || !res.ok) {
+        lastSyncErr = (res && res.error) || 'Refresh failed — try again';
         if (shown) setSyncState('off');
-        if (manual) showToast((res && res.error) || 'Refresh failed — try again');
+        if (manual) showToast(lastSyncErr);
         return false;
       }
+      lastSyncErr = '';
 
       const dateChanged = Boolean(todayData && res.today && todayData.todayStr !== res.today.todayStr);
       todayData = res.today; stocksData = res.stocks; statusData = res.status; reviewData = res.review; reflectionsData = res.reflections || { entries: {} };
@@ -1559,7 +1683,7 @@
       const checkResumeSync = () => {
         if (SHELL.style.display === 'none') return;
         const staleDay = Boolean(todayData && todayData.todayStr !== todayIST());
-        if (staleDay || (Date.now() - lastSyncedAt > 120000)) syncAll(false, false);
+        if (staleDay || (Date.now() - lastSyncedAt > 45000)) syncAll(false, false);
       };
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkResumeSync(); });
       window.addEventListener('pageshow', e => { if (e.persisted) checkResumeSync(); });
@@ -2291,28 +2415,22 @@
       if (slideDir) enterAnim(box, slideDir, 280);
     }
 
-    function mindHtml(kind) {
+    function wotdHtml() {
       const m = (todayData && todayData.morning) || {};
-      if (kind === 'quote' && m.quote) return `<div class="brief-kicker">Quote of the Day</div><div class="brief-quote">“${esc(m.quote)}”</div>${m.author?`<div class="brief-author">— ${esc(m.author)}</div>`:''}`;
-      if (kind === 'wotd' && m.word) return `<div class="brief-kicker">Word of the Day</div><div><span class="brief-word">${esc(m.word)}</span>${m.pos?`<span class="brief-pos">${esc(m.pos)}</span>`:''}</div><div class="brief-meaning">${esc(m.meaning)}</div>${m.example?`<div class="brief-example">“${esc(m.example)}”</div>`:''}`;
-      return '';
+      if (!m.word) return '';
+      return `<div class="brief-kicker">Word of the Day</div><div><span class="brief-word">${esc(m.word)}</span>${m.pos?`<span class="brief-pos">${esc(m.pos)}</span>`:''}</div><div class="brief-meaning">${esc(m.meaning)}</div>${m.example?`<div class="brief-example">“${esc(m.example)}”</div>`:''}`;
     }
 
-    // Quote / Word of the Day open in place: nothing else on the page is rebuilt.
-    function toggleMind(kind) {
-      const next = openMindPill === kind ? null : kind;
-      const body = next ? mindHtml(next) : '';
-      if (next && !body) { showToast('Nothing added for today yet'); return; }
+    function toggleWotd() {
+      const body = wotdHtml();
+      if (!wotdOpen && !body) { showToast('No word added for today yet'); return; }
       const slot = $('mindSlot'), box = $('mindReveal');
       if (!slot || !box) return;
-      const swapping = Boolean(next && openMindPill);
-      openMindPill = next;
-      if (next) box.innerHTML = body;
-      slot.classList.toggle('open', Boolean(next));
-      if (swapping) enterAnim(box, 0, 220);
-      const q = $('pillQuote'), w = $('pillWotd');
-      if (q) { q.classList.toggle('open', next === 'quote'); q.querySelector('.p-sub').textContent = next === 'quote' ? 'Hide' : 'Tap'; }
-      if (w) w.classList.toggle('open', next === 'wotd');
+      wotdOpen = !wotdOpen;
+      if (wotdOpen) box.innerHTML = body;
+      slot.classList.toggle('open', wotdOpen);
+      const w = $('pillWotd');
+      if (w) w.classList.toggle('open', wotdOpen);
     }
 
     async function refreshStocks() {
@@ -2329,8 +2447,8 @@
 
     function renderToday() {
       const m = todayData.morning || {}, sw = stocksData;
-      const mind = openMindPill ? mindHtml(openMindPill) : '';
-      if (!mind) openMindPill = null;
+      const wBody = wotdOpen ? wotdHtml() : '';
+      if (!wBody) wotdOpen = false;
 
       let html = `
         <header>
@@ -2348,21 +2466,17 @@
 
       html += `
         <div class="section">
-          <button class="affirm-pill" id="pillAffirm">
-            <span>☀ Daily Affirmation</span>
-            <span class="p-sub">Read ›</span>
-          </button>
-          <div class="mind-pills">
-            <button class="mind-pill ${openMindPill==='quote'?'open':''}" id="pillQuote">
-              <span>✦ Quote</span>
-              <span class="p-sub">${openMindPill==='quote'?'Hide':'Tap'}</span>
+          <div class="mind-pills" style="margin-top:0;">
+            <button class="mind-pill" id="pillAffirm">
+              <span>☀ Affirmation</span>
+              <span class="p-sub">Read ›</span>
             </button>
-            <button class="mind-pill ${openMindPill==='wotd'?'open':''}" id="pillWotd">
+            <button class="mind-pill ${wotdOpen?'open':''}" id="pillWotd">
               <span>◈ WOTD</span>
               <span class="p-sub">${esc(m.word||'Tap')}</span>
             </button>
           </div>
-          <div class="slot ${openMindPill?'open':''}" id="mindSlot"><div class="slot-in"><div class="mind-reveal" id="mindReveal">${mind}</div></div></div>
+          <div class="slot ${wotdOpen?'open':''}" id="mindSlot"><div class="slot-in"><div class="mind-reveal" id="mindReveal">${wBody}</div></div></div>
         </div>
       `;
 
@@ -2440,8 +2554,7 @@
 
       const b = $('meBanner'); if (b) b.onclick = () => { feedback('tick'); switchTab('review', 1); };
       $('pillAffirm').onclick = () => { feedback('pop'); openAffirmationSheet(); };
-      $('pillQuote').onclick = () => { feedback('tick'); toggleMind('quote'); };
-      $('pillWotd').onclick = () => { feedback('tick'); toggleMind('wotd'); };
+      $('pillWotd').onclick = () => { feedback('tick'); toggleWotd(); };
       const pt = $('privToggle'); if (pt) pt.onclick = togglePrivacy;
       const sb = $('searchStockBtn'); if (sb) sb.onclick = () => { feedback('pop'); openGlobalSearchSheet(); };
       const nt = $('niftyTile'); if (nt) nt.onclick = () => { feedback('pop'); openNiftyChartSheet(); };
@@ -2483,16 +2596,15 @@
       todayData.reminders = todayData.reminders || [];
       todayData.upcomingReminders = todayData.upcomingReminders || [];
       todayData.backlogReminders = todayData.backlogReminders || [];
+      todayData.completedReminders = todayData.completedReminders || [];
     }
-    function activeRemList() {
+    function allActiveReminders() {
       ensureRemBuckets();
-      if (remFilter === 'upcoming') return todayData.upcomingReminders;
-      if (remFilter === 'backlog') return todayData.backlogReminders;
-      return todayData.reminders;
+      return [...todayData.reminders, ...todayData.upcomingReminders, ...todayData.backlogReminders];
     }
     function findReminderAny(id) {
       ensureRemBuckets();
-      for (const key of ['reminders', 'upcomingReminders', 'backlogReminders']) {
+      for (const key of ['reminders', 'upcomingReminders', 'backlogReminders', 'completedReminders']) {
         const arr = todayData[key];
         const idx = arr.findIndex(x => x.id === id);
         if (idx !== -1) return { key, arr, idx, item: arr[idx] };
@@ -2516,13 +2628,15 @@
     function linkLabel(url) {
       try {
         const u = new URL(url), host = u.hostname.replace(/^www\./, ''), p = u.pathname;
-        if (host.includes('instagram.com')) return p.includes('/reel/') ? 'Instagram Reel ↗' : (p.includes('/p/') ? 'Instagram Post ↗' : 'Instagram Profile ↗');
-        if (host.includes('youtube.com') || host === 'youtu.be') return p.includes('/shorts/') ? 'YouTube Short ↗' : 'YouTube Video ↗';
+        if (host.includes('instagram.com')) return p.includes('/reel/') ? 'Instagram Reel ↗' : (p.includes('/p/') ? 'Instagram Post ↗' : 'Instagram ↗');
+        if (host.includes('youtube.com') || host === 'youtu.be') return p.includes('/shorts/') ? 'YouTube Short ↗' : 'YouTube ↗';
         return host + ' ↗';
       } catch (e) { return 'Open Link ↗'; }
     }
     function shortDueLabel(dateStr) {
       if (!dateStr) return 'Backlog';
+      if (todayData && dateStr === todayData.todayStr) return 'Today';
+      if (todayData && dateStr === todayData.tomorrowStr) return 'Tomorrow';
       const p = dateStr.split('-');
       if (p.length !== 3) return dateStr;
       const d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
@@ -2531,25 +2645,51 @@
       return d.getDate() + ' ' + m + yr;
     }
 
+    function filteredReminders() {
+      ensureRemBuckets();
+      let list = [];
+      if (remView === 'today') list = todayData.reminders.slice();
+      else if (remView === 'scheduled') list = [...todayData.reminders, ...todayData.upcomingReminders];
+      else if (remView === 'backlog') list = todayData.backlogReminders.slice();
+      else if (remView === 'completed') list = todayData.completedReminders.slice();
+      else list = allActiveReminders();
+
+      if (remCat !== 'All' && remView !== 'completed') {
+        list = list.filter(r => (r.category || 'Personal').toLowerCase() === remCat.toLowerCase());
+      }
+      const q = remSearch.trim().toLowerCase();
+      if (q) {
+        list = list.filter(r => (r.title + ' ' + (r.notes || '') + ' ' + (r.category || '') + ' ' + (r.recurrence || '')).toLowerCase().includes(q));
+      }
+      return list;
+    }
+
     function reminderRowHtml(r) {
+      const isDone = remView === 'completed';
       const urls = extractUrls(r.notes);
       const plain = stripUrlsFromNotes(r.notes, urls);
-      const parts = [];
-      if (remFilter === 'upcoming' && r.dueDate) parts.push(shortDueLabel(r.dueDate));
-      if (r.recurrence && r.recurrence !== 'One-time') parts.push(r.recurrence);
-      if (r.overdue) parts.push('overdue');
-      else if (!parts.length) parts.push(r.category || (r.dueDate ? 'One-time' : 'Backlog'));
-      const hints = [];
-      if (urls.length) hints.push(urls.length === 1 ? '1 link' : (urls.length + ' links'));
-      else if (plain) hints.push('note');
-      const hintHtml = hints.length ? `<span class="rem-meta-badge">· ${esc(hints.join(' · '))}</span>` : '';
+      const dueTxt = r.dueDate ? shortDueLabel(r.dueDate) : '';
+      const isToday = Boolean(r.dueDate && todayData && r.dueDate === todayData.todayStr);
+      const dueCls = r.overdue ? 'rem-due-over' : (isToday ? 'rem-due-tod' : '');
+      const hasRep = Boolean(r.recurrence && r.recurrence !== 'One-time');
+
+      const linkChips = urls.length
+        ? `<div class="rem-row-links">${urls.slice(0, 2).map(u => `<button type="button" class="rem-chip-link" data-ext-url="${esc(u)}">${esc(linkLabel(u))}</button>`).join('')}${urls.length > 2 ? `<span class="stk-tag">+${urls.length - 2} more</span>` : ''}</div>`
+        : '';
+
       return `
-        <div class="row rem-row" data-id="${esc(r.id)}">
+        <div class="row rem-row ${isDone?'checked':''}" data-id="${esc(r.id)}">
           <div class="row-left">
-            <div class="rem-check-hit" role="button" aria-label="Complete reminder"><div class="circle">${CHECK_SVG}</div></div>
+            <div class="rem-check-hit" role="button" aria-label="${isDone?'Restore reminder':'Complete reminder'}"><div class="circle">${CHECK_SVG}</div></div>
             <div class="label-wrap">
               <div class="habit-name">${esc(r.title)}</div>
-              <div class="habit-sub ${r.overdue?'due':''}">${esc(parts.join(' · '))}${hintHtml}</div>
+              ${plain ? `<div class="rem-note-prev">${esc(plain)}</div>` : ''}
+              ${linkChips}
+              <div class="rem-meta-line">
+                ${r.category ? `<span class="rem-cat-lbl">${esc(r.category)}</span>` : ''}
+                ${isDone && r.lastCompleted ? `<span>Done ${esc(shortDueLabel(r.lastCompleted))}</span>` : (dueTxt ? `<span class="${dueCls}">${esc(dueTxt)}</span>` : '<span>Backlog</span>')}
+                ${hasRep ? `<span class="rem-rep-tag ${r.overdue && !isDone?'over':''}">↻ ${esc(r.recurrence)}</span>` : ''}
+              </div>
             </div>
           </div>
           <span class="rem-caret">›</span>
@@ -2557,29 +2697,76 @@
       `;
     }
 
+    function buildScheduledGroupedHtml(list) {
+      if (!list.length) return '<div class="empty-row">No scheduled reminders match.</div>';
+      const tStr = todayData.todayStr || todayIST();
+      const wkDate = (() => {
+        const p = tStr.split('-');
+        const d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+        d.setDate(d.getDate() + 7);
+        return d.toISOString().slice(0, 10);
+      })();
+      const groups = [
+        { lbl: 'Overdue', items: list.filter(r => r.dueDate && r.dueDate < tStr) },
+        { lbl: 'Today', items: list.filter(r => r.dueDate === tStr) },
+        { lbl: 'Next 7 Days', items: list.filter(r => r.dueDate > tStr && r.dueDate <= wkDate) },
+        { lbl: 'Later', items: list.filter(r => r.dueDate > wkDate) }
+      ].filter(g => g.items.length > 0);
+      return groups.map(g => `<div class="sub-kicker"><span>${esc(g.lbl)}</span><span>${g.items.length}</span></div>` + g.items.map(reminderRowHtml).join('')).join('');
+    }
+
     function paintReminders() {
       ensureRemBuckets();
-      const box = $('remCard'), list = activeRemList();
-      const emptyMsg = remFilter === 'upcoming' ? 'No upcoming reminders.' : (remFilter === 'backlog' ? 'Backlog is empty.' : 'No reminders due today.');
-      if (box) box.innerHTML = list.length ? list.map(reminderRowHtml).join('') : `<div class="empty-row">${emptyMsg}</div>`;
-      const tag = $('dueTag');
-      if (tag) tag.textContent = todayData.reminders.length + ' due';
-      const cD = $('remCntDue'), cU = $('remCntUp'), cB = $('remCntBk');
-      if (cD) cD.textContent = todayData.reminders.length;
-      if (cU) cU.textContent = todayData.upcomingReminders.length;
-      if (cB) cB.textContent = todayData.backlogReminders.length;
+      const dueCnt = todayData.reminders.length;
+      const schedCnt = dueCnt + todayData.upcomingReminders.length;
+      const allCnt = schedCnt + todayData.backlogReminders.length;
+      const backCnt = todayData.backlogReminders.length;
+      const doneCnt = todayData.completedReminders.length;
+
+      const setTxt = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+      setTxt('dueTag', dueCnt + ' due');
+      setTxt('arCntToday', dueCnt);
+      setTxt('arCntSched', schedCnt);
+      setTxt('arCntAll', allCnt);
+      setTxt('arCntBack', backCnt);
+      setTxt('arCntDone', doneCnt);
+
+      const meta = {
+        today:     { t: 'Today',     c: 'c-today' },
+        scheduled: { t: 'Scheduled', c: 'c-sched' },
+        all:       { t: 'All Reminders', c: 'c-all' },
+        backlog:   { t: 'Backlog',   c: 'c-back' },
+        completed: { t: 'Completed', c: 'c-done' }
+      }[remView] || { t: 'Today', c: 'c-today' };
+
+      const list = filteredReminders();
+      const titleEl = $('arListTitle');
+      if (titleEl) { titleEl.textContent = remCat !== 'All' && remView !== 'completed' ? (meta.t + ' · ' + remCat) : meta.t; titleEl.className = 'ar-list-title ' + meta.c; }
+      setTxt('arListSub', list.length + (list.length === 1 ? ' item' : ' items'));
+
+      const box = $('remCard');
+      if (!box) return;
+      if (!list.length) {
+        const msg = remSearch ? 'No reminders match "' + esc(remSearch) + '".' : (remView === 'today' ? 'All clear for today.' : (remView === 'completed' ? 'No completed one-time reminders yet.' : 'Nothing here yet.'));
+        box.innerHTML = `<div class="empty-row">${msg}</div>`;
+        return;
+      }
+      box.innerHTML = (remView === 'scheduled' && !remSearch)
+        ? buildScheduledGroupedHtml(list)
+        : list.map(reminderRowHtml).join('');
     }
 
     function openReminderSheet(id) {
       const found = findReminderAny(id);
       if (!found) return;
       const r = found.item;
+      const isCompleted = found.key === 'completedReminders';
       const urls = extractUrls(r.notes);
       const plainNotes = stripUrlsFromNotes(r.notes, urls);
       const isLong = plainNotes.length > 260;
 
       const metaTags = [
-        r.dueDate ? `<span class="stk-tag ${r.overdue?'warn':''}">${r.overdue ? 'Overdue · ' : ''}${esc(shortDueLabel(r.dueDate))}</span>` : '<span class="stk-tag">Backlog</span>',
+        r.dueDate ? `<span class="stk-tag ${r.overdue && !isCompleted?'warn':''}">${r.overdue && !isCompleted ? 'Overdue · ' : ''}${esc(shortDueLabel(r.dueDate))}</span>` : '<span class="stk-tag">Backlog</span>',
         `<span class="stk-tag">${esc(r.recurrence || 'One-time')}</span>`,
         r.category ? `<span class="stk-tag">${esc(r.category)}</span>` : ''
       ].filter(Boolean).join('');
@@ -2609,7 +2796,7 @@
             <span>📅 ${r.dueDate ? 'Reschedule' : 'Schedule'}</span>
             <input type="date" id="remSheetDate" value="${esc(r.dueDate || todayData.todayStr)}" />
           </label>
-          <button type="button" class="btn btn-primary" id="remSheetDone">Mark Done</button>
+          <button type="button" class="btn btn-primary" id="remSheetDone">${isCompleted ? 'Restore' : 'Mark Done'}</button>
         </div>
       `;
 
@@ -2624,11 +2811,12 @@
       if (doneBtn) doneBtn.onclick = () => {
         closeSheet();
         const rowEl = findRow('.rem-row', r.id);
-        completeReminderById(r.id, rowEl);
+        if (isCompleted) restoreReminderById(r.id, rowEl);
+        else completeReminderById(r.id, rowEl);
       };
 
       const dateInp = $('remSheetDate');
-      if (dateInp) dateInp.onchange = async (e) => {
+      if (dateInp) dateInp.onchange = (e) => {
         const newDue = e.target.value;
         if (!newDue || newDue === r.dueDate) return;
         feedback('tick');
@@ -2655,6 +2843,7 @@
     function rescheduleReminder(id, newDue) {
       const found = findReminderAny(id);
       if (!found) return;
+      const wasCompleted = found.key === 'completedReminders';
       const oldDue = found.item.dueDate;
       const item = found.arr.splice(found.idx, 1)[0];
       item.dueDate = newDue;
@@ -2662,15 +2851,38 @@
       saveCache();
       if (activeTab === 'tasks') paintReminders();
       showToast('Moved to ' + shortDueLabel(newDue));
-      callApi({ appAction: 'updateReminder', initData: tg.initData, id, dueDate: newDue }).then(res => {
+      const payload = { appAction: 'updateReminder', initData: tg.initData, id, dueDate: newDue };
+      if (wasCompleted) payload.active = true;
+      callApi(payload).then(res => {
         if (res && res.ok) return;
         const cur = findReminderAny(id);
         if (cur) cur.arr.splice(cur.idx, 1);
         item.dueDate = oldDue;
-        placeReminderInBucket(item);
+        if (wasCompleted) todayData.completedReminders.unshift(item);
+        else placeReminderInBucket(item);
         saveCache();
         if (activeTab === 'tasks') paintReminders();
-        showToast('Could not reschedule — restored');
+        showToast((res && res.error) || 'Could not reschedule — restored');
+      });
+    }
+
+    function restoreReminderById(id, rowEl) {
+      const found = findReminderAny(id);
+      if (!found || found.key !== 'completedReminders') return;
+      const item = found.arr.splice(found.idx, 1)[0];
+      feedback('pop');
+      placeReminderInBucket(item);
+      saveCache();
+      if (rowEl) collapseRow(rowEl, () => { rowEl.remove(); if (activeTab === 'tasks') paintReminders(); });
+      else if (activeTab === 'tasks') paintReminders();
+      callApi({ appAction: 'restoreReminder', initData: tg.initData, id }).then(res => {
+        if (res && res.ok) { showToast('Reminder restored'); return; }
+        const cur = findReminderAny(id);
+        if (cur) cur.arr.splice(cur.idx, 1);
+        todayData.completedReminders.unshift(item);
+        saveCache();
+        if (activeTab === 'tasks') paintReminders();
+        showToast((res && res.error) || 'Could not restore');
       });
     }
 
@@ -2686,7 +2898,7 @@
         item.done = !item.done; saveCache();
         const el = activeTab === 'tasks' ? findRow('.todo-row', item.id) : null;
         if (el) el.classList.toggle('checked', item.done);
-        showToast('Could not sync — change undone');
+        showToast((res && res.error) || 'Could not sync — change undone');
       });
     }
 
@@ -2703,7 +2915,7 @@
         if (res && res.ok) return;
         arr.splice(Math.min(idx, arr.length), 0, item); saveCache();
         if (activeTab === 'tasks') paintTodos();
-        showToast('Could not delete — restored');
+        showToast((res && res.error) || 'Could not delete — restored');
       });
     }
 
@@ -2729,26 +2941,20 @@
     }
 
     function completeReminder(rowEl) {
-      if (!rowEl || rowEl.classList.contains('checked')) return;
+      if (!rowEl) return;
+      if (remView === 'completed') { restoreReminderById(rowEl.dataset.id, rowEl); return; }
+      if (rowEl.classList.contains('checked')) return;
       completeReminderById(rowEl.dataset.id, rowEl);
     }
 
     function completeReminderById(id, rowEl) {
       const found = findReminderAny(id);
-      if (!found) return;
+      if (!found || found.key === 'completedReminders') return;
       const { arr, idx, item } = found;
       if (rowEl) rowEl.classList.add('checked');
       feedback('chime');
       arr.splice(idx, 1); saveCache();
-      const updateCounts = () => {
-        const tag = $('dueTag'); if (tag) tag.textContent = todayData.reminders.length + ' due';
-        const cD = $('remCntDue'), cU = $('remCntUp'), cB = $('remCntBk');
-        if (cD) cD.textContent = todayData.reminders.length;
-        if (cU) cU.textContent = todayData.upcomingReminders.length;
-        if (cB) cB.textContent = todayData.backlogReminders.length;
-      };
-      updateCounts();
-      if (rowEl) setTimeout(() => collapseRow(rowEl, () => { rowEl.remove(); if (!activeRemList().length && activeTab === 'tasks') paintReminders(); }), 280);
+      if (rowEl) setTimeout(() => collapseRow(rowEl, () => { rowEl.remove(); if (activeTab === 'tasks') paintReminders(); }), 260);
       else if (activeTab === 'tasks') paintReminders();
 
       callApi({ appAction: 'completeReminder', initData: tg.initData, id }).then(res => {
@@ -2756,11 +2962,13 @@
           if (!res.archived && res.nextDue) {
             item.dueDate = res.nextDue;
             placeReminderInBucket(item);
-            saveCache();
-            updateCounts();
-            if (activeTab === 'tasks' && remFilter === 'upcoming') paintReminders();
+          } else {
+            item.lastCompleted = todayData.todayStr;
+            todayData.completedReminders.unshift(item);
           }
-          showToast(res.archived ? 'Done' : 'Moved to ' + shortDueLabel(res.nextDue));
+          saveCache();
+          if (activeTab === 'tasks') paintReminders();
+          showToast(res.archived ? 'Completed' : 'Next: ' + shortDueLabel(res.nextDue));
           return;
         }
         arr.splice(Math.min(idx, arr.length), 0, item); saveCache();
@@ -2786,7 +2994,7 @@
       });
       if (res && res.ok) {
         if (res.item) placeReminderInBucket(res.item);
-        remDraft = { title: '', dueDate: remFilter === 'backlog' ? '' : todayData.todayStr, recurrence: 'One-time', category: 'Personal', notes: '' };
+        remDraft = { title: '', dueDate: remView === 'backlog' ? '' : todayData.todayStr, recurrence: 'One-time', category: 'Personal', notes: '' };
         showRemForm = false;
         saveCache(); feedback('chime'); showToast('Reminder saved');
         if (activeTab === 'tasks') refreshActiveTab();
@@ -2801,27 +3009,34 @@
       todayData.todos = todayData.todos || [];
       todayData.tomorrowTodos = todayData.tomorrowTodos || [];
       ensureRemBuckets();
-      if (remDraft.dueDate === '' && remFilter !== 'backlog' && !showRemForm) remDraft.dueDate = todayData.todayStr;
-      const rIdx = remFilter === 'upcoming' ? 1 : (remFilter === 'backlog' ? 2 : 0);
+      if (remDraft.dueDate === '' && remView !== 'backlog' && !showRemForm) remDraft.dueDate = todayData.todayStr;
+
+      const dueCnt = todayData.reminders.length;
+      const schedCnt = dueCnt + todayData.upcomingReminders.length;
+      const allCnt = schedCnt + todayData.backlogReminders.length;
+      const backCnt = todayData.backlogReminders.length;
+      const doneCnt = todayData.completedReminders.length;
+
+      const cats = ['All', 'Personal', 'Work', 'Finance', 'Health', 'Admin', 'Goals'];
+      const ICO_CAL = '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
+      const ICO_SCH = '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18M8 14h3M8 17h6"/></svg>';
+      const ICO_ALL = '<svg viewBox="0 0 24 24"><path d="M4 13V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7"/><path d="M4 13h4l2 3h4l2-3h4v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-5z"/></svg>';
+      const ICO_BCK = '<svg viewBox="0 0 24 24"><path d="M6 4h12a1 1 0 0 1 1 1v16l-7-4-7 4V5a1 1 0 0 1 1-1z"/></svg>';
 
       PAGE.innerHTML = `
-        <header><div class="head-left"><h1>Tasks &amp; Reminders</h1>${syncHtml()}</div><span class="tag-pill" id="dueTag">${todayData.reminders.length} due</span></header>
+        <header><div class="head-left"><h1>Tasks &amp; Reminders</h1>${syncHtml()}</div><span class="tag-pill" id="dueTag">${dueCnt} due</span></header>
+
         <div class="section">
-          <div class="section-head"><div class="section-title">To-Dos</div><div class="day-toggle"><button id="tTod" class="${todoTarget==='today'?'active':''}">Today</button><button id="tTom" class="${todoTarget==='tomorrow'?'active':''}">Tomorrow</button></div></div>
+          <div class="section-head"><div class="section-title">Quick To-Dos</div><div class="day-toggle"><button id="tTod" class="${todoTarget==='today'?'active':''}">Today</button><button id="tTom" class="${todoTarget==='tomorrow'?'active':''}">Tomorrow</button></div></div>
           <div class="card" id="todoCard"></div>
           <div class="add-bar"><input id="todoIn" class="text-input" placeholder="Add to-do for ${todoTarget}…" autocomplete="off" enterkeyhint="done" /><button class="btn btn-primary" id="todoAdd">Add</button></div>
         </div>
+
         <div class="section">
-          <div class="section-head"><div class="section-title">Reminders</div><button class="mini-link" id="remToggle">${showRemForm?'Cancel':'+ Add'}</button></div>
-          <div class="rem-tabs" id="remTabBar" style="--ridx:${rIdx};">
-            <div class="seg-thumb" aria-hidden="true"></div>
-            <button class="rem-tab ${remFilter==='due'?'active':''}" data-rf="due">Due (<span id="remCntDue">${todayData.reminders.length}</span>)</button>
-            <button class="rem-tab ${remFilter==='upcoming'?'active':''}" data-rf="upcoming">Upcoming (<span id="remCntUp">${todayData.upcomingReminders.length}</span>)</button>
-            <button class="rem-tab ${remFilter==='backlog'?'active':''}" data-rf="backlog">Backlog (<span id="remCntBk">${todayData.backlogReminders.length}</span>)</button>
-          </div>
-          <div class="card" id="remCard"></div>
-          <div class="slot ${showRemForm?'open':''}" id="remSlot"><div class="slot-in">
-            <div class="box-card rem-form">
+          <div class="section-head"><div class="section-title">Reminders</div><button class="mini-link" id="remToggle">${showRemForm?'Cancel':'+ New Reminder'}</button></div>
+
+          <div class="slot ${showRemForm?'open':''}" id="remSlot" style="margin-bottom:${showRemForm?'10px':'0'};"><div class="slot-in">
+            <div class="box-card rem-form" style="margin-top:0;margin-bottom:10px;">
               <input id="remTitle" class="text-input" placeholder="Reminder title…" autocomplete="off" value="${esc(remDraft.title)}" />
               <div class="rem-form-row"><input id="remDate" class="text-input" type="date" value="${esc(remDraft.dueDate)}" /><button type="button" class="picker-btn" id="remRecBtn"><span>${esc(remDraft.recurrence)}</span>${CHEV_SVG}</button></div>
               <button type="button" class="picker-btn" id="remCatBtn"><span>${esc(remDraft.category)}</span>${CHEV_SVG}</button>
@@ -2829,6 +3044,43 @@
               <button class="btn btn-primary btn-full" id="remSave">Save Reminder</button>
             </div>
           </div></div>
+
+          <div class="ar-grid">
+            <button type="button" class="ar-tile t-today ${remView==='today'?'active':''}" data-rv="today">
+              <div class="ar-top"><span class="ar-ico c-blue">${ICO_CAL}</span><span class="ar-cnt" id="arCntToday">${dueCnt}</span></div>
+              <div class="ar-lbl">Today</div>
+            </button>
+            <button type="button" class="ar-tile t-sched ${remView==='scheduled'?'active':''}" data-rv="scheduled">
+              <div class="ar-top"><span class="ar-ico c-coral">${ICO_SCH}</span><span class="ar-cnt" id="arCntSched">${schedCnt}</span></div>
+              <div class="ar-lbl">Scheduled</div>
+            </button>
+            <button type="button" class="ar-tile t-all ${remView==='all'?'active':''}" data-rv="all">
+              <div class="ar-top"><span class="ar-ico c-slate">${ICO_ALL}</span><span class="ar-cnt" id="arCntAll">${allCnt}</span></div>
+              <div class="ar-lbl">All</div>
+            </button>
+            <button type="button" class="ar-tile t-back ${remView==='backlog'?'active':''}" data-rv="backlog">
+              <div class="ar-top"><span class="ar-ico c-amber">${ICO_BCK}</span><span class="ar-cnt" id="arCntBack">${backCnt}</span></div>
+              <div class="ar-lbl">Backlog</div>
+            </button>
+          </div>
+
+          <div class="ar-search-wrap">
+            ${SEARCH_SVG}
+            <input id="arSearch" class="ar-search" placeholder="Search reminders, notes, links…" autocomplete="off" value="${esc(remSearch)}" />
+            ${remSearch ? '<button type="button" class="ar-search-clr" id="arSearchClr" aria-label="Clear">×</button>' : ''}
+          </div>
+
+          <div class="ar-cats" id="arCats">
+            ${cats.map(c => `<button type="button" class="ar-cat ${remView!=='completed' && remCat===c?'active':''}" data-rcat="${esc(c)}">${esc(c === 'All' ? 'All Lists' : c)}</button>`).join('')}
+            <button type="button" class="ar-cat ${remView==='completed'?'active':''}" data-rv="completed">✓ Done (<span id="arCntDone">${doneCnt}</span>)</button>
+          </div>
+
+          <div class="ar-list-head">
+            <div class="ar-list-title c-today" id="arListTitle">Today</div>
+            <div class="ar-list-sub" id="arListSub"></div>
+          </div>
+
+          <div class="card" id="remCard"></div>
         </div>
       `;
       paintTodos();
@@ -2850,29 +3102,53 @@
       $('todoAdd').onclick = addTodo;
       $('todoIn').onkeydown = e => { if (e.key === 'Enter') addTodo(); };
 
-      const RF_ORDER = ['due', 'upcoming', 'backlog'];
-      PAGE.querySelectorAll('.rem-tab').forEach(btn => btn.onclick = () => {
-        const next = btn.dataset.rf;
-        if (next === remFilter) return;
-        const prevIdx = RF_ORDER.indexOf(remFilter), nextIdx = RF_ORDER.indexOf(next);
-        remFilter = next;
+      PAGE.querySelectorAll('[data-rv]').forEach(btn => btn.onclick = () => {
+        const next = btn.dataset.rv;
+        if (next === remView) return;
         feedback('tick');
-        const bar = $('remTabBar');
-        if (bar) {
-          bar.style.setProperty('--ridx', nextIdx);
-          bar.querySelectorAll('.rem-tab').forEach(t => t.classList.toggle('active', t.dataset.rf === remFilter));
-        }
+        remView = next;
+        PAGE.querySelectorAll('.ar-tile').forEach(t => t.classList.toggle('active', t.dataset.rv === remView));
+        PAGE.querySelectorAll('#arCats .ar-cat').forEach(c => {
+          if (c.dataset.rv === 'completed') c.classList.toggle('active', remView === 'completed');
+          else c.classList.toggle('active', remView !== 'completed' && c.dataset.rcat === remCat);
+        });
         paintReminders();
-        enterAnim($('remCard'), nextIdx > prevIdx ? 1 : -1, 260);
+        enterAnim($('remCard'), 0, 220);
       });
+
+      PAGE.querySelectorAll('[data-rcat]').forEach(btn => btn.onclick = () => {
+        const next = btn.dataset.rcat;
+        feedback('tick');
+        if (remView === 'completed') {
+          remView = 'all';
+          PAGE.querySelectorAll('.ar-tile').forEach(t => t.classList.toggle('active', t.dataset.rv === remView));
+        }
+        remCat = next;
+        PAGE.querySelectorAll('#arCats .ar-cat').forEach(c => {
+          if (c.dataset.rv === 'completed') c.classList.remove('active');
+          else c.classList.toggle('active', c.dataset.rcat === remCat);
+        });
+        paintReminders();
+        enterAnim($('remCard'), 0, 200);
+      });
+
+      let srchRaf = false;
+      $('arSearch').oninput = e => {
+        remSearch = e.target.value;
+        if (srchRaf) return;
+        srchRaf = true;
+        requestAnimationFrame(() => { srchRaf = false; paintReminders(); });
+      };
+      const clr = $('arSearchClr');
+      if (clr) clr.onclick = () => { feedback('tick'); remSearch = ''; $('arSearch').value = ''; clr.remove(); paintReminders(); };
 
       $('remToggle').onclick = () => {
         feedback('tick');
         showRemForm = !showRemForm;
-        if (showRemForm && remFilter === 'backlog') { remDraft.dueDate = ''; if ($('remDate')) $('remDate').value = ''; }
+        if (showRemForm && remView === 'backlog') { remDraft.dueDate = ''; if ($('remDate')) $('remDate').value = ''; }
         else if (showRemForm && !remDraft.dueDate) { remDraft.dueDate = todayData.todayStr; if ($('remDate')) $('remDate').value = todayData.todayStr; }
         $('remSlot').classList.toggle('open', showRemForm);
-        $('remToggle').textContent = showRemForm ? 'Cancel' : '+ Add';
+        $('remToggle').textContent = showRemForm ? 'Cancel' : '+ New Reminder';
       };
       $('remTitle').oninput = e => { remDraft.title = e.target.value; };
       $('remDate').onchange = e => { remDraft.dueDate = e.target.value; };
@@ -2993,7 +3269,7 @@
       html += `</div></div>`;
 
       html += `<div class="section"><div class="section-head"><div class="section-title">Month &amp; Quarter Reflections</div><div class="day-toggle"><button id="rmM" class="${reflMode==='monthly'?'active':''}">Monthly</button><button id="rmQ" class="${reflMode==='quarterly'?'active':''}">Quarterly</button></div></div><div class="box-card"><button type="button" class="picker-btn" id="rpBtn"><span>${esc(pOpt.label)}</span>${CHEV_SVG}</button><div class="rating-row">${[1,2,3,4,5].map(n=>`<button class="rate-btn rf-r ${reflDraft.rating===n?'active':''}" data-r="${n}">${n}</button>`).join('')}</div><input id="rfW" class="text-input" placeholder="Biggest win…" value="${esc(reflDraft.win)}" /><input id="rfL" class="text-input" placeholder="What didn't work / lesson…" value="${esc(reflDraft.lesson)}" /><input id="rfF" class="text-input" placeholder="Next focus…" value="${esc(reflDraft.focus)}" /><textarea id="rfB" class="textarea-input" placeholder="Open reflection…">${esc(reflDraft.body)}</textarea><button class="btn btn-primary btn-full" id="rfSave">Save Reflection</button></div></div>`;
-      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Layered glass clicks, pops &amp; swipes</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div></div><div class="version-foot">2027 OS · Liquid Glass · v16.2</div></div>`;
+      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Layered glass clicks, pops &amp; swipes</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div></div><div class="version-foot">2027 OS · Liquid Glass · v16.3</div></div>`;
       PAGE.innerHTML = html;
 
       const setMode = mode => {
