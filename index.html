@@ -586,7 +586,7 @@
        One sheet, three sizes. The panel only ever moves with transform, the dim layer only with opacity,
        and nothing about the sheet changes while its list is being scrolled. */
     .sheet-root {
-      position: fixed; inset: 0; z-index: 100; overflow: hidden;
+      position: fixed; inset: 0; z-index: 100; overflow: hidden; overflow: clip;
       display: flex; align-items: flex-end;
       visibility: hidden; pointer-events: none;
     }
@@ -656,21 +656,6 @@
     }
     body.has-task-bar .task-bar-wrap { display: flex; }
     .task-bar-wrap.mini { transform: translate3d(0, 10px, 0); }
-
-    .float-prev {
-      display: flex; flex-wrap: wrap; gap: 5px; padding: 0 6px; pointer-events: none;
-    }
-    .float-prev:empty { display: none; }
-    .cap-badge {
-      font-size: 10.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
-      background: rgba(16, 19, 25, 0.88);
-      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-      border: 1px solid rgba(52, 211, 153, 0.35); color: var(--green);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.36);
-    }
-    .cap-badge.blue { border-color: rgba(110, 180, 255, 0.38); color: #8AC4FF; }
-    .cap-badge.amber { border-color: rgba(245, 185, 82, 0.38); color: var(--amber); }
-
     .task-bar {
       pointer-events: auto;
       height: 54px;
@@ -689,25 +674,6 @@
       padding: 4px 0; outline: none;
     }
     .task-bar-in::placeholder { color: var(--muted); }
-    .task-bar-opt {
-      width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
-      border: 1px solid rgba(255, 255, 255, 0.11); background: rgba(255, 255, 255, 0.06);
-      color: var(--text-soft); font-size: 14px;
-      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
-      transition: transform 0.18s var(--ios-spring), background 0.15s ease;
-    }
-    .task-bar-opt:active { transform: scale(0.9); background: rgba(255, 255, 255, 0.15); }
-    .task-bar-go {
-      width: 38px; height: 38px; border-radius: 50%; border: none; flex-shrink: 0;
-      background: linear-gradient(180deg, #2188FF 0%, var(--accent) 100%);
-      color: #fff; font-size: 21px; font-weight: 600; line-height: 1;
-      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34);
-      transition: transform 0.18s var(--ios-spring), opacity 0.16s ease;
-    }
-    .task-bar-go:active { transform: scale(0.9); }
-    .task-bar-go:disabled { opacity: 0.45; }
-
 
     /* Library Search & Smart Filter Pills */
     .ar-search-wrap { position: relative; margin-bottom: 9px; }
@@ -769,45 +735,11 @@
       font-family: inherit; font-size: 10.5px; font-weight: 600; cursor: pointer;
     }
     .rem-chip-link:active { background: rgba(10, 122, 255, 0.28); }
-    .rem-caret { color: var(--muted); font-size: 15px; flex-shrink: 0; opacity: 0.45; padding-top: 1px; }
 
-    .rem-links-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
-    .rem-link-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      border: 1px solid rgba(110, 180, 255, 0.34);
-      background: rgba(10, 122, 255, 0.16);
-      color: #8AC4FF; border-radius: 999px; padding: 8px 13px;
-      font-family: inherit; font-size: 12.5px; font-weight: 600;
-      cursor: pointer; text-decoration: none;
-      transition: transform 0.18s var(--ios-spring), background 0.16s ease;
-    }
-    .rem-link-pill:active { transform: scale(0.95); background: rgba(10, 122, 255, 0.28); }
-    .snz-chip {
-      position: relative; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.06);
-      color: var(--text-soft); border-radius: 11px; padding: 8px 4px;
-      font-family: inherit; font-size: 11.5px; font-weight: 600; text-align: center; cursor: pointer;
-      transition: transform 0.16s var(--ios-spring), background 0.15s ease;
-    }
-    .snz-chip:active { transform: scale(0.95); background: rgba(255,255,255,0.14); color: #fff; }
-    .snz-chip input[type="date"] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
-    .btn-ghost {
-      border: 1px solid var(--glass-border); background: rgba(255,255,255,0.07);
-      color: var(--text); border-radius: 12px; padding: 11px 14px;
-      font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
-    }
-    .btn-ghost:active { transform: scale(0.96); background: rgba(255,255,255,0.12); }
-    .btn-danger {
-      border: 1px solid rgba(248, 113, 113, 0.34); background: rgba(248, 113, 113, 0.12);
-      color: var(--rose); border-radius: 12px; padding: 11px 14px;
-      font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
-    }
-    .btn-danger:active { transform: scale(0.96); background: rgba(248, 113, 113, 0.22); }
-
-    /* ---------- Focus page (v19), after Apple Reminders: colour tiles, one big title, flat lists, a round + ---------- */
+    /* ---------- Tasks page (v20), after Apple Reminders: four colour tiles, one big title, flat lists, a round + ---------- */
     .tk-title { font-size: 30px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.1; color: var(--text); }
     .tk-title[data-ft="focus"] { color: #4DA2FF; }
     .tk-title[data-ft="upcoming"] { color: #FF7369; }
-    .tk-title[data-ft="someday"] { color: #A993FF; }
     .tk-title[data-ft="done"] { color: #A4AAB4; }
     .tk-sub { display: flex; align-items: center; gap: 7px; min-height: 17px; }
     .tk-done { font-size: 11px; font-weight: 600; color: var(--green); }
@@ -815,13 +747,13 @@
     header .apple-search-pill { height: 32px; padding: 0 13px; font-size: 12px; }
     header .apple-search-pill[hidden] { display: none; }
 
-    /* Smart lists: filled tiles — glyph, live count, name */
-    .sl-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-bottom: 24px; }
+    /* The four lists: one row of filled tiles — glyph, live count, name */
+    .sl-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 22px; }
     .sl-grid[hidden] { display: none; }
     .sl-card {
       --c1: #4B9DFF; --c2: #0A7AFF;
-      position: relative; height: 62px; padding: 8px 10px 8px; min-width: 0;
-      display: grid; grid-template-columns: auto 1fr; grid-template-rows: 22px 1fr; text-align: left;
+      position: relative; height: 60px; padding: 8px 9px 7px; min-width: 0;
+      display: grid; grid-template-columns: auto 1fr; grid-template-rows: 21px 1fr; text-align: left;
       border: none; border-radius: 15px; color: #fff; font-family: inherit; cursor: pointer;
       background: linear-gradient(155deg, var(--c1) 0%, var(--c2) 100%);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
@@ -835,14 +767,15 @@
     .sl-card.active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 0 0 1.5px rgba(255, 255, 255, 0.66), 0 8px 18px rgba(0, 0, 0, 0.34); }
     .sl-card:active { transform: scale(0.95); }
     .sl-card[data-ft="upcoming"] { --c1: #FA837B; --c2: #E8554D; }
-    .sl-card[data-ft="someday"] { --c1: #AA94FC; --c2: #7B5FEB; }
     .sl-card[data-ft="all"] { --c1: #6A6D76; --c2: #44474F; }
     .sl-card[data-ft="done"] { --c1: #9CA2AC; --c2: #717883; }
-    .sl-ico { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; }
-    .sl-ico svg { width: 22px; height: 22px; stroke: #fff; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .sl-ico { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; }
+    .sl-ico svg { width: 20px; height: 20px; stroke: #fff; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
     .sl-ico text { fill: #fff; stroke: none; font-size: 9.5px; font-weight: 800; font-family: inherit; }
-    .sl-n { justify-self: end; font-size: 19px; font-weight: 700; line-height: 22px; font-variant-numeric: tabular-nums; }
-    .sl-name { grid-column: 1 / -1; align-self: end; font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .sl-n { justify-self: end; font-size: 17px; font-weight: 700; line-height: 21px; font-variant-numeric: tabular-nums; }
+    .sl-name { grid-column: 1 / -1; align-self: end; font-size: 12px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+    @media (max-width: 380px) { .sl-card { padding-left: 8px; padding-right: 6px; } .sl-name { font-size: 11.5px; } }      /* "Scheduled" keeps clear of the edge on a 360px phone */
+    @media (max-width: 340px) { .sl-name { font-size: 10.5px; } }
 
     /* Flat sections: a bold grey heading over a hairline, rows straight on the page */
     .tk-sec { margin-bottom: 22px; }
@@ -854,7 +787,8 @@
     }
     .tk-sec-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
     .tk-count { font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .tk-sec-head .day-toggle { margin-left: auto; }
+    .tk-sec-head .day-toggle { margin-left: auto; transition: opacity 0.2s ease; }
+    body.cap-rem .tk-sec-head .day-toggle { opacity: 0; pointer-events: none; }
     .tk-fold { cursor: pointer; }
     .tk-fold:active { opacity: 0.6; }
     .tk-chev {
@@ -864,34 +798,33 @@
     }
     .tk-fold[aria-expanded="true"] .tk-chev { transform: rotate(90deg); }
 
-    .tk-item { position: relative; overflow: hidden; }
+    /* A row. touch-action: pan-y hands every sideways drag to the swipe below and leaves up-and-down scrolling to the browser. */
+    .tk-item { position: relative; overflow: hidden; touch-action: pan-y; }
     .tk-item + .tk-item::before { content: ""; position: absolute; top: 0; left: 36px; right: 0; height: 1px; background: var(--divider); }      /* hairline starts at the text, as in Reminders */
     .tk-list .row, .tk-list .row.rem-row { padding-left: 2px; padding-right: 2px; border-radius: 10px; }
     .tk-list .row, .tk-list .row-left { align-items: flex-start; }      /* the circle sits beside the first line of a long title, not halfway down it */
     .tk-list .empty-row, #upEmpty { padding: 14px 2px; }
     #upEmpty[hidden] { display: none; }
     .rem-meta-line span + span::before { content: "·"; margin-right: 6px; opacity: 0.6; }
-    .rem-caret { transition: transform 0.3s var(--ios-spring); }
-    .tk-item.open .rem-caret { transform: rotate(90deg); }
-    .tk-item.open > .row .rem-note-prev { display: none; }
-    .tk-detail { display: flex; flex-direction: column; gap: 10px; padding: 0 2px 13px 36px; }
-    .tk-item.editing .tk-detail { padding-left: 2px; }
-    .tk-notes { font-size: 13.5px; line-height: 1.55; color: var(--text-soft); white-space: pre-wrap; word-break: break-word; -webkit-user-select: text; user-select: text; }
-    .tk-when { display: flex; flex-wrap: wrap; gap: 6px; }
-    .tk-when .snz-chip { padding: 7px 12px; border-radius: 999px; }
-    .tk-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--muted); }
-    .tk-foot .mini-link { padding: 9px 8px; margin: -9px -8px; }      /* a thumb-sized target for a small word */
-    .tk-edit { display: flex; flex-direction: column; gap: 9px; }
-    .tk-edit .textarea-input { min-height: 72px; }
-    .tk-edit .ar-cats { padding-bottom: 0; }
-    .tk-edit-actions { display: grid; grid-template-columns: auto 1fr auto auto; gap: 8px; align-items: center; margin-top: 2px; }
-    .tk-edit-actions .btn-danger, .tk-edit-actions .btn-ghost, .tk-edit-actions .btn { padding: 9px 14px; font-size: 13px; }
-    .mw-add {
-      width: 100%; border: none; background: transparent; text-align: left; cursor: pointer;
-      color: var(--muted); font-family: inherit; font-size: 13.5px; padding: 12px 2px 12px 36px;
+    .tk-list .rem-check-hit { padding-right: 4px; }          /* reminder titles line up with to-do titles and with the hairline */
+
+    /* Swipe left to delete. Row and red panel move together on transform only; a row that is not being swiped carries no transform at all. */
+    .sw-del {
+      position: absolute; top: 0; bottom: 0; left: 100%; width: 100%; margin: 0; padding: 0 0 0 24px;
+      border: none; background: #FF453A; color: #fff; text-align: left; cursor: pointer;
+      font-family: inherit; font-size: 15px; font-weight: 600;
     }
-    .mw-add[hidden] { display: none; }
-    .mw-add:active { color: var(--text-soft); }
+    .tk-item.sw-on > .row, .tk-item.sw-on > .sw-del { transform: translate3d(var(--sx, 0px), 0, 0); }
+    .tk-item.sw-on.sw-anim > .row, .tk-item.sw-on.sw-anim > .sw-del { transition: transform 0.3s var(--ios-spring); }
+    .tk-item.sw-on > .row:active { background: none; }
+    .tk-item .del-btn { display: none; }                      /* with a mouse there is no swipe, so a to-do keeps its × there */
+    @media (hover: hover) and (pointer: fine) { .tk-item .del-btn { display: block; } }
+
+    .td-add {
+      width: 100%; border: none; background: transparent; text-align: left; cursor: pointer;
+      color: var(--muted); font-family: inherit; font-size: 14px; padding: 12px 2px 12px 36px;
+    }
+    .td-add:active { color: var(--text-soft); }
     .tk-roll { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 26px; margin-top: 10px; font-size: 12px; color: var(--muted); }
     .tk-roll:empty { display: none; }
 
@@ -901,7 +834,7 @@
     .tk-search .mini-link { color: #4DA2FF; font-size: 14px; padding: 8px 2px; }
     .ar-search-clr[hidden] { display: none; }
 
-    /* Capture: a round + at bottom right. It becomes the capture box only while you are adding. */
+    /* Adding: a round + at bottom right. While you type it is one text field over the keyboard, with Tomorrow and Custom above it. */
     .cap-fab {
       align-self: flex-end; pointer-events: auto; width: 56px; height: 56px; padding: 0 0 3px; border-radius: 50%; border: none;
       background: linear-gradient(180deg, #3D97FF 0%, var(--accent) 100%); color: #fff;
@@ -914,23 +847,115 @@
     .task-bar-wrap:not(.open) > :not(.cap-fab), .task-bar-wrap.open > .cap-fab { display: none; }
     .task-bar-wrap.open > .task-bar, .task-bar-wrap:not(.open) > .cap-fab { animation: capIn 0.26s var(--ios-spring) backwards; transform-origin: 100% 50%; }
     @keyframes capIn { from { opacity: 0; transform: scale(0.82); } }
-    /* A soft scrim behind the floating chips while you type, so page text never shows through between them */
+    form.task-bar { margin: 0; padding: 6px 20px; }
+    /* A solid floor under the field and its chips while you add, so nothing on the page shows through around them */
     .task-bar-wrap::before {
-      content: ""; position: absolute; z-index: -1; left: -16px; right: -16px; top: -22px; bottom: -120px; pointer-events: none;
-      background: linear-gradient(180deg, rgba(7, 8, 10, 0) 0%, rgba(7, 8, 10, 0.95) 22px);
+      content: ""; position: absolute; z-index: -1; left: -16px; right: -16px; top: -26px; bottom: -140px; pointer-events: none;
+      background: linear-gradient(180deg, rgba(7, 8, 10, 0) 0%, var(--bg) 26px);
       opacity: 0; transition: opacity 0.2s ease;
     }
-    .task-bar-wrap.busy::before { opacity: 1; }
-    .cap-when { display: flex; gap: 6px; padding: 0 4px; pointer-events: auto; }
+    .task-bar-wrap.open::before { opacity: 1; }
+    .task-bar-wrap.open { pointer-events: auto; }           /* …and a tap beside the chips cannot land on a row that is hidden under it */
+    .cap-echo { padding: 0 8px; font-size: 12px; font-weight: 600; color: #8AC4FF; font-variant-numeric: tabular-nums; pointer-events: none; }
+    .cap-echo:empty { display: none; }
+    .cap-when { display: flex; gap: 7px; padding: 0 4px; pointer-events: auto; }
     .cap-when:empty { display: none; }
-    .cap-when .ar-cat { background: rgba(16, 19, 25, 0.92); }
-    .cap-when .ar-cat.active { background: rgba(60, 66, 78, 0.96); }
-    .task-bar { transition: border-color 0.2s ease; }
-    .task-bar.mw { border-color: rgba(245, 185, 82, 0.55); }
-    .task-bar-opt.on { background: var(--amber-soft); border-color: rgba(245, 185, 82, 0.5); color: var(--amber); }
-    /* While a field inside the page has the keyboard, the floating bars step out of the way */
+    .cap-when .ar-cat { background: #161920; color: var(--text-soft); padding: 7px 15px; font-size: 12.5px; }
+    .cap-when .ar-cat.active { background: var(--accent); border-color: #6EB4FF; color: #fff; }
+    /* While the field has the keyboard, the dock steps away and the field sits where the dock was */
+    body.cap-typing .bubble-wrap { opacity: 0; }
+    body.cap-typing .bubble-nav { pointer-events: none; }
+    body.cap-typing .task-bar-wrap, body.cap-typing .task-bar-wrap.mini { bottom: calc(10px + env(safe-area-inset-bottom)); transform: translate3d(0, 0, 0); }
+    /* While a field inside the page (search) has the keyboard, the floating bars step out of the way */
     body.tk-typing .task-bar-wrap, body.tk-typing .bubble-wrap { opacity: 0; }
+    body.tk-typing .task-bar-wrap { pointer-events: none; }
     body.tk-typing .task-bar, body.tk-typing .cap-when, body.tk-typing .cap-fab, body.tk-typing .bubble-nav { pointer-events: none; }
+
+    /* Undo on the toast */
+    .toast.has-act { pointer-events: auto; padding: 5px 6px 5px 16px; display: flex; align-items: center; gap: 6px; }
+    .toast-act { border: none; background: rgba(255, 255, 255, 0.1); color: #6EB4FF; border-radius: 999px; padding: 6px 13px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .toast-act:active { background: rgba(255, 255, 255, 0.2); }
+
+    /* ---------- Reminder sheet: New Reminder (Custom) and Details (tap a reminder) ---------- */
+    .sheet-panel[data-mode="reminder"] .sheet-head { display: none; }      /* this sheet brings its own Cancel · title · Add row */
+    .rs-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 0 10px; touch-action: none; }
+    .rs-title { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+    .rs-cancel, .rs-save { border: none; background: none; font-family: inherit; font-size: 16px; color: #4DA2FF; padding: 8px 4px; cursor: pointer; }
+    .rs-cancel { justify-self: start; }
+    .rs-save { justify-self: end; font-weight: 700; }
+    .rs-save:disabled { color: var(--muted); }
+    .rs-cancel:active, .rs-save:active { opacity: 0.55; }
+    .rs-form { display: flex; flex-direction: column; gap: 14px; padding: 2px 0 6px; }
+    .rs-group { background: rgba(255, 255, 255, 0.055); border: 1px solid var(--glass-border); border-radius: 15px; overflow: hidden; }
+    .rs-in {
+      display: block; width: 100%; margin: 0; border: none; border-radius: 0; background: transparent; outline: none;
+      color: var(--text); font-family: inherit; font-size: 16px; line-height: 1.4; padding: 13px 14px;
+      -webkit-user-select: text; user-select: text;
+    }
+    .rs-in::placeholder { color: var(--muted); }
+    textarea.rs-in { resize: none; min-height: 68px; max-height: 168px; }
+    .rs-form .rs-group > * + * { border-top: 1px solid var(--divider); }      /* hairlines between the rows of a group */
+    .rs-form .rs-group > .slot { border-top: none; }
+    .rs-url { display: flex; align-items: center; }
+    .rs-url .rs-in { flex: 1; min-width: 0; color: #8AC4FF; }
+    .rs-open { flex-shrink: 0; margin-right: 10px; border: 1px solid rgba(110, 180, 255, 0.34); background: rgba(10, 122, 255, 0.16); color: #8AC4FF; border-radius: 999px; padding: 6px 12px; font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .rs-open[hidden] { display: none; }
+    .rs-row {
+      width: 100%; min-height: 50px; display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 12px;
+      border: none; background: none; color: var(--text); font-family: inherit; font-size: 16px; text-align: left; cursor: pointer;
+    }
+    .rs-ico { width: 29px; height: 29px; border-radius: 8px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: #FF453A; }
+    .rs-ico svg { width: 17px; height: 17px; stroke: #fff; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .rs-ico.time { background: #0A7AFF; } .rs-ico.rec { background: #636973; } .rs-ico.list { background: #FF9F0A; }
+    .rs-lbl { flex-shrink: 0; }
+    .rs-val { flex: 1; min-width: 0; text-align: right; color: #4DA2FF; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+    .rs-row .toggle-pill { padding: 0; cursor: pointer; }
+    .rs-row-list { cursor: default; padding-right: 0; }
+    .rs-cats { flex: 1; min-width: 0; padding: 0 12px 0 0; }
+    .rs-del { justify-content: center; color: var(--rose); font-weight: 600; }
+    .rs-pick { padding: 4px 12px 14px; border-top: 1px solid var(--divider); }
+
+    /* Month calendar: always six rows, so moving between months never changes its height */
+    .cal-head { display: flex; align-items: center; gap: 4px; padding: 8px 2px 6px; }
+    .cal-month { flex: 1; font-size: 15px; font-weight: 700; }
+    .cal-nav { width: 38px; height: 34px; border: none; background: none; color: #4DA2FF; font-family: inherit; font-size: 24px; line-height: 1; cursor: pointer; border-radius: 10px; }
+    .cal-nav:active { background: rgba(255, 255, 255, 0.08); }
+    .cal-dow, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; }
+    .cal-dow span { font-size: 11px; font-weight: 600; color: var(--muted); padding: 2px 0 6px; }
+    .cal-grid > * { height: 38px; }
+    .cal-d {
+      justify-self: center; width: 38px; border: none; border-radius: 50%; background: none; color: var(--text); cursor: pointer;
+      font-family: inherit; font-size: 15.5px; font-variant-numeric: tabular-nums;
+    }
+    .cal-d.past { color: var(--muted); }
+    .cal-d.now { color: #4DA2FF; font-weight: 700; }
+    .cal-d.sel { background: var(--accent); color: #fff; font-weight: 700; }
+    .cal-d:active { background: rgba(255, 255, 255, 0.12); }
+
+    /* Time: AM / PM, then hour and minute as two small grids. Three taps at most, nothing to scroll. */
+    .tm-cap { font-size: 11px; font-weight: 600; color: var(--muted); padding: 10px 2px 6px; }
+    .tm-top { display: flex; align-items: center; justify-content: space-between; padding-top: 8px; }
+    .tm-top .tm-cap { padding: 0 2px; }
+    .seg { display: inline-flex; background: rgba(255, 255, 255, 0.07); border-radius: 9px; padding: 2px; }
+    .seg button { border: none; background: none; color: var(--text-soft); font-family: inherit; font-size: 13px; font-weight: 600; padding: 6px 13px; border-radius: 7px; cursor: pointer; }
+    .seg button.on { background: rgba(255, 255, 255, 0.2); color: #fff; }
+    .tm-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+    .tm-c, .rp-c {
+      border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.045); color: var(--text); border-radius: 10px; cursor: pointer;
+      font-family: inherit; font-size: 14.5px; font-variant-numeric: tabular-nums; padding: 9px 0; text-align: center; white-space: nowrap;
+    }
+    .tm-c.sel, .rp-c.sel { background: var(--accent); border-color: #6EB4FF; color: #fff; font-weight: 700; }
+    .tm-c:active, .rp-c:active { background: rgba(255, 255, 255, 0.14); }
+
+    /* Repeat: nine common intervals, and one line that sets any other */
+    .rp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding-top: 10px; }
+    .rp-c { font-size: 13px; letter-spacing: -0.01em; }
+    .rp-custom { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding-top: 12px; font-size: 14.5px; color: var(--text-soft); }
+    .rp-step { width: 34px; height: 32px; border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.06); color: var(--text); border-radius: 9px; font-family: inherit; font-size: 18px; line-height: 1; cursor: pointer; }
+    .rp-step:active { background: rgba(255, 255, 255, 0.16); }
+    .rp-n { min-width: 24px; text-align: center; color: var(--text); font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .rp-custom .seg { flex: 1 1 100%; display: flex; }
+    .rp-custom .seg button { flex: 1; }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
@@ -945,13 +970,11 @@
       <button class="btn btn-primary" id="saveBtn">Save</button>
     </div>
     <div class="task-bar-wrap" id="taskBarWrap">
-      <div class="float-prev" id="capPreview"></div>
+      <div class="cap-echo" id="capPreview"></div>
       <div class="cap-when" id="capWhen"></div>
-      <div class="task-bar" id="taskBar">
-        <button type="button" class="task-bar-opt" id="capModeBtn" title="Must-win" aria-label="Add as a must-win">★</button>
-        <input id="capInput" class="task-bar-in" placeholder="New Reminder" autocomplete="off" enterkeyhint="send" />
-        <button type="button" class="task-bar-go" id="capGoBtn" aria-label="Save">↑</button>
-      </div>
+      <form class="task-bar" id="taskBar" autocomplete="off" novalidate>
+        <input id="capInput" class="task-bar-in" placeholder="New reminder" autocomplete="off" enterkeyhint="send" />
+      </form>
       <button type="button" class="cap-fab" id="capFab" aria-label="New reminder">+</button>
     </div>
     <div class="bubble-wrap" id="bubbleWrap">
@@ -1400,6 +1423,8 @@
     function openSheet({ title, options, value, onSelect, customHtml, stickyHtml, mode, size, back, navDir, onOpened }) {
       const alreadyUp = sheetUp();
       sheet.mode = mode || 'select';
+      PANEL.dataset.mode = sheet.mode;
+      sheet.locked = false;
       sheet.back = back || null;
       sheet.onSelect = onSelect || null;
       rowToken++;
@@ -1458,7 +1483,7 @@
       const focused = document.activeElement;
       if (focused && ROOT.contains(focused) && focused.blur) { try { focused.blur(); } catch (e) {} }
       sheetFreeze();
-      sheet.state = 'closing'; sheet.mode = ''; sheet.back = null; sheet.onSelect = null; sheet.onOpened = null;
+      sheet.state = 'closing'; sheet.mode = ''; sheet.back = null; sheet.onSelect = null; sheet.onOpened = null; sheet.locked = false;
       ROOT.classList.add('closing');                        // taps reach the page underneath straight away
       ROOT.setAttribute('aria-hidden', 'true');
       syncTgBack();
@@ -1495,7 +1520,8 @@
 
     function setupSheet() {
       $('sheetCloseBtn').addEventListener('click', () => { feedback('unpop'); closeSheet(); });
-      DIM.addEventListener('click', () => { if (sheet.state !== 'open') return; feedback('unpop'); closeSheet(); });   // a stray double-tap while it is still rising must not dismiss it
+      ROOT.addEventListener('scroll', () => { if (ROOT.scrollTop) ROOT.scrollTop = 0; });       // where overflow: clip is not supported
+      DIM.addEventListener('click', () => { if (sheet.state !== 'open' || sheet.locked) return; feedback('unpop'); closeSheet(); });   // a stray double-tap while it is still rising must not dismiss it
       $('sheetBackSlot').addEventListener('click', e => {
         if (e.target.closest('.sheet-back-btn') && sheet.back) { feedback('tick'); sheet.back.fn(); }
       });
@@ -1545,7 +1571,7 @@
       PANEL.addEventListener('touchstart', e => {
         if (on && kind === 'drag') return;                         // a second finger must not hijack a drag in progress
         on = false; kind = '';
-        if (!sheetUp() || !sheet.live || e.touches.length !== 1 || e.target.closest('input, textarea, .ch-box, .idx-pill-strip')) return;
+        if (!sheetUp() || !sheet.live || e.touches.length !== 1 || e.target.closest('input, textarea, .ch-box, .idx-pill-strip, .ar-cats')) return;
         const t = e.touches[0];
         sx = t.clientX; sy = t.clientY;
         chrome = !e.target.closest('.sheet-list');
@@ -1572,7 +1598,7 @@
         if (e.cancelable) e.preventDefault();
         if (kind !== 'drag') return;
         const raw = baseY + (t.clientY - grabY);
-        nextY = raw >= 0 ? raw : -rubber(-raw);
+        nextY = raw >= 0 ? (sheet.locked ? rubber(raw) : raw) : -rubber(-raw);
         samples.push([e.timeStamp, t.clientY]);
         if (samples.length > 8) samples.shift();
         if (!raf) raf = requestAnimationFrame(paintDrag);
@@ -1594,7 +1620,7 @@
             const dt = samples[n - 1][0] - samples[i][0];
             if (dt > 0) v = (samples[n - 1][1] - samples[i][1]) / dt;
           }
-          const dismiss = e.type !== 'touchcancel' && sheet.y > 0 && (v > 0.5 || (sheet.y > sheet.h * 0.3 && v > -0.15));
+          const dismiss = !sheet.locked && e.type !== 'touchcancel' && sheet.y > 0 && (v > 0.5 || (sheet.y > sheet.h * 0.3 && v > -0.15));
           if (dismiss) { feedback('unpop'); closeSheet(v); }
           else sheetAnimate(0, 380);
           return;
@@ -1738,11 +1764,11 @@
       let sx = 0, sy = 0, swiping = false;
       document.addEventListener('touchstart', e => {
         swiping = false;
-        if (sheet.state !== 'closed' || !e.touches[0] || e.target.closest('.bubble-nav, .task-bar-wrap, .sheet-root, .idx-swipe-tile, .ar-cats, .tk-edit, input, textarea')) return;
+        if (sheet.state !== 'closed' || !e.touches[0] || e.target.closest('.bubble-nav, .task-bar-wrap, .sheet-root, .idx-swipe-tile, .ar-cats, input, textarea')) return;
         sx = e.touches[0].clientX; sy = e.touches[0].clientY; swiping = true;
       }, { passive: true });
       document.addEventListener('touchend', e => {
-        if (!swiping || !e.changedTouches[0]) return;
+        if (!swiping || rowSwiped || !e.changedTouches[0]) return;
         swiping = false;
         const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
         if (Math.abs(dx) > 68 && Math.abs(dx) > Math.abs(dy) * 1.6) {
@@ -1975,6 +2001,7 @@
       document.body.classList.toggle('has-checkin-bar', tab === 'checkin');
       document.body.classList.toggle('has-task-bar', tab === 'tasks');
       document.body.classList.remove('tk-typing');
+      try { $('capInput').blur(); } catch (e) {}      // leaving Tasks: the add field gives the keyboard (and the dock) back
       setDockMini(false);
       renderTab(tab);
       const y = changed ? (tabScroll[tab] || 0) : 0;
@@ -3026,7 +3053,7 @@
       } catch (e) { return 'Open Link ↗'; }
     }
     function shortDueLabel(dateStr) {
-      if (!dateStr) return 'Someday';
+      if (!dateStr) return 'No date';
       const tStr = (todayData && todayData.todayStr) || todayIST();
       const tomStr = (todayData && todayData.tomorrowStr) || addDaysLocal(tStr, 1);
       if (dateStr === tStr) return 'Today';
@@ -3084,10 +3111,7 @@
       const mMap = { jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11 };
       const dMap = { sun:0, mon:1, tue:2, wed:3, thu:4, fri:5, sat:6 };
 
-      if (/\b(someday|backlog|later|no\s+date)\b/i.test(text)) {
-        dueDate = ''; dateMatched = true;
-        text = text.replace(/\b(someday|backlog|later|no\s+date)\b/i, ' ');
-      } else if (/\b(?:on\s+)?(tomorrow|tmrw|tom)\b/i.test(text)) {
+      if (/\b(?:on\s+)?(tomorrow|tmrw|tom)\b/i.test(text)) {
         dueDate = addDaysLocal(tStr, 1); dateMatched = true;
         text = text.replace(/\b(?:on\s+)?(tomorrow|tmrw|tom)\b/i, ' ');
       } else if (/\b(?:on\s+)?today\b/i.test(text)) {
@@ -3133,8 +3157,6 @@
       if (!dateMatched && quickDueOverride && quickDueOverride !== 'auto') {
         if (quickDueOverride === 'today') dueDate = tStr;
         else if (quickDueOverride === 'tomorrow') dueDate = addDaysLocal(tStr, 1);
-        else if (quickDueOverride === 'week') dueDate = addDaysLocal(tStr, 7);
-        else if (quickDueOverride === 'someday') dueDate = '';
       }
 
       let dueTime = '';
@@ -3175,29 +3197,34 @@
     const opDone = {};
     try { outbox = JSON.parse(lsGet(OUTBOX_KEY) || '[]') || []; } catch (e) { outbox = []; }
     if (outbox.length) resyncWanted = true;                  // changes left over from the last session: confirm the result once they are sent
+    outbox.forEach(o => { delete o.hold; });                 // …and a delete that was still waiting for Undo when the app closed has nothing left to wait for
     const saveOutbox = () => lsSet(OUTBOX_KEY, JSON.stringify(outbox));
     const newTmpId = () => 'tmp_' + Date.now() + '_' + (tmpSeq++);
 
+    // opts.hold (ms): the change waits that long before it is sent. A delete uses it, so Undo can still take it back;
+    // if the app is closed meanwhile the delete is already in the stored queue and goes out at the next launch.
     function queueOp(payload, opts) {
       const op = { opId: 'op' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), payload, tmp: (opts && opts.tmp) || '' };
+      if (opts && opts.hold) op.hold = Date.now() + opts.hold;
       if (opts && opts.done) opDone[op.opId] = opts.done;
       outbox.push(op);
       opEpoch++;
       saveOutbox();
       saveCache();
       flushOutbox();
+      return op;
     }
 
     // The server confirmed a row that was created optimistically: swap its temporary id for the real one everywhere.
     function adoptRealId(tmp, real) {
       outbox.forEach(o => { if (o.payload.id === tmp) o.payload.id = real; });
+      if (rs && rs.id === tmp) rs.id = real;                 // …including a sheet that is open on it
       if (!todayData) return;                                // changes left from the last session can land before the first screen has loaded
       const hit = findReminderAny(tmp);
       if (hit) hit.item.id = real;
       [todayData.todos, todayData.tomorrowTodos].forEach(arr => (arr || []).forEach(t => { if (t.id === tmp) t.id = real; }));
       const el = itemEl(tmp);
       if (el) { el.dataset.id = real; el._html = String(el._html || '').split(tmp).join(real); }       // same row, new id: no repaint
-      if (openItemId === tmp) openItemId = real;
     }
 
     async function flushOutbox() {
@@ -3206,12 +3233,14 @@
       clearTimeout(flushTimer);
       let stuck = false;
       try {
-        while (outbox.length) {
-          const op = outbox[0];
-          if (String(op.payload.id || '').indexOf('tmp_') === 0) { outbox.shift(); saveOutbox(); resyncWanted = true; continue; }   // the row it points at was never created
+        for (;;) {
+          const now = Date.now(), op = outbox.find(o => !(o.hold > now));      // a delete that is still waiting for Undo lets later changes go ahead of it
+          if (!op) break;
+          const drop = () => { const i = outbox.indexOf(op); if (i !== -1) outbox.splice(i, 1); };
+          if (String(op.payload.id || '').indexOf('tmp_') === 0) { drop(); saveOutbox(); resyncWanted = true; continue; }   // the row it points at was never created
           const res = await callApi(Object.assign({}, op.payload, { initData: tg.initData, opId: op.opId }), true);
           if (res && res.net) { stuck = true; lastSyncErr = res.error; break; }      // no answer from the server: keep it and try again
-          outbox.shift();
+          drop();
           const done = opDone[op.opId];
           delete opDone[op.opId];
           if (res && res.ok) {
@@ -3232,21 +3261,20 @@
         return;
       }
       flushFails = 0;
+      if (outbox.length) flushTimer = setTimeout(flushOutbox, Math.max(60, Math.min.apply(null, outbox.map(o => o.hold || 0)) - Date.now() + 40));      // come back when the earliest waiting delete is due
       if (syncState === 'off' && !syncingAll) setSyncState('done');
-      if (resyncWanted && !syncingAll) { resyncWanted = false; resyncToday(); }      // a sync in flight does this itself when it finishes
+      if (resyncWanted && !syncingAll && !outbox.length) { resyncWanted = false; resyncToday(); }      // a sync in flight does this itself when it finishes
     }
 
-    // ==================== FOCUS PAGE ====================
-    // Laid out after Apple Reminders: colour tiles for the smart lists, one big title, flat lists, a round + to add.
-    // Nothing on this page opens a sheet, so the page behind never moves, and every change updates only the rows it touches.
-    let capMode = 'rem', openItemId = '', rollArmed = false, searchFrom = 'focus';
-    const WHEN_QUICK = [['today', 'Today'], ['tomorrow', 'Tomorrow'], ['week', 'Next week'], ['someday', 'Someday']];
+    // ==================== TASKS PAGE ====================
+    // Laid out after Apple Reminders: four colour tiles for the lists, one big title, flat lists, a round + to add.
+    // Every change updates only the rows it touches; the page is never rebuilt and never scrolls by itself.
+    let capMode = 'rem', rollArmed = false, searchFrom = 'focus';
     const UP_GROUPS = [['tomorrow', 'Tomorrow'], ['week', 'This Week'], ['month', 'Next 30 Days'], ['later', 'Later']];
-    const SMART_LISTS = [['focus', 'Today'], ['upcoming', 'Scheduled'], ['someday', 'Someday'], ['all', 'All'], ['done', 'Done']];
-    const LIST_TITLE = { focus: 'Today', upcoming: 'Scheduled', someday: 'Someday', all: 'All', done: 'Done', search: 'Search' };
+    const SMART_LISTS = [['focus', 'Today'], ['upcoming', 'Scheduled'], ['all', 'All'], ['done', 'Done']];
+    const LIST_TITLE = { focus: 'Today', upcoming: 'Scheduled', all: 'All', done: 'Done', search: 'Search' };
     const SL_ICON = {
       upcoming: '<svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="16" rx="4"/><path d="M3.5 9.5h17M8 13.6h.01M12 13.6h.01M16 13.6h.01M8 17h.01M12 17h.01"/></svg>',
-      someday: '<svg viewBox="0 0 24 24"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/></svg>',
       all: '<svg viewBox="0 0 24 24"><path d="M4 13.5l2.3-7.1A2 2 0 0 1 8.2 5h7.6a2 2 0 0 1 1.9 1.4L20 13.5v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 13.5h4.6a3.4 3.4 0 0 0 6.8 0H20"/></svg>',
       done: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
     };
@@ -3274,19 +3302,21 @@
     }
 
     // ---------- Rows ----------
+    const SW_DEL = '<button type="button" class="sw-del" tabindex="-1">Delete</button>';      // the red panel a left swipe pulls in
+
     function todoRowHtml(t) {
-      return `<div class="tk-item" data-id="${esc(t.id)}" data-kind="todo"><div class="row todo-row ${t.done?'checked':''}"><div class="row-left"><div class="circle">${CHECK_SVG}</div><div class="label-wrap"><div class="habit-name">${esc(t.task)}</div>${t.carriedOver?'<div class="habit-sub">carried over</div>':''}</div></div><button type="button" class="del-btn" data-del="1" aria-label="Remove">×</button></div></div>`;
+      return `<div class="tk-item" data-id="${esc(t.id)}" data-kind="todo"><div class="row todo-row ${t.done?'checked':''}"><div class="row-left"><div class="circle">${CHECK_SVG}</div><div class="label-wrap"><div class="habit-name">${esc(t.task)}</div></div></div><button type="button" class="del-btn" aria-label="Delete">×</button></div>${SW_DEL}</div>`;
     }
 
-    // ctx: 'today' | 'tomorrow' | 'later' | 'someday' | 'lib' | 'done' — decides which facts are worth a line under the title
+    // ctx: 'today' | 'tomorrow' | 'later' | 'lib' | 'done' — decides which facts are worth a line under the title
     function reminderRowHtml(r, ctx) {
       const urls = extractUrls(r.notes), plain = stripUrlsFromNotes(r.notes, urls), meta = [];
       if (ctx === 'done') { if (r.lastCompleted) meta.push('Done ' + shortDueLabel(r.lastCompleted)); }
       else if (ctx === 'later' || ctx === 'lib') meta.push(shortDueLabel(r.dueDate));
       else if (ctx === 'today' && r.dueDate && r.dueDate < todayData.todayStr) meta.push('since ' + shortDueLabel(r.dueDate));      // carried over: a fact, not a verdict
-      if (r.dueTime && ctx !== 'done') meta.push('≈ ' + formatClock12(r.dueTime));
+      if (r.dueTime && ctx !== 'done') meta.push(formatClock12(r.dueTime));
       if (r.recurrence && r.recurrence !== 'One-time') meta.push('↻ ' + r.recurrence);
-      if ((ctx === 'lib' || ctx === 'done' || ctx === 'someday') && r.category) meta.push(r.category);
+      if ((ctx === 'lib' || ctx === 'done') && r.category) meta.push(r.category);
       const link = urls.length ? `<button type="button" class="rem-chip-link" data-ext-url="${esc(urls[0])}">${esc(linkLabel(urls[0]))}</button>` : '';
       return `
         <div class="tk-item" data-id="${esc(r.id)}" data-kind="rem">
@@ -3299,46 +3329,8 @@
                 ${meta.length || link ? `<div class="rem-meta-line">${meta.map(m => `<span>${esc(m)}</span>`).join('')}${link}</div>` : ''}
               </div>
             </div>
-            <span class="rem-caret">›</span>
           </div>
-          <div class="slot"><div class="slot-in"><div class="tk-detail"></div></div></div>
-        </div>
-      `;
-    }
-
-    function reminderDetailHtml(r, isDone) {
-      const urls = extractUrls(r.notes), plain = stripUrlsFromNotes(r.notes, urls);
-      const tStr = todayData.todayStr, p = tStr.split('-');
-      const dow = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])).getDay();
-      const seen = {};
-      if (!isDone) seen[r.dueDate || 'someday'] = 1;                    // never offer the day it is already on
-      const whens = [['Today', tStr], ['Tomorrow', addDaysLocal(tStr, 1)], ['Weekend', addDaysLocal(tStr, ((6 - dow + 7) % 7) || 7)], ['Next week', addDaysLocal(tStr, 7)], ['Someday', 'someday']]
-        .filter(w => { if (seen[w[1]]) return false; seen[w[1]] = 1; return true; });
-      const info = [r.category, r.recurrence && r.recurrence !== 'One-time' ? '↻ ' + r.recurrence : '', isDone ? '' : (r.dueDate ? 'Due ' + shortDueLabel(r.dueDate) : 'No date')].filter(Boolean).join(' · ');
-      return `
-        ${plain ? `<div class="tk-notes">${esc(plain)}</div>` : ''}
-        ${urls.length ? `<div class="rem-links-wrap">${urls.map(u => `<button type="button" class="rem-link-pill" data-ext-url="${esc(u)}">${esc(linkLabel(u))}</button>`).join('')}</div>` : ''}
-        <div class="tk-when">
-          ${whens.map(w => `<button type="button" class="snz-chip" data-when="${w[1]}">${w[0]}</button>`).join('')}
-          <label class="snz-chip"><span>Pick date</span><input type="date" data-when-pick="1" value="${esc(r.dueDate || tStr)}" /></label>
-        </div>
-        <div class="tk-foot"><span>${esc(info)}</span><button type="button" class="mini-link" data-edit="1">Edit</button></div>
-      `;
-    }
-
-    // Editing happens in the row itself. The fields are part of the page, so the keyboard scrolls them into view
-    // the ordinary way — there is no sheet to fight with.
-    function reminderEditHtml(r) {
-      const recs = RECURRENCE_OPTIONS.map(o => o.value);
-      if (r.recurrence && recs.indexOf(r.recurrence) === -1) recs.push(r.recurrence);
-      const chip = (grp, v, cur) => `<button type="button" class="ar-cat ${v===cur?'active':''}" data-ed-pick="${grp}" data-val="${esc(v)}">${esc(v)}</button>`;
-      return `
-        <div class="tk-edit">
-          <input class="text-input" data-ed="title" value="${esc(r.title)}" placeholder="Title" autocomplete="off" enterkeyhint="done" />
-          <textarea class="textarea-input" data-ed="notes" placeholder="Notes or a link…">${esc(r.notes || '')}</textarea>
-          <div class="ar-cats">${recs.map(v => chip('recurrence', v, r.recurrence || 'One-time')).join('')}</div>
-          <div class="ar-cats">${CATEGORY_OPTIONS.map(o => chip('category', o.value, r.category || 'Personal')).join('')}</div>
-          <div class="tk-edit-actions"><button type="button" class="btn-danger" data-ed-delete="1">Delete</button><span></span><button type="button" class="btn-ghost" data-ed-cancel="1">Cancel</button><button type="button" class="btn btn-primary" data-ed-save="1">Save</button></div>
+          ${SW_DEL}
         </div>
       `;
     }
@@ -3358,8 +3350,7 @@
       return el;
     }
 
-    // Keyed update: rows that left fold away, new rows grow in, a changed row swaps only its visible line
-    // (so an open card keeps its element and its motion), and everything else is untouched.
+    // Keyed update: rows that left fold away, new rows grow in, a changed row swaps only its visible line, and everything else is untouched.
     function syncList(box, items, rowHtml, animate, emptyText) {
       if (!box) return;
       const have = {}, want = {};
@@ -3385,7 +3376,7 @@
           box.insertBefore(el, ref);
           if (animate) growRow(el);
         } else {
-          if (el._html !== html && !el.classList.contains('editing')) {
+          if (el._html !== html) {
             el.replaceChild(rowFrom(html).firstElementChild, el.firstElementChild);
             el._html = html;
           }
@@ -3396,7 +3387,8 @@
       if (!items.length && emptyText) box.insertAdjacentHTML('beforeend', '<div class="empty-row">' + esc(emptyText) + '</div>');
     }
 
-    const todoList = () => (todoTarget === 'today' ? todayData.todos : todayData.tomorrowTodos);
+    const todoKey = () => (todoTarget === 'today' ? 'todos' : 'tomorrowTodos');
+    const todoList = () => todayData[todoKey()];
     const itemEl = id => Array.prototype.find.call(PAGE.querySelectorAll('.tk-item'), el => el.dataset.id === id && !el._leaving) || null;
 
     // Today's own items first (timed ones in order), then whatever was carried over.
@@ -3407,10 +3399,9 @@
       return fresh.concat(carried);
     }
 
-    // Someday, All and Done are flat lists. Search looks through everything, finished ones last.
+    // All and Done are flat lists. Search looks through everything, finished ones last.
     function flatItems() {
       if (focusTab === 'done') return todayData.completedReminders.slice();
-      if (focusTab === 'someday') return todayData.backlogReminders.slice();
       if (focusTab === 'all') return allActiveReminders();
       const q = remSearch.trim().toLowerCase();
       if (!q) return [];
@@ -3442,7 +3433,7 @@
       ensureRemBuckets();
       const A = animate !== false;
       paintMomentum();
-      const counts = { focus: todayData.reminders.length + todayData.todos.filter(t => !t.done).length, upcoming: todayData.upcomingReminders.length, someday: todayData.backlogReminders.length, all: allActiveReminders().length };
+      const counts = { focus: todayData.reminders.length + todayData.todos.filter(t => !t.done).length, upcoming: todayData.upcomingReminders.length, all: allActiveReminders().length };
       PAGE.querySelectorAll('.sl-card').forEach(card => {
         const n = card.querySelector('.sl-n'), v = counts[card.dataset.ft] === undefined ? '' : String(counts[card.dataset.ft]);      // Done shows no number: the sheet only sends the latest 30
         if (n.textContent !== v) n.textContent = v;
@@ -3451,14 +3442,11 @@
       if (dayNo && dayNo.textContent !== today) dayNo.textContent = today;      // the app can stay open past midnight
 
       if (focusTab === 'focus') {
-        const mw = todoList(), open = mw.filter(t => !t.done).length, tom = todoTarget === 'tomorrow';
-        syncList($('mwList'), mw, todoRowHtml, A);
-        const cnt = $('mwCount'), add = $('mwAdd');
-        if (cnt) cnt.textContent = mw.length ? mw.filter(t => t.done).length + '/' + Math.max(3, mw.length) : '';
-        if (add) {
-          add.hidden = open >= 3;
-          add.textContent = mw.length ? '＋ Add another · ' + (3 - open) + ' left' : (tom ? '＋ Plan tomorrow’s must-win tonight' : '＋ What would make today a win?');
-        }
+        const todos = todoList(), open = todos.filter(t => !t.done).length;
+        syncList($('tdList'), todos, todoRowHtml, A);
+        const cnt = $('tdCount'), add = $('tdAdd'), addTxt = todoTarget === 'tomorrow' ? '＋ New To-Do for tomorrow' : '＋ New To-Do';
+        if (cnt) cnt.textContent = open ? String(open) : '';
+        if (add && add.textContent !== addTxt) add.textContent = addTxt;
         const due = todayItems();
         syncList($('dueList'), due, r => reminderRowHtml(r, 'today'), A, 'Nothing due today.');
         const dc = $('dueCount');
@@ -3485,36 +3473,29 @@
         if (empty) empty.hidden = list.length > 0;
       } else {
         const finished = todayData.completedReminders, q = remSearch.trim();
-        syncList($('libList'), flatItems(), r => reminderRowHtml(r, finished.indexOf(r) !== -1 ? 'done' : (focusTab === 'someday' ? 'someday' : 'lib')), A,
+        syncList($('libList'), flatItems(), r => reminderRowHtml(r, finished.indexOf(r) !== -1 ? 'done' : 'lib'), A,
           focusTab !== 'search' ? 'Nothing here yet.' : (q ? 'Nothing matches “' + remSearch + '”.' : 'Search titles, notes and links.'));
         const clr = $('arSearchClr');
         if (clr) clr.hidden = !remSearch;
       }
-
-      if (openItemId) {                                       // the open card follows its reminder: reopened if re-created, refilled if it changed
-        const el = itemEl(openItemId);
-        if (!el) openItemId = '';
-        else if (!el.classList.contains('editing')) openItemDom(el);
-      }
       syncTypingClass();
     }
 
-    // The floating bars step aside while a row is being edited or a field in the page has the keyboard.
+    // The floating bars step aside while a field in the page (search) has the keyboard.
     function syncTypingClass() {
       const ae = document.activeElement;
-      const typing = Boolean(ae && ae.matches && ae.matches('textarea, input:not([type="date"])') && PAGE.contains(ae));
-      document.body.classList.toggle('tk-typing', activeTab === 'tasks' && (typing || Boolean(PAGE.querySelector('.tk-item.editing'))));
+      document.body.classList.toggle('tk-typing', activeTab === 'tasks' && Boolean(ae && ae.matches && ae.matches('textarea, input') && PAGE.contains(ae)));
     }
 
     function segmentHtml() {
       if (focusTab === 'focus') return `
         <section class="tk-sec">
           <div class="tk-sec-head">
-            <span class="tk-sec-title">Must-Wins</span><span class="tk-count" id="mwCount"></span>
-            <div class="day-toggle"><button type="button" data-mwday="today" class="${todoTarget==='today'?'active':''}">Today</button><button type="button" data-mwday="tomorrow" class="${todoTarget==='tomorrow'?'active':''}">Tomorrow</button></div>
+            <span class="tk-sec-title">Quick To-Dos</span><span class="tk-count" id="tdCount"></span>
+            <div class="day-toggle"><button type="button" data-tdday="today" class="${todoTarget==='today'?'active':''}">Today</button><button type="button" data-tdday="tomorrow" class="${todoTarget==='tomorrow'?'active':''}">Tomorrow</button></div>
           </div>
-          <div class="tk-list" id="mwList"></div>
-          <button type="button" class="mw-add" id="mwAdd"></button>
+          <div class="tk-list" id="tdList"></div>
+          <button type="button" class="td-add" id="tdAdd"></button>
         </section>
         <section class="tk-sec">
           <div class="tk-sec-head"><span class="tk-sec-title">Reminders</span><span class="tk-count" id="dueCount"></span></div>
@@ -3548,7 +3529,7 @@
     function paintSegment(slideDir) {
       const box = $('focusBody');
       if (!box) return;
-      openItemId = ''; rollArmed = false;
+      rollArmed = false; sw = null; swOpenEl = null;
       box.innerHTML = segmentHtml();
       const inp = $('arSearch');
       if (inp) {
@@ -3564,46 +3545,6 @@
       if (slideDir) enterAnim(box, slideDir, 260);
     }
 
-    // ---------- Open / edit a row in place ----------
-    function openItemDom(el) {
-      const found = el ? findReminderAny(el.dataset.id) : null;
-      if (!found) { openItemId = ''; return; }
-      const sig = found.key + JSON.stringify(found.item);
-      if (el._sig !== sig) { el._sig = sig; el.querySelector('.tk-detail').innerHTML = reminderDetailHtml(found.item, found.key === 'completedReminders'); }
-      el.classList.add('open');
-      el.querySelector('.slot').classList.add('open');
-    }
-
-    function closeItemDom(el) {
-      if (!el) return;
-      el.classList.remove('open', 'editing');
-      const s = el.querySelector('.slot');
-      if (s) s.classList.remove('open');
-      syncTypingClass();
-    }
-
-    // Leaving a card that is being edited keeps the edit, as Reminders does. False = it could not be saved (no title), so stay put.
-    function commitOpenEdit() {
-      const el = openItemId ? itemEl(openItemId) : null;
-      return !(el && el.classList.contains('editing')) || saveReminderEdit(el, openItemId);
-    }
-
-    function toggleItemOpen(id) {
-      const same = openItemId === id;
-      if (!commitOpenEdit()) return;
-      if (openItemId) closeItemDom(itemEl(openItemId));
-      openItemId = same ? '' : id;
-      feedback(same ? 'unpop' : 'tick');
-      if (same) return;
-      const el = itemEl(id);
-      openItemDom(el);
-      setTimeout(() => {                                      // keep the opened card clear of the capture bar
-        if (!el || !el.isConnected || openItemId !== id) return;
-        const over = el.getBoundingClientRect().bottom - (window.innerHeight - 150);
-        if (over > 0) { try { window.scrollBy({ top: over, behavior: 'smooth' }); } catch (e) { window.scrollBy(0, over); } }
-      }, 350);
-    }
-
     // ---------- Changes (all optimistic, all through the queue) ----------
     function toggleTodo(id, el) {
       const item = todoList().find(x => x.id === id);
@@ -3617,35 +3558,30 @@
       paintTasks();
     }
 
-    function deleteTodo(id) {
-      const arr = todoList(), idx = arr.findIndex(x => x.id === id);
-      if (idx === -1) return;
-      arr.splice(idx, 1);
-      feedback('unpop');
-      queueOp({ appAction: 'deleteTodo', id });
-      paintTasks();
-    }
-
-    function addMustWin(text) {
-      const arr = todoList();
-      if (arr.filter(t => !t.done).length >= 3) { showToast('Three must-wins is the limit — finish or drop one first'); return false; }
+    // Quick To-Dos: as many as you like. One that is not ticked stays on the list day after day until it is ticked or deleted.
+    function addTodo(text) {
       const tmp = newTmpId(), tom = todoTarget === 'tomorrow';
-      arr.push({ id: tmp, date: tom ? todayData.tomorrowStr : todayData.todayStr, task: text, done: false, carriedOver: false });
+      todoList().push({ id: tmp, date: tom ? todayData.tomorrowStr : todayData.todayStr, task: text, done: false, carriedOver: false });
       queueOp({ appAction: 'addTodo', task: text, target: todoTarget }, { tmp });
-      if (arr.filter(t => !t.done).length >= 3) setCapMode('rem');
-      if (focusTab !== 'focus') showToast('Added to ' + (tom ? 'tomorrow’s' : 'today’s') + ' must-wins');
+      if (focusTab !== 'focus') showToast('Added to Quick To-Dos' + (tom ? ' for tomorrow' : ''));
       paintTasks();
       return true;
+    }
+
+    const whenLabel = f => (f.dueDate ? shortDueLabel(f.dueDate) : 'No date') + (f.dueTime ? ' · ' + formatClock12(f.dueTime) : '') + (f.recurrence && f.recurrence !== 'One-time' ? ' · ' + f.recurrence : '');
+
+    function addReminder(f) {
+      const tmp = newTmpId();
+      placeReminderInBucket(Object.assign({ id: tmp, lastCompleted: '', overdue: false }, f));
+      queueOp(Object.assign({ appAction: 'addReminder' }, f), { tmp });
+      showToast('Added · ' + whenLabel(f));
+      paintTasks();
     }
 
     function addReminderFromText(raw) {
       const p = parseSmartInput(raw, capQuickDue);
       if (!p.title) { showToast('Add a few words to remember it by'); return false; }
-      const tmp = newTmpId();
-      placeReminderInBucket({ id: tmp, title: p.title, dueDate: p.dueDate, dueTime: p.dueTime || '', recurrence: p.recurrence, category: p.category, notes: p.notes, lastCompleted: '', overdue: false });
-      queueOp({ appAction: 'addReminder', title: p.title, dueDate: p.dueDate, dueTime: p.dueTime || '', recurrence: p.recurrence, category: p.category, notes: p.notes }, { tmp });
-      showToast('Added · ' + shortDueLabel(p.dueDate) + (p.recurrence !== 'One-time' ? ' · ' + p.recurrence : ''));
-      paintTasks();
+      addReminder({ title: p.title, notes: p.notes, dueDate: p.dueDate, dueTime: p.dueTime || '', recurrence: p.recurrence, category: p.category });
       return true;
     }
 
@@ -3660,7 +3596,6 @@
       if (item.lastCompleted !== todayData.todayStr) todayData.doneTodayCount = Number(todayData.doneTodayCount || 0) + 1;      // the sheet counts each reminder once a day
       item.lastCompleted = todayData.todayStr;
       if (!repeats) todayData.completedReminders.unshift(item);
-      if (openItemId === id) openItemId = '';
       queueOp({ appAction: 'completeReminder', id: item.id }, { done: res => {
         if (!repeats) return;                                 // a repeating one comes back on the date the server works out
         if (res.nextDue) { item.dueDate = res.nextDue; placeReminderInBucket(item); showToast('Done · next ' + shortDueLabel(res.nextDue)); }
@@ -3676,26 +3611,8 @@
       const item = found.arr.splice(found.idx, 1)[0];
       feedback('pop');
       placeReminderInBucket(item);
-      if (openItemId === id) openItemId = '';
       queueOp({ appAction: 'restoreReminder', id: item.id });
       showToast('Back on your list');
-      paintTasks();
-    }
-
-    function rescheduleReminder(id, newDue) {
-      const found = findReminderAny(id);
-      if (!found) return;
-      const wasCompleted = found.key === 'completedReminders';
-      if (!wasCompleted && (found.item.dueDate || '') === newDue) return;
-      const item = found.arr.splice(found.idx, 1)[0];
-      item.dueDate = newDue;
-      placeReminderInBucket(item);
-      if (openItemId === id) openItemId = '';
-      const payload = { appAction: 'updateReminder', id: item.id, dueDate: newDue };
-      if (wasCompleted) payload.active = true;
-      queueOp(payload);
-      feedback('tick');
-      showToast('Moved to ' + shortDueLabel(newDue));
       paintTasks();
     }
 
@@ -3705,123 +3622,148 @@
       rollArmed = false;
       if (!moving.length) return;
       moving.forEach(r => { r.dueDate = tom; placeReminderInBucket(r); });
-      openItemId = '';
       feedback('chime');
       queueOp({ appAction: 'bulkMoveOverdue', targetDate: tom, includeToday: true });
       showToast('Rolled ' + moving.length + ' to tomorrow. Rest well.');
       paintTasks();
     }
 
-    function saveReminderEdit(el, id) {
-      const found = findReminderAny(id);
-      if (!found) return true;
-      const title = el.querySelector('[data-ed="title"]').value.trim();
-      if (!title) { showToast('Give it a title'); return false; }
-      const picked = g => { const a = el.querySelector('[data-ed-pick="' + g + '"].active'); return a ? a.dataset.val : ''; };
-      const r = found.item;
-      r.title = title;
-      r.notes = el.querySelector('[data-ed="notes"]').value.trim();
-      r.recurrence = picked('recurrence') || r.recurrence;
-      r.category = picked('category') || r.category;
-      if (found.key !== 'completedReminders') { found.arr.splice(found.idx, 1); placeReminderInBucket(r); }      // title may change its place in the list
-      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-      closeItemDom(el);                                      // the card folds shut while its line updates underneath
-      openItemId = '';
-      queueOp({ appAction: 'updateReminder', id: r.id, title, notes: r.notes, recurrence: r.recurrence, category: r.category });
-      feedback('chime');
+    // Delete, with Undo. The row leaves the screen at once. The delete itself waits in the queue for a few seconds:
+    // Undo inside that time simply takes it out again, so nothing ever has to be re-created on the server.
+    const UNDO_MS = 5000;
+    function deleteWithUndo(kind, id) {
+      let put;                                                // how to put it back, with whatever id it has by then
+      if (kind === 'todo') {
+        const key = ['todos', 'tomorrowTodos'].find(k => (todayData[k] || []).some(x => x.id === id));
+        if (!key) return;
+        const idx = todayData[key].findIndex(x => x.id === id), item = todayData[key].splice(idx, 1)[0];
+        put = realId => { item.id = realId; todayData[key].splice(Math.min(idx, todayData[key].length), 0, item); };
+      } else {
+        const found = findReminderAny(id);
+        if (!found) return;
+        const item = found.arr.splice(found.idx, 1)[0], wasDone = found.key === 'completedReminders', idx = found.idx;
+        put = realId => {
+          item.id = realId;
+          if (wasDone) todayData.completedReminders.splice(Math.min(idx, todayData.completedReminders.length), 0, item);
+          else placeReminderInBucket(item);
+        };
+      }
+      if (swOpenEl && swOpenEl.dataset.id === id) swOpenEl = null;
+      feedback('unpop');
+      const op = queueOp({ appAction: kind === 'todo' ? 'deleteTodo' : 'deleteReminder', id }, { hold: UNDO_MS + 600 });
+      showToast(kind === 'todo' ? 'To-do deleted' : 'Reminder deleted', { label: 'Undo', ms: UNDO_MS, fn: () => {
+        const i = outbox.indexOf(op);
+        if (i === -1 || !(op.hold > Date.now())) { showToast('Already deleted'); return; }
+        outbox.splice(i, 1);
+        opEpoch++;
+        saveOutbox();
+        put(op.payload.id);
+        saveCache();
+        feedback('pop');
+        paintTasks();
+      } });
       paintTasks();
-      return true;
     }
 
-    function deleteReminderById(id) {
-      const found = findReminderAny(id);
-      if (!found) return;
-      found.arr.splice(found.idx, 1);
-      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-      const el = itemEl(id);
-      if (el) el.classList.remove('editing');
-      openItemId = '';
-      queueOp({ appAction: 'deleteReminder', id });
-      feedback('unpop');
-      showToast('Deleted');
-      paintTasks();
+    // ---------- Swipe a row left to delete ----------
+    // The row follows the finger on transform only. Let go past 60% of its width and it is deleted; let go earlier and it rests
+    // open on a Delete button, or springs shut. A drag this claims is reported through rowSwiped, so the page never changes tab under it;
+    // up-and-down scrolling is the browser's own (touch-action: pan-y on the row), so the two never compete.
+    const SW_OPEN = 88, SW_FULL = 0.6;
+    let sw = null, swOpenEl = null, swSwallow = false, rowSwiped = false, swRaf = 0;
+
+    function swPaint(el, x, animate) {
+      el.classList.add('sw-on');
+      el.classList.toggle('sw-anim', Boolean(animate));
+      el.style.setProperty('--sx', x + 'px');
+    }
+
+    function swClose(el) {
+      el = el || swOpenEl;
+      if (!el) return;
+      if (el === swOpenEl) swOpenEl = null;
+      swPaint(el, 0, true);
+      setTimeout(() => {                                      // back at rest: drop the transform altogether
+        if (el === swOpenEl || (sw && sw.el === el)) return;
+        el.classList.remove('sw-on', 'sw-anim');
+        el.style.removeProperty('--sx');
+      }, 330);
+    }
+
+    function swStart(e) {
+      swSwallow = false; rowSwiped = false; sw = null;
+      if (activeTab !== 'tasks') return;
+      const item = e.target && e.target.closest ? e.target.closest('.tk-item') : null;
+      if (swOpenEl && swOpenEl !== item) { swClose(); swSwallow = true; }      // a touch anywhere else puts an open row back, and does nothing more
+      if (!item || item._leaving || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      sw = { el: item, x0: t.clientX, y0: t.clientY, base: item === swOpenEl ? -SW_OPEN : 0, x: 0, w: item.offsetWidth || 1, drag: false, full: false };
+    }
+
+    function swMove(e) {
+      if (!sw || !e.touches[0]) return;
+      const t = e.touches[0];
+      if (!sw.drag) {
+        const dx = t.clientX - sw.x0, dy = t.clientY - sw.y0;
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        // The row takes a drag only if it is mostly sideways, and leftward (or either way once it is open). Anything else is a scroll or a tab swipe.
+        if (Math.abs(dx) <= Math.abs(dy) * 1.2 || (dx > 0 && sw.base === 0)) { sw = null; return; }
+        sw.drag = true; rowSwiped = true;
+        sw.x0 = t.clientX;                                    // start from where the finger is now, so the row does not jump
+      }
+      sw.x = Math.max(-sw.w, Math.min(0, sw.base + (t.clientX - sw.x0)));
+      const full = -sw.x > sw.w * SW_FULL;
+      if (full !== sw.full) { sw.full = full; try { tg.HapticFeedback.impactOccurred(full ? 'medium' : 'light'); } catch (err) {} }      // a bump at the point of no return
+      if (!swRaf) swRaf = requestAnimationFrame(() => { swRaf = 0; if (sw && sw.drag) swPaint(sw.el, sw.x, false); });
+    }
+
+    function swEnd(e) {
+      const s = sw;
+      sw = null;
+      if (!s || !s.drag) return;
+      if (swRaf) { cancelAnimationFrame(swRaf); swRaf = 0; }
+      const el = s.el;
+      if (s.full && e.type !== 'touchcancel') {
+        if (swOpenEl === el) swOpenEl = null;
+        swPaint(el, -s.w, true);                              // the red panel sweeps across, then the row folds away
+        setTimeout(() => { if (el.isConnected && !el._leaving) deleteWithUndo(el.dataset.kind, el.dataset.id); }, 180);
+      } else if (-s.x > SW_OPEN / 2) { swOpenEl = el; swPaint(el, -SW_OPEN, true); }
+      else swClose(el);
     }
 
     // ---------- Taps on this page (one delegated handler; rows are never re-bound) ----------
     function onTasksTap(t) {
+      if (swSwallow) { swSwallow = false; return true; }
       const tk = t.closest('.tk-item');
       if (tk && !tk._leaving) {
-        const id = tk.dataset.id;
-        if (tk.dataset.kind === 'todo') {
-          if (t.closest('.del-btn')) deleteTodo(id); else toggleTodo(id, tk);
-          return true;
-        }
-        if (t.closest('input, textarea')) return true;
-        const when = t.closest('[data-when]');
-        if (when) { rescheduleReminder(id, when.dataset.when === 'someday' ? '' : when.dataset.when); return true; }
-        if (t.closest('[data-edit]')) {
-          const found = findReminderAny(id);
-          if (found) {
-            feedback('tick');
-            tk.classList.add('editing');
-            tk._sig = '';
-            tk.querySelector('.tk-detail').innerHTML = reminderEditHtml(found.item);
-            syncTypingClass();
-            setTimeout(() => {                                  // bring the whole form into view once it has opened
-              if (!tk.isConnected || !tk.classList.contains('editing')) return;
-              const over = tk.getBoundingClientRect().bottom - (window.innerHeight - 16);
-              if (over > 0) { try { window.scrollBy({ top: over, behavior: 'smooth' }); } catch (e) { window.scrollBy(0, over); } }
-            }, 350);
-          }
-          return true;
-        }
-        const pick = t.closest('[data-ed-pick]');
-        if (pick) {
-          feedback('tick');
-          tk.querySelectorAll('[data-ed-pick="' + pick.dataset.edPick + '"]').forEach(b => b.classList.toggle('active', b === pick));
-          return true;
-        }
-        if (t.closest('[data-ed-save]')) { saveReminderEdit(tk, id); return true; }
-        if (t.closest('[data-ed-cancel]')) {
-          const found = findReminderAny(id);
-          feedback('unpop');
-          tk.classList.remove('editing');
-          if (found) openItemDom(tk);
-          syncTypingClass();
-          return true;
-        }
-        const del = t.closest('[data-ed-delete]');
-        if (del) {
-          if (del.dataset.armed) { deleteReminderById(id); return true; }
-          del.dataset.armed = '1'; del.textContent = 'Tap again to delete';        // one accidental tap never deletes
-          setTimeout(() => { if (del.isConnected) { delete del.dataset.armed; del.textContent = 'Delete'; } }, 3000);
-          return true;
-        }
+        const id = tk.dataset.id, kind = tk.dataset.kind;
+        if (t.closest('.sw-del') || t.closest('.del-btn')) { deleteWithUndo(kind, id); return true; }
+        if (swOpenEl === tk) { swClose(); return true; }      // a tap on a swiped-open row just closes it
+        if (kind === 'todo') { toggleTodo(id, tk); return true; }
         if (t.closest('.rem-check-hit')) {
           const found = findReminderAny(id);
           if (found && found.key === 'completedReminders') restoreReminderById(id); else completeReminderById(id);
           return true;
         }
-        if (t.closest('.tk-detail')) return true;             // taps on notes or empty space inside an open card do nothing
-        toggleItemOpen(id);
+        openReminderSheet(id);                                // tap a reminder: its details
         return true;
       }
 
-      const day = t.closest('[data-mwday]');
+      const day = t.closest('[data-tdday]');
       if (day) {
-        const next = day.dataset.mwday;
+        const next = day.dataset.tdday;
         if (next === todoTarget) return true;
         feedback('tick');
         todoTarget = next;
-        PAGE.querySelectorAll('[data-mwday]').forEach(b => b.classList.toggle('active', b.dataset.mwday === next));
+        PAGE.querySelectorAll('[data-tdday]').forEach(b => b.classList.toggle('active', b.dataset.tdday === next));
         paintTasks(false);
-        enterAnim($('mwList'), next === 'tomorrow' ? 1 : -1, 240);
+        enterAnim($('tdList'), next === 'tomorrow' ? 1 : -1, 240);
         paintCapturePreview();
         return true;
       }
-      if (t.closest('#mwAdd')) {
+      if (t.closest('#tdAdd')) {
         feedback('tick');
-        openComposer('mw');
+        openComposer('todo');
         return true;
       }
       const fold = t.closest('[data-fold]');
@@ -3843,7 +3785,7 @@
       const card = t.closest('.sl-card');
       if (card) {
         const next = card.dataset.ft, order = SMART_LISTS.map(l => l[0]);
-        if (next === focusTab || !commitOpenEdit()) return true;
+        if (next === focusTab) return true;
         const dir = order.indexOf(next) > order.indexOf(focusTab) ? 1 : -1;
         feedback('tick');
         focusTab = next;
@@ -3852,7 +3794,6 @@
         return true;
       }
       if (t.closest('#searchBtn')) {
-        if (!commitOpenEdit()) return true;
         feedback('tick');
         searchFrom = focusTab;
         focusTab = 'search';
@@ -3875,7 +3816,6 @@
     }
 
     function closeSearch() {
-      if (!commitOpenEdit()) return;
       feedback('unpop');
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       focusTab = searchFrom;
@@ -3884,83 +3824,365 @@
       paintSegment(0);
     }
 
-    // ---------- Capture: a round + that turns into the capture box only while you are adding ----------
-    function setCapMode(mode) {
-      capMode = mode;
-      paintCapturePreview();
+    // ==================== REMINDER SHEET ====================
+    // One sheet for a new reminder ("Custom") and for an existing one (tap it). After Apple Reminders: title, notes and link;
+    // date on a month calendar; time; repeat; list. It is the app's own sheet, so it rises on transform alone and the page behind
+    // neither moves nor reflows. Pickers open in place inside it; nothing here depends on the phone's native date or time dialogs.
+    const REPEAT_PRESETS = RECURRENCE_OPTIONS.map(o => o.value).filter(v => v !== 'One-time');
+    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const DOW3 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const RS_ICO = {
+      date: '<span class="rs-ico"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="16" rx="3.5"/><path d="M3.5 9.5h17M8 3v3M16 3v3"/></svg></span>',
+      time: '<span class="rs-ico time"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>',
+      rec: '<span class="rs-ico rec"><svg viewBox="0 0 24 24"><path d="M17 3.5l3 3-3 3M4 11.5v-1a4 4 0 0 1 4-4h12M7 20.5l-3-3 3-3M20 12.5v1a4 4 0 0 1-4 4H4"/></svg></span>',
+      list: '<span class="rs-ico list"><svg viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"/></svg></span>'
+    };
+    let rs = null;                                           // the draft behind the open sheet
+
+    function longDateLabel(ds) {
+      if (!ds) return 'None';
+      const s = shortDueLabel(ds);
+      if (s === 'Today' || s === 'Tomorrow') return s;
+      const p = ds.split('-'), d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      return DOW3[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()].slice(0, 3) + (p[0] !== todayData.todayStr.slice(0, 4) ? ' ' + p[0] : '');
     }
 
+    // "Every N units" in the words the server stores (the same ones its own parser writes).
+    function repeatText(n, unit) {
+      if (n <= 1) return { day: 'Daily', week: 'Weekly', month: 'Monthly', year: 'Yearly' }[unit];
+      if (unit === 'week' && n === 2) return 'Biweekly';
+      if (unit === 'month' && n === 3) return 'Quarterly';
+      return 'Every ' + n + ' ' + unit + 's';
+    }
+    function repeatParts(rec) {
+      const low = String(rec || '').toLowerCase(), m = low.match(/every\s+(\d+)\s*(day|week|month|year)/);
+      if (m) return { n: Math.max(1, Number(m[1])), unit: m[2] };
+      const fixed = { daily: [1, 'day'], weekly: [1, 'week'], biweekly: [2, 'week'], monthly: [1, 'month'], quarterly: [3, 'month'], yearly: [1, 'year'] }[low];
+      return fixed ? { n: fixed[0], unit: fixed[1] } : { n: 1, unit: 'month' };
+    }
+
+    function normUrl(u) {
+      u = String(u || '').trim();
+      if (!u || /^https?:\/\//i.test(u)) return u;
+      return /^[^\s/]+\.[^\s]+$/.test(u) ? 'https://' + u : u;       // "youtu.be/abc" becomes a link the row and the bot can open
+    }
+
+    // What is saved: the link sits on the first line of the notes, which is where the row, the brief and the bot's Open Link button look for it.
+    function rsFields() {
+      const url = normUrl(rs.url);
+      return {
+        title: rs.title.trim(), notes: [url, rs.notes.trim()].filter(Boolean).join('\n'),
+        dueDate: rs.date, dueTime: rs.date ? rs.time : '', recurrence: rs.date ? rs.rec : 'One-time', category: rs.cat
+      };
+    }
+
+    function defaultTime() {
+      if (rs.date !== todayData.todayStr) return '09:00';
+      const h = new Date(Date.now() + 330 * 60000).getUTCHours();      // the hour in IST, whatever zone the phone is set to
+      return String(Math.min(23, h + 1)).padStart(2, '0') + ':00';
+    }
+
+    function calendarHtml() {
+      const y = Number(rs.ym.slice(0, 4)), m = Number(rs.ym.slice(5, 7)) - 1, tStr = todayData.todayStr;
+      const lead = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+      let cells = '';
+      for (let i = 0; i < 42; i++) {
+        const d = i - lead + 1;
+        if (d < 1 || d > days) { cells += '<span></span>'; continue; }
+        const ds = rs.ym + '-' + String(d).padStart(2, '0');
+        cells += `<button type="button" class="cal-d${ds === rs.date ? ' sel' : ''}${ds === tStr ? ' now' : ''}${ds < tStr ? ' past' : ''}" data-rs="day" data-day="${ds}">${d}</button>`;
+      }
+      return `<div class="cal-head"><span class="cal-month">${MONTHS[m]} ${y}</span><button type="button" class="cal-nav" data-rs="month" data-step="-1" aria-label="Previous month">‹</button><button type="button" class="cal-nav" data-rs="month" data-step="1" aria-label="Next month">›</button></div>
+        <div class="cal-dow">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => `<span>${d}</span>`).join('')}</div>
+        <div class="cal-grid">${cells}</div>`;
+    }
+
+    function timeHtml() {
+      const t = rs.time || '09:00', h24 = Number(t.slice(0, 2)), mm = Number(t.slice(3)), pm = h24 >= 12, h12 = (h24 % 12) || 12;
+      const cell = (sel, attr, label) => `<button type="button" class="tm-c${sel ? ' sel' : ''}" ${attr}>${label}</button>`;
+      return `<div class="tm-top"><span class="tm-cap">Hour</span><div class="seg"><button type="button" class="${pm ? '' : 'on'}" data-rs="ampm" data-ap="am">AM</button><button type="button" class="${pm ? 'on' : ''}" data-rs="ampm" data-ap="pm">PM</button></div></div>
+        <div class="tm-grid" style="padding-top:8px">${[12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(h => cell(h === h12, `data-rs="hour" data-h="${h}"`, h)).join('')}</div>
+        <div class="tm-cap">Minute</div>
+        <div class="tm-grid">${[0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55].map(v => cell(v === mm, `data-rs="min" data-m="${v}"`, ':' + String(v).padStart(2, '0'))).join('')}</div>`;
+    }
+
+    function repeatHtml() {
+      const p = repeatParts(rs.rec);
+      return `<div class="rp-grid">${REPEAT_PRESETS.map(v => `<button type="button" class="rp-c${v === rs.rec ? ' sel' : ''}" data-rs="rec" data-val="${esc(v)}">${esc(v)}</button>`).join('')}</div>
+        <div class="rp-custom"><span>Every</span><button type="button" class="rp-step" data-rs="step" data-step="-1" aria-label="Fewer">−</button><span class="rp-n" id="rpN">${p.n}</span><button type="button" class="rp-step" data-rs="step" data-step="1" aria-label="More">+</button>
+          <div class="seg">${['day', 'week', 'month', 'year'].map(u => `<button type="button" class="${u === p.unit ? 'on' : ''}" data-rs="unit" data-unit="${u}">${u}${p.n === 1 ? '' : 's'}</button>`).join('')}</div></div>`;
+    }
+
+    function rsHeadHtml() {
+      return `<div class="rs-head"><button type="button" class="rs-cancel" data-rs="cancel">Cancel</button><div class="rs-title">${rs.id ? 'Details' : 'New Reminder'}</div><button type="button" class="rs-save" data-rs="save">${rs.id ? 'Done' : 'Add'}</button></div>`;
+    }
+
+    function rsBodyHtml() {
+      return `
+        <div class="rs-form">
+          <div class="rs-group">
+            <input class="rs-in" data-rsf="title" value="${esc(rs.title)}" placeholder="Title" autocomplete="off" enterkeyhint="done" />
+            <textarea class="rs-in" data-rsf="notes" placeholder="Notes" rows="2">${esc(rs.notes)}</textarea>
+            <div class="rs-url"><input class="rs-in" data-rsf="url" value="${esc(rs.url)}" placeholder="URL" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="done" /><button type="button" class="rs-open" id="rsOpenUrl" hidden>Open ↗</button></div>
+          </div>
+          <div class="rs-group">
+            <button type="button" class="rs-row" data-rs="sec" data-sec="date">${RS_ICO.date}<span class="rs-lbl">Date</span><span class="rs-val" id="rsDateVal"></span></button>
+            <div class="slot" id="rsDateSlot"><div class="slot-in"><div class="rs-pick" id="rsCal"></div></div></div>
+            <div class="rs-row" data-rs="sec" data-sec="time">${RS_ICO.time}<span class="rs-lbl">Time</span><span class="rs-val" id="rsTimeVal"></span><button type="button" class="toggle-pill" role="switch" aria-label="Time" data-rs="tog" data-tog="time"></button></div>
+            <div class="slot" id="rsTimeSlot"><div class="slot-in"><div class="rs-pick" id="rsTime"></div></div></div>
+          </div>
+          <div class="rs-group">
+            <div class="rs-row" data-rs="sec" data-sec="rec">${RS_ICO.rec}<span class="rs-lbl">Repeat</span><span class="rs-val" id="rsRecVal"></span><button type="button" class="toggle-pill" role="switch" aria-label="Repeat" data-rs="tog" data-tog="rec"></button></div>
+            <div class="slot" id="rsRecSlot"><div class="slot-in"><div class="rs-pick" id="rsRec"></div></div></div>
+          </div>
+          <div class="rs-group">
+            <div class="rs-row rs-row-list">${RS_ICO.list}<span class="rs-lbl">List</span><div class="ar-cats rs-cats" id="rsCats">${CATEGORY_OPTIONS.map(o => `<button type="button" class="ar-cat" data-rs="cat" data-val="${esc(o.value)}">${esc(o.label)}</button>`).join('')}</div></div>
+          </div>
+          ${rs.id ? '<div class="rs-group"><button type="button" class="rs-row rs-del" data-rs="delete">Delete Reminder</button></div>' : ''}
+        </div>
+      `;
+    }
+
+    // Brings the sheet in line with the draft. Only what changed is written, so a tap never rebuilds the form or moves the scroll.
+    function rsPaint() {
+      const put = (el, html) => { if (el && el._h !== html) { el._h = html; el.innerHTML = html; } };
+      const say = (el, txt) => { if (el && el.textContent !== txt) el.textContent = txt; };
+      const timeOn = Boolean(rs.time), recOn = rs.rec !== 'One-time';
+      say($('rsDateVal'), longDateLabel(rs.date));
+      say($('rsTimeVal'), timeOn ? formatClock12(rs.time) : '');
+      say($('rsRecVal'), recOn ? rs.rec : '');
+      [['time', timeOn], ['rec', recOn]].forEach(p => {
+        const sw2 = SBODY.querySelector('[data-tog="' + p[0] + '"]');
+        if (sw2) { sw2.classList.toggle('on', p[1]); sw2.setAttribute('aria-checked', String(p[1])); }
+      });
+      // A picker is only built when it is the one showing (a folded one keeps what it had, so it can fold away gracefully).
+      if (rs.open === 'date') put($('rsCal'), calendarHtml());
+      if (rs.open === 'time' && timeOn) put($('rsTime'), timeHtml());
+      if (rs.open === 'rec' && recOn) put($('rsRec'), repeatHtml());
+      $('rsDateSlot').classList.toggle('open', rs.open === 'date');
+      $('rsTimeSlot').classList.toggle('open', rs.open === 'time' && timeOn);
+      $('rsRecSlot').classList.toggle('open', rs.open === 'rec' && recOn);
+      SBODY.querySelectorAll('#rsCats .ar-cat').forEach(b => b.classList.toggle('active', b.dataset.val === rs.cat));
+      const url = normUrl(rs.url), open = $('rsOpenUrl'), isLink = /^https?:\/\/\S+$/i.test(url);
+      if (open) { open.hidden = !isLink; if (isLink) open.dataset.extUrl = url; else delete open.dataset.extUrl; }
+      rsTouch();
+    }
+
+    // Unsaved changes hold the sheet open against a stray pull-down or a tap outside; Cancel and Done are the ways out.
+    function rsTouch() {
+      const f = rsFields(), save = SBODY.querySelector('.rs-save');
+      sheet.locked = JSON.stringify(f) !== rs.was;
+      if (save) save.disabled = !f.title;
+    }
+
+    // id: the reminder to open. No id: a new one, started from `seed` (what was typed in the bar, already read for a date, time and repeat).
+    function openReminderSheet(id, seed) {
+      const found = id ? findReminderAny(id) : null;
+      if (id && !found) return;
+      const r = found ? found.item : seed, urls = extractUrls(r.notes);
+      rs = {
+        id: id || '', title: r.title || '', url: urls[0] || '', notes: urls.length ? stripUrlsFromNotes(r.notes, [urls[0]]) : String(r.notes || ''),
+        date: r.dueDate || '', time: r.dueTime || '', rec: r.recurrence || 'One-time', cat: r.category || 'Personal',
+        open: id ? '' : 'date'                                  // a new one opens on the calendar: that is why "Custom" was tapped
+      };
+      rs.ym = (rs.date || todayData.todayStr).slice(0, 7);
+      rs.was = JSON.stringify(rsFields());
+      if (id && document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      feedback('pop');
+      openSheet({ title: id ? 'Details' : 'New Reminder', mode: 'reminder', size: 'large', stickyHtml: rsHeadHtml(), customHtml: rsBodyHtml() });
+      rsPaint();
+    }
+
+    function rsReveal(slotId) {
+      setTimeout(() => {                                      // once it has opened, bring the whole picker into view
+        const el = $(slotId);
+        if (!el || sheet.mode !== 'reminder') return;
+        const over = el.getBoundingClientRect().bottom - LIST.getBoundingClientRect().bottom + 12;
+        if (over > 0) { try { LIST.scrollBy({ top: over, behavior: 'smooth' }); } catch (e) { LIST.scrollTop += over; } }
+      }, 350);
+    }
+
+    function rsSave() {
+      const f = rsFields();
+      if (!f.title) { showToast('Give it a title'); return; }
+      if (!rs.id) {
+        addReminder(f);
+        clearCapture();                                       // the words typed in the bar have been used
+      } else {
+        // Only what was changed here is sent, so a change made elsewhere meanwhile (a snooze from the chat, say) is not written over.
+        const found = findReminderAny(rs.id), was = JSON.parse(rs.was), changed = {};
+        Object.keys(f).forEach(k => { if (f[k] !== was[k]) changed[k] = f[k]; });
+        if (found && Object.keys(changed).length) {
+          const r = found.item, wasDone = found.key === 'completedReminders';
+          const payload = Object.assign({ appAction: 'updateReminder', id: r.id }, changed);
+          Object.assign(r, changed);
+          if (!wasDone || changed.dueDate !== undefined) {    // a finished reminder given a new date goes back on the list
+            found.arr.splice(found.idx, 1);
+            if (wasDone) payload.active = true;
+            placeReminderInBucket(r);
+          }
+          queueOp(payload);
+          paintTasks();
+        }
+      }
+      feedback('chime');
+      closeSheet();
+    }
+
+    function onReminderSheetTap(e) {
+      if (sheet.mode !== 'reminder' || !rs) return;
+      const b = e.target.closest('[data-rs]');
+      if (!b || !SBODY.contains(b)) return;
+      const act = b.dataset.rs;
+      if (act === 'cancel') { feedback('unpop'); closeSheet(); return; }
+      if (act === 'save') { rsSave(); return; }
+      if (act === 'delete') { const id = rs.id; closeSheet(); deleteWithUndo('rem', id); return; }
+      feedback('tick');
+      const needDate = () => { if (!rs.date) { rs.date = todayData.todayStr; rs.ym = rs.date.slice(0, 7); } };      // a time or a repeat needs a day to hang on
+      const turnOn = k => { needDate(); if (k === 'time') rs.time = defaultTime(); else rs.rec = 'Monthly'; rs.open = k; };
+      const isOn = k => (k === 'time' ? Boolean(rs.time) : rs.rec !== 'One-time');
+      let reveal = '';
+      if (act === 'sec') {
+        const k = b.dataset.sec;
+        if (k !== 'date' && !isOn(k)) turnOn(k); else rs.open = rs.open === k ? '' : k;
+        if (rs.open === k) reveal = k;
+      } else if (act === 'tog') {
+        const k = b.dataset.tog;
+        if (isOn(k)) { if (k === 'time') rs.time = ''; else rs.rec = 'One-time'; if (rs.open === k) rs.open = ''; }
+        else { turnOn(k); reveal = k; }
+      } else if (act === 'day') {
+        rs.date = b.dataset.day;
+      } else if (act === 'month') {
+        const d = new Date(Number(rs.ym.slice(0, 4)), Number(rs.ym.slice(5, 7)) - 1 + Number(b.dataset.step), 1);
+        rs.ym = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      } else if (act === 'hour' || act === 'min' || act === 'ampm') {
+        const t = rs.time || '09:00';
+        let h = Number(t.slice(0, 2)), m = Number(t.slice(3));
+        const pm = act === 'ampm' ? b.dataset.ap === 'pm' : h >= 12;
+        if (act === 'hour') h = Number(b.dataset.h) % 12;
+        else if (act === 'min') m = Number(b.dataset.m);
+        h = (h % 12) + (pm ? 12 : 0);
+        rs.time = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+      } else if (act === 'rec') {
+        rs.rec = b.dataset.val;
+      } else if (act === 'step' || act === 'unit') {
+        const p = repeatParts(rs.rec);
+        if (act === 'step') p.n = Math.max(1, Math.min(99, p.n + Number(b.dataset.step))); else p.unit = b.dataset.unit;
+        rs.rec = repeatText(p.n, p.unit);
+      } else if (act === 'cat') {
+        rs.cat = b.dataset.val;
+      }
+      rsPaint();
+      if (reveal) rsReveal('rs' + reveal[0].toUpperCase() + reveal.slice(1) + 'Slot');
+    }
+
+    function onReminderSheetInput(e) {
+      const f = e.target && e.target.dataset ? e.target.dataset.rsf : '';
+      if (sheet.mode !== 'reminder' || !rs || !f) return;
+      rs[f] = e.target.value;
+      if (f === 'notes') { e.target.style.height = 'auto'; e.target.style.height = Math.min(168, e.target.scrollHeight) + 'px'; }      // the notes box grows with what is in it
+      if (f === 'url') rsPaint(); else rsTouch();
+    }
+
+    // ---------- Adding: a round + that becomes one text field while you type ----------
+    // mode 'rem' (the +): a reminder, for today unless the words or the Tomorrow chip say otherwise. mode 'todo' (＋ New To-Do): a Quick To-Do.
     function openComposer(mode) {
+      capMode = mode || 'rem';
       $('taskBarWrap').classList.add('open');
-      if (mode) setCapMode(mode);
+      paintCapturePreview();
       try { $('capInput').focus(); } catch (e) {}                   // in the same tap, so the keyboard comes up
     }
 
-    // Back to the + once the box is empty and the keyboard has gone. Text you have not sent keeps the box open.
+    // Back to the + once the field is empty and the keyboard has gone. Words you have not sent keep the field open.
     function closeComposerIfIdle() {
       const inp = $('capInput');
       if (document.activeElement === inp || inp.value.trim()) return;
-      capQuickDue = 'auto';
+      capQuickDue = 'auto'; capMode = 'rem';
       $('taskBarWrap').classList.remove('open');
-      setCapMode('rem');
+      paintCapturePreview();
     }
 
+    function clearCapture() {
+      const inp = $('capInput');
+      inp.value = ''; capText = ''; capQuickDue = 'auto';
+      paintCapturePreview();
+      closeComposerIfIdle();
+    }
+
+    // Above the field: Tomorrow and Custom for a reminder, nothing for a to-do. A date, time or repeat found in the words is echoed in one quiet line.
     function paintCapturePreview() {
-      const box = $('capPreview'), when = $('capWhen'), inp = $('capInput');
-      if (!box || !when || !inp) return;
-      const mw = capMode === 'mw', tom = todoTarget === 'tomorrow';
-      $('taskBar').classList.toggle('mw', mw);
-      $('capModeBtn').classList.toggle('on', mw);
-      inp.placeholder = mw ? ('A must-win for ' + (tom ? 'tomorrow' : 'today') + '…') : (document.activeElement === inp ? 'e.g. “rent tomorrow 5pm”' : 'New Reminder');
-      let chips = '', quick = '';
-      if (capText.trim() && mw) {
-        chips = `<span class="cap-badge amber">★ Must-win · ${tom ? 'Tomorrow' : 'Today'}</span>`;
-      } else if (capText.trim()) {
-        const p = parseSmartInput(capText, capQuickDue), out = [], time = p.dueTime ? '≈ ' + formatClock12(p.dueTime) : '';
-        // A date you typed is echoed back. With no date in the text, the chips under it show where it will land, and change it in one tap.
-        if (p.dateMatched) out.push(`<span class="cap-badge blue">${esc(shortDueLabel(p.dueDate) + (time ? ' · ' + time : ''))}</span>`);
-        else if (time) out.push(`<span class="cap-badge blue">${esc(time)}</span>`);
-        if (p.recurrence !== 'One-time') out.push(`<span class="cap-badge">↻ ${esc(p.recurrence)}</span>`);
-        if (p.urlCount) out.push(`<span class="cap-badge blue">${p.urlCount} link${p.urlCount > 1 ? 's' : ''} saved</span>`);
-        chips = out.join('');
-        if (!p.dateMatched) {
-          const tStr = todayData.todayStr, lands = { today: tStr, tomorrow: addDaysLocal(tStr, 1), week: addDaysLocal(tStr, 7), someday: '' };
-          quick = WHEN_QUICK.map(w => `<button type="button" class="ar-cat ${lands[w[0]]===p.dueDate?'active':''}" data-capq="${w[0]}">${w[1]}</button>`).join('');
+      const echo = $('capPreview'), when = $('capWhen'), inp = $('capInput');
+      if (!echo || !when || !inp) return;
+      const todo = capMode === 'todo', adding = !todo && $('taskBarWrap').classList.contains('open');
+      const ph = todo ? (todoTarget === 'tomorrow' ? 'New to-do for tomorrow' : 'New to-do') : 'New reminder';
+      if (inp.placeholder !== ph) inp.placeholder = ph;
+      document.body.classList.toggle('cap-rem', adding);      // while a reminder is being added, the to-dos' Today | Tomorrow switch steps back: Tomorrow and Custom are the only choices in sight
+      let line = '', chips = '';
+      if (adding) {
+        const p = capText.trim() ? parseSmartInput(capText, capQuickDue) : null, bits = [];
+        if (p) {
+          if (p.dateMatched) bits.push(shortDueLabel(p.dueDate));
+          if (p.dueTime) bits.push(formatClock12(p.dueTime));
+          if (p.recurrence !== 'One-time') bits.push('↻ ' + p.recurrence);
+          if (p.urlCount) bits.push(p.urlCount + (p.urlCount > 1 ? ' links' : ' link'));
         }
+        line = bits.join(' · ');
+        chips = (p && p.dateMatched ? '' : `<button type="button" class="ar-cat ${capQuickDue === 'tomorrow' ? 'active' : ''}" data-capq="tomorrow">Tomorrow</button>`) + '<button type="button" class="ar-cat" data-capq="custom">Custom</button>';
       }
-      $('taskBarWrap').classList.toggle('busy', Boolean(chips || quick));
-      if (box._html !== chips) { box._html = chips; box.innerHTML = chips; }
-      if (when._html !== quick) { when._html = quick; when.innerHTML = quick; }
+      if (echo.textContent !== line) echo.textContent = line;
+      if (when._html !== chips) { when._html = chips; when.innerHTML = chips; }
     }
 
     function submitCapture() {
-      const inp = $('capInput'), raw = (inp.value || '').trim();
-      if (!raw) { try { inp.focus(); } catch (e) {} return; }
-      const ok = capMode === 'mw' ? addMustWin(raw) : addReminderFromText(raw);
+      const raw = ($('capInput').value || '').trim();
+      if (!raw) return;
+      const ok = capMode === 'todo' ? addTodo(raw) : addReminderFromText(raw);
       if (!ok) return;
       feedback('pop');
-      inp.value = ''; capText = ''; capQuickDue = 'auto';
-      paintCapturePreview();
+      clearCapture();
+    }
+
+    // Custom: the full sheet, started from whatever has been typed.
+    function openCustomFromBar() {
+      const inp = $('capInput'), p = parseSmartInput(inp.value, capQuickDue);
+      openReminderSheet('', { title: p.title, notes: p.notes, dueDate: p.dueDate, dueTime: p.dueTime || '', recurrence: p.recurrence, category: p.category });
+      const title = LIST.querySelector('[data-rsf="title"]');
+      // Nothing typed yet: the keyboard is already up, so hand it straight to the Title field instead of letting it drop and rise again.
+      // Something typed: put the keyboard away so the calendar is in view.
+      if (!p.title && title && document.activeElement === inp) { try { title.focus({ preventScroll: true }); } catch (e) { inp.blur(); } }
+      else inp.blur();
     }
 
     function setupTasksInput() {
       const inp = $('capInput'), wrap = $('taskBarWrap');
       inp.addEventListener('input', e => { capText = e.target.value; paintCapturePreview(); });
-      inp.addEventListener('focus', paintCapturePreview);
-      inp.addEventListener('blur', () => { paintCapturePreview(); setTimeout(closeComposerIfIdle, 150); });
+      inp.addEventListener('focus', () => document.body.classList.add('cap-typing'));
+      inp.addEventListener('blur', () => { document.body.classList.remove('cap-typing'); setTimeout(closeComposerIfIdle, 150); });
+      // The keyboard's own send key adds it. Keyboards report that key as Enter, as a form submit, or as both; either way it runs once.
       inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitCapture(); } });
-      wrap.addEventListener('mousedown', e => { if (e.target !== inp) e.preventDefault(); });       // ★, ↑ and the chips never drop the keyboard
+      $('taskBar').addEventListener('submit', e => { e.preventDefault(); submitCapture(); });
+      wrap.addEventListener('mousedown', e => { if (e.target !== inp) e.preventDefault(); });       // the chips never drop the keyboard
       wrap.addEventListener('click', e => {
-        if (e.target.closest('#capFab')) { feedback('tick'); openComposer(); return; }
+        if (e.target.closest('#capFab')) { feedback('tick'); openComposer('rem'); return; }
         const q = e.target.closest('[data-capq]');
-        if (q) { feedback('tick'); capQuickDue = capQuickDue === q.dataset.capq ? 'auto' : q.dataset.capq; paintCapturePreview(); return; }
-        if (e.target.closest('#capModeBtn')) { feedback('tick'); setCapMode(capMode === 'mw' ? 'rem' : 'mw'); return; }
-        if (e.target.closest('#capGoBtn')) submitCapture();
+        if (!q) return;
+        feedback('tick');
+        if (q.dataset.capq === 'custom') { openCustomFromBar(); return; }
+        capQuickDue = capQuickDue === 'tomorrow' ? 'auto' : 'tomorrow';
+        paintCapturePreview();
       });
-      PAGE.addEventListener('change', e => {
-        const pick = e.target.closest('[data-when-pick]'), tk = pick && pick.closest('.tk-item');
-        if (tk && pick.value) rescheduleReminder(tk.dataset.id, pick.value);
+
+      SBODY.addEventListener('click', onReminderSheetTap);
+      SBODY.addEventListener('input', onReminderSheetInput);
+      SBODY.addEventListener('keydown', e => {                 // "done" on the keyboard puts it away; it never saves by surprise
+        if (e.key === 'Enter' && sheet.mode === 'reminder' && e.target.matches && e.target.matches('input.rs-in')) { e.preventDefault(); e.target.blur(); }
       });
+
+      document.addEventListener('touchstart', swStart, { passive: true });
+      document.addEventListener('touchmove', swMove, { passive: true });
+      document.addEventListener('touchend', swEnd, { passive: true });
+      document.addEventListener('touchcancel', swEnd, { passive: true });
+
       PAGE.addEventListener('focusin', syncTypingClass);
       PAGE.addEventListener('focusout', () => setTimeout(syncTypingClass, 60));
       window.addEventListener('online', flushOutbox);
@@ -3970,6 +4192,7 @@
       todayData.todos = todayData.todos || [];
       todayData.tomorrowTodos = todayData.tomorrowTodos || [];
       ensureRemBuckets();
+      if (!LIST_TITLE[focusTab]) focusTab = 'focus';
 
       PAGE.innerHTML = `
         <header>
@@ -4116,7 +4339,7 @@
       html += `</div></div>`;
 
       html += `<div class="section"><div class="section-head"><div class="section-title">Month &amp; Quarter Reflections</div><div class="day-toggle"><button id="rmM" class="${reflMode==='monthly'?'active':''}">Monthly</button><button id="rmQ" class="${reflMode==='quarterly'?'active':''}">Quarterly</button></div></div><div class="box-card"><button type="button" class="picker-btn" id="rpBtn"><span>${esc(pOpt.label)}</span>${CHEV_SVG}</button><div class="rating-row">${[1,2,3,4,5].map(n=>`<button class="rate-btn rf-r ${reflDraft.rating===n?'active':''}" data-r="${n}">${n}</button>`).join('')}</div><input id="rfW" class="text-input" placeholder="Biggest win…" value="${esc(reflDraft.win)}" /><input id="rfL" class="text-input" placeholder="What didn't work / lesson…" value="${esc(reflDraft.lesson)}" /><input id="rfF" class="text-input" placeholder="Next focus…" value="${esc(reflDraft.focus)}" /><textarea id="rfB" class="textarea-input" placeholder="Open reflection…">${esc(reflDraft.body)}</textarea><button class="btn btn-primary btn-full" id="rfSave">Save Reflection</button></div></div>`;
-      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Layered glass clicks, pops &amp; swipes</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div></div><div class="version-foot">2027 OS · Liquid Glass · v19.0</div></div>`;
+      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Layered glass clicks, pops &amp; swipes</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div></div><div class="version-foot">2027 OS · Liquid Glass · v20.0</div></div>`;
       PAGE.innerHTML = html;
 
       const setMode = mode => {
@@ -4167,13 +4390,26 @@
     // ==================== UTILITIES ====================
     function fmtInt(n) { return Math.round(Number(n)||0).toLocaleString('en-IN'); }
     function fmtNum(n) { return (Number(n)||0).toLocaleString('en-IN', {maximumFractionDigits:1}); }
-    let toastTimer = 0;
-    function showToast(m) {
+    let toastTimer = 0, toastAct = null;
+    // act (optional): { label, fn, ms } puts one button on the toast and keeps it up for ms. Used for Undo.
+    function showToast(m, act) {
       const el = $('toast');
-      el.textContent = m; el.classList.add('show');
+      el.textContent = m;
+      toastAct = act || null;
+      if (act) { const b = document.createElement('button'); b.type = 'button'; b.className = 'toast-act'; b.textContent = act.label; el.appendChild(b); }
+      el.classList.toggle('has-act', Boolean(act));
+      el.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      toastTimer = setTimeout(() => { el.classList.remove('show'); toastAct = null; }, act ? act.ms : 2200);
     }
+    $('toast').addEventListener('click', e => {
+      const a = toastAct;
+      if (!a || !e.target.closest('.toast-act')) return;
+      clearTimeout(toastTimer);
+      toastAct = null;
+      $('toast').classList.remove('show');
+      a.fn();
+    });
     function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
     boot();
