@@ -645,10 +645,6 @@
     .sync-dot.off { cursor: pointer; }
     .sync-dot.off:active { opacity: 0.72; }
 
-    .tag-pill.clear {
-      color: var(--green); border-color: rgba(52, 211, 153, 0.30); background: rgba(52, 211, 153, 0.12);
-    }
-
     /* Floating Liquid Glass Quick-Add Reminder Bar (sits cleanly above bottom dock on Tasks tab) */
     .task-bar-wrap {
       position: fixed; left: 16px; right: 16px;
@@ -807,48 +803,79 @@
     }
     .btn-danger:active { transform: scale(0.96); background: rgba(248, 113, 113, 0.22); }
 
-    /* ---------- Focus page (v18): rows that open in place, one capture bar, no sheets ---------- */
-    /* Smart lists, after Apple Reminders: coloured glyph, live count, name */
-    .sl-strip { gap: 8px; padding: 1px 0 16px; scroll-behavior: smooth; touch-action: pan-x pan-y; }      /* a vertical drag that starts on the cards still scrolls the page */
+    /* ---------- Focus page (v19), after Apple Reminders: colour tiles, one big title, flat lists, a round + ---------- */
+    .tk-title { font-size: 30px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.1; color: var(--text); }
+    .tk-title[data-ft="focus"] { color: #4DA2FF; }
+    .tk-title[data-ft="upcoming"] { color: #FF7369; }
+    .tk-title[data-ft="someday"] { color: #A993FF; }
+    .tk-title[data-ft="done"] { color: #A4AAB4; }
+    .tk-sub { display: flex; align-items: center; gap: 7px; min-height: 17px; }
+    .tk-done { font-size: 11px; font-weight: 600; color: var(--green); }
+    .tk-done:empty { display: none; }
+    header .apple-search-pill { height: 32px; padding: 0 13px; font-size: 12px; }
+    header .apple-search-pill[hidden] { display: none; }
+
+    /* Smart lists: filled tiles — glyph, live count, name */
+    .sl-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-bottom: 24px; }
+    .sl-grid[hidden] { display: none; }
     .sl-card {
-      --c: var(--accent);
-      flex: 0 0 calc((100% - 58px) / 3); min-width: 0; height: 66px; padding: 9px 11px 8px 10px;
-      display: grid; grid-template-columns: auto 1fr; grid-template-rows: 26px 1fr; text-align: left;
-      border-radius: 17px; border: 1px solid var(--glass-border); background: var(--glass); box-shadow: var(--glass-rim);
-      color: var(--muted); font-family: inherit; cursor: pointer;
-      transition: transform 0.18s var(--ios-spring), background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      --c1: #4B9DFF; --c2: #0A7AFF;
+      position: relative; height: 62px; padding: 8px 10px 8px; min-width: 0;
+      display: grid; grid-template-columns: auto 1fr; grid-template-rows: 22px 1fr; text-align: left;
+      border: none; border-radius: 15px; color: #fff; font-family: inherit; cursor: pointer;
+      background: linear-gradient(155deg, var(--c1) 0%, var(--c2) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+      transition: transform 0.18s var(--ios-spring), box-shadow 0.2s ease;
     }
+    .sl-card::after {                                         /* the lists you are not on sit back a little */
+      content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgba(7, 8, 10, 0.2);
+      pointer-events: none; transition: opacity 0.2s ease;
+    }
+    .sl-card.active::after { opacity: 0; }
+    .sl-card.active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 0 0 1.5px rgba(255, 255, 255, 0.66), 0 8px 18px rgba(0, 0, 0, 0.34); }
     .sl-card:active { transform: scale(0.95); }
-    .sl-card[data-ft="upcoming"] { --c: #E8912D; }
-    .sl-card[data-ft="someday"] { --c: #8E6FF0; }
-    .sl-card[data-ft="links"] { --c: #12A594; }
-    .sl-card[data-ft="all"] { --c: #6C7380; }
-    .sl-card[data-ft="done"] { --c: #23A871; }
-    .sl-ico {
-      width: 26px; height: 26px; border-radius: 50%; background: var(--c); color: #fff;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    .sl-card[data-ft="upcoming"] { --c1: #FA837B; --c2: #E8554D; }
+    .sl-card[data-ft="someday"] { --c1: #AA94FC; --c2: #7B5FEB; }
+    .sl-card[data-ft="all"] { --c1: #6A6D76; --c2: #44474F; }
+    .sl-card[data-ft="done"] { --c1: #9CA2AC; --c2: #717883; }
+    .sl-ico { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; }
+    .sl-ico svg { width: 22px; height: 22px; stroke: #fff; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .sl-ico text { fill: #fff; stroke: none; font-size: 9.5px; font-weight: 800; font-family: inherit; }
+    .sl-n { justify-self: end; font-size: 19px; font-weight: 700; line-height: 22px; font-variant-numeric: tabular-nums; }
+    .sl-name { grid-column: 1 / -1; align-self: end; font-size: 13px; font-weight: 700; white-space: nowrap; }
+
+    /* Flat sections: a bold grey heading over a hairline, rows straight on the page */
+    .tk-sec { margin-bottom: 22px; }
+    .tk-sec[hidden] { display: none; }
+    .tk-sec-head {
+      width: 100%; min-height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 2px 7px;
+      border: none; border-bottom: 1px solid var(--divider); background: none;
+      color: var(--text-soft); font-family: inherit; text-align: left;
     }
-    .sl-ico svg { width: 14px; height: 14px; stroke: #fff; stroke-width: 2.3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-    .sl-n { justify-self: end; font-size: 20px; font-weight: 700; line-height: 26px; color: var(--text); font-variant-numeric: tabular-nums; }
-    .sl-name { grid-column: 1 / -1; align-self: end; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
-    .sl-card.active {
-      color: #fff; border-color: rgba(255, 255, 255, 0.34);
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.08) 100%);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -2px 0 var(--c);
+    .tk-sec-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+    .tk-count { font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .tk-sec-head .day-toggle { margin-left: auto; }
+    .tk-fold { cursor: pointer; }
+    .tk-fold:active { opacity: 0.6; }
+    .tk-chev {
+      margin-left: auto; width: 17px; height: 17px; flex-shrink: 0;
+      stroke: var(--muted); stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round;
+      transition: transform 0.3s var(--ios-spring);
     }
+    .tk-fold[aria-expanded="true"] .tk-chev { transform: rotate(90deg); }
 
     .tk-item { position: relative; overflow: hidden; }
-    .tk-item + .tk-item::before { content: ""; position: absolute; top: 0; left: 48px; right: 0; height: 1px; background: var(--divider); }      /* hairline starts at the text, as in Reminders */
-    .tk-count { margin-left: 6px; font-weight: 600; letter-spacing: 0; color: var(--text-soft); font-variant-numeric: tabular-nums; }
-    .ar-search-clr[hidden] { display: none; }
+    .tk-item + .tk-item::before { content: ""; position: absolute; top: 0; left: 36px; right: 0; height: 1px; background: var(--divider); }      /* hairline starts at the text, as in Reminders */
+    .tk-list .row, .tk-list .row.rem-row { padding-left: 2px; padding-right: 2px; border-radius: 10px; }
+    .tk-list .row, .tk-list .row-left { align-items: flex-start; }      /* the circle sits beside the first line of a long title, not halfway down it */
+    .tk-list .empty-row, #upEmpty { padding: 14px 2px; }
+    #upEmpty[hidden] { display: none; }
     .rem-meta-line span + span::before { content: "·"; margin-right: 6px; opacity: 0.6; }
     .rem-caret { transition: transform 0.3s var(--ios-spring); }
     .tk-item.open .rem-caret { transform: rotate(90deg); }
     .tk-item.open > .row .rem-note-prev { display: none; }
-    .tk-detail { display: flex; flex-direction: column; gap: 10px; padding: 0 14px 13px 46px; }
-    .tk-item.editing .tk-detail { padding-left: 14px; }
+    .tk-detail { display: flex; flex-direction: column; gap: 10px; padding: 0 2px 13px 36px; }
+    .tk-item.editing .tk-detail { padding-left: 2px; }
     .tk-notes { font-size: 13.5px; line-height: 1.55; color: var(--text-soft); white-space: pre-wrap; word-break: break-word; -webkit-user-select: text; user-select: text; }
     .tk-when { display: flex; flex-wrap: wrap; gap: 6px; }
     .tk-when .snz-chip { padding: 7px 12px; border-radius: 999px; }
@@ -861,13 +888,32 @@
     .tk-edit-actions .btn-danger, .tk-edit-actions .btn-ghost, .tk-edit-actions .btn { padding: 9px 14px; font-size: 13px; }
     .mw-add {
       width: 100%; border: none; background: transparent; text-align: left; cursor: pointer;
-      color: var(--muted); font-family: inherit; font-size: 13.5px; padding: 13px 14px 13px 48px;
-      border-top: 1px dashed rgba(255, 255, 255, 0.10);
+      color: var(--muted); font-family: inherit; font-size: 13.5px; padding: 12px 2px 12px 36px;
     }
-    .tk-list:empty + .mw-add { border-top: none; }
-    .mw-add:active { background: var(--glass-hover); color: var(--text-soft); }
-    .tk-roll { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 26px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+    .mw-add[hidden] { display: none; }
+    .mw-add:active { color: var(--text-soft); }
+    .tk-roll { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 26px; margin-top: 10px; font-size: 12px; color: var(--muted); }
     .tk-roll:empty { display: none; }
+
+    /* Search: a field and Cancel, results underneath */
+    .tk-search { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .tk-search .ar-search-wrap { flex: 1; margin-bottom: 0; }
+    .tk-search .mini-link { color: #4DA2FF; font-size: 14px; padding: 8px 2px; }
+    .ar-search-clr[hidden] { display: none; }
+
+    /* Capture: a round + at bottom right. It becomes the capture box only while you are adding. */
+    .cap-fab {
+      align-self: flex-end; pointer-events: auto; width: 56px; height: 56px; padding: 0 0 3px; border-radius: 50%; border: none;
+      background: linear-gradient(180deg, #3D97FF 0%, var(--accent) 100%); color: #fff;
+      font-family: inherit; font-size: 32px; font-weight: 400; line-height: 1;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      box-shadow: 0 10px 24px rgba(10, 122, 255, 0.36), 0 3px 8px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+      transition: transform 0.2s var(--ios-spring);
+    }
+    .cap-fab:active { transform: scale(0.9); }
+    .task-bar-wrap:not(.open) > :not(.cap-fab), .task-bar-wrap.open > .cap-fab { display: none; }
+    .task-bar-wrap.open > .task-bar, .task-bar-wrap:not(.open) > .cap-fab { animation: capIn 0.26s var(--ios-spring) backwards; transform-origin: 100% 50%; }
+    @keyframes capIn { from { opacity: 0; transform: scale(0.82); } }
     /* A soft scrim behind the floating chips while you type, so page text never shows through between them */
     .task-bar-wrap::before {
       content: ""; position: absolute; z-index: -1; left: -16px; right: -16px; top: -22px; bottom: -120px; pointer-events: none;
@@ -884,7 +930,7 @@
     .task-bar-opt.on { background: var(--amber-soft); border-color: rgba(245, 185, 82, 0.5); color: var(--amber); }
     /* While a field inside the page has the keyboard, the floating bars step out of the way */
     body.tk-typing .task-bar-wrap, body.tk-typing .bubble-wrap { opacity: 0; }
-    body.tk-typing .task-bar, body.tk-typing .cap-when, body.tk-typing .bubble-nav { pointer-events: none; }
+    body.tk-typing .task-bar, body.tk-typing .cap-when, body.tk-typing .cap-fab, body.tk-typing .bubble-nav { pointer-events: none; }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
@@ -903,9 +949,10 @@
       <div class="cap-when" id="capWhen"></div>
       <div class="task-bar" id="taskBar">
         <button type="button" class="task-bar-opt" id="capModeBtn" title="Must-win" aria-label="Add as a must-win">★</button>
-        <input id="capInput" class="task-bar-in" placeholder="Add anything…" autocomplete="off" enterkeyhint="send" />
-        <button type="button" class="task-bar-go" id="capGoBtn" aria-label="Add">+</button>
+        <input id="capInput" class="task-bar-in" placeholder="New Reminder" autocomplete="off" enterkeyhint="send" />
+        <button type="button" class="task-bar-go" id="capGoBtn" aria-label="Save">↑</button>
       </div>
+      <button type="button" class="cap-fab" id="capFab" aria-label="New reminder">+</button>
     </div>
     <div class="bubble-wrap" id="bubbleWrap">
       <nav class="bubble-nav" id="bubbleNav" style="--idx:0;">
@@ -3190,21 +3237,25 @@
     }
 
     // ==================== FOCUS PAGE ====================
-    // One capture box, one list for today. Nothing on this page opens a sheet, so the page behind never moves,
-    // and every change updates only the rows it touches.
-    let capMode = 'rem', openItemId = '', rollArmed = false;
+    // Laid out after Apple Reminders: colour tiles for the smart lists, one big title, flat lists, a round + to add.
+    // Nothing on this page opens a sheet, so the page behind never moves, and every change updates only the rows it touches.
+    let capMode = 'rem', openItemId = '', rollArmed = false, searchFrom = 'focus';
     const WHEN_QUICK = [['today', 'Today'], ['tomorrow', 'Tomorrow'], ['week', 'Next week'], ['someday', 'Someday']];
-    const FIXED_TIME_RX = /\b(meeting|appointment|flight|train|interview|webinar|zoom|call with|alarm|wake up)\b/i;
-    const UP_GROUPS = ['Tomorrow', 'This week', 'Next 30 days', 'Later'];
-    // Smart lists, after Apple Reminders: one card each — a coloured glyph, a live count, a name.
-    const SMART_LISTS = [['focus', 'Today'], ['upcoming', 'Scheduled'], ['someday', 'Someday'], ['links', 'Links'], ['all', 'All'], ['done', 'Done']];
+    const UP_GROUPS = [['tomorrow', 'Tomorrow'], ['week', 'This Week'], ['month', 'Next 30 Days'], ['later', 'Later']];
+    const SMART_LISTS = [['focus', 'Today'], ['upcoming', 'Scheduled'], ['someday', 'Someday'], ['all', 'All'], ['done', 'Done']];
+    const LIST_TITLE = { focus: 'Today', upcoming: 'Scheduled', someday: 'Someday', all: 'All', done: 'Done', search: 'Search' };
     const SL_ICON = {
-      upcoming: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
+      upcoming: '<svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="16" rx="4"/><path d="M3.5 9.5h17M8 13.6h.01M12 13.6h.01M16 13.6h.01M8 17h.01M12 17h.01"/></svg>',
       someday: '<svg viewBox="0 0 24 24"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/></svg>',
-      links: '<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
-      all: '<svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg>',
+      all: '<svg viewBox="0 0 24 24"><path d="M4 13.5l2.3-7.1A2 2 0 0 1 8.2 5h7.6a2 2 0 0 1 1.9 1.4L20 13.5v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 13.5h4.6a3.4 3.4 0 0 0 6.8 0H20"/></svg>',
       done: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
     };
+    const todayIcon = () => `<svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="16" rx="4"/><path d="M3.5 9.5h17"/><text x="12" y="17.7" text-anchor="middle">${Number(todayData.todayStr.slice(8))}</text></svg>`;
+    const FOLD_SVG = '<svg class="tk-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
+    // Which Scheduled groups you have folded shut is remembered on this phone.
+    const FOLD_KEY = 'tracker_2027_folds_v1';
+    let folds = {};
+    try { folds = JSON.parse(lsGet(FOLD_KEY) || '{}') || {}; } catch (e) { folds = {}; }
 
     function placeReminderInBucket(item) {
       ensureRemBuckets();
@@ -3227,7 +3278,7 @@
       return `<div class="tk-item" data-id="${esc(t.id)}" data-kind="todo"><div class="row todo-row ${t.done?'checked':''}"><div class="row-left"><div class="circle">${CHECK_SVG}</div><div class="label-wrap"><div class="habit-name">${esc(t.task)}</div>${t.carriedOver?'<div class="habit-sub">carried over</div>':''}</div></div><button type="button" class="del-btn" data-del="1" aria-label="Remove">×</button></div></div>`;
     }
 
-    // ctx: 'today' | 'later' | 'someday' | 'lib' | 'done' — decides which facts are worth a line under the title
+    // ctx: 'today' | 'tomorrow' | 'later' | 'someday' | 'lib' | 'done' — decides which facts are worth a line under the title
     function reminderRowHtml(r, ctx) {
       const urls = extractUrls(r.notes), plain = stripUrlsFromNotes(r.notes, urls), meta = [];
       if (ctx === 'done') { if (r.lastCompleted) meta.push('Done ' + shortDueLabel(r.lastCompleted)); }
@@ -3235,7 +3286,7 @@
       else if (ctx === 'today' && r.dueDate && r.dueDate < todayData.todayStr) meta.push('since ' + shortDueLabel(r.dueDate));      // carried over: a fact, not a verdict
       if (r.dueTime && ctx !== 'done') meta.push('≈ ' + formatClock12(r.dueTime));
       if (r.recurrence && r.recurrence !== 'One-time') meta.push('↻ ' + r.recurrence);
-      if (ctx !== 'today' && ctx !== 'later' && r.category) meta.push(r.category);
+      if ((ctx === 'lib' || ctx === 'done' || ctx === 'someday') && r.category) meta.push(r.category);
       const link = urls.length ? `<button type="button" class="rem-chip-link" data-ext-url="${esc(urls[0])}">${esc(linkLabel(urls[0]))}</button>` : '';
       return `
         <div class="tk-item" data-id="${esc(r.id)}" data-kind="rem">
@@ -3356,25 +3407,33 @@
       return fresh.concat(carried);
     }
 
-    const hasLink = r => extractUrls(r.notes).length > 0;
-
-    // Someday / Links / All / Done share one flat, searchable list.
+    // Someday, All and Done are flat lists. Search looks through everything, finished ones last.
     function flatItems() {
-      const all = allActiveReminders();
-      let list = focusTab === 'done' ? todayData.completedReminders.slice()
-        : (focusTab === 'someday' ? todayData.backlogReminders.slice()
-        : (focusTab === 'links' ? all.filter(hasLink) : all));
+      if (focusTab === 'done') return todayData.completedReminders.slice();
+      if (focusTab === 'someday') return todayData.backlogReminders.slice();
+      if (focusTab === 'all') return allActiveReminders();
       const q = remSearch.trim().toLowerCase();
-      if (q) list = list.filter(r => (r.title + ' ' + (r.notes || '') + ' ' + (r.category || '') + ' ' + (r.recurrence || '')).toLowerCase().includes(q));
-      return list;
+      if (!q) return [];
+      return allActiveReminders().concat(todayData.completedReminders)
+        .filter(r => (r.title + ' ' + (r.notes || '') + ' ' + (r.category || '') + ' ' + (r.recurrence || '')).toLowerCase().includes(q));
     }
 
     function paintMomentum() {
       const pill = $('remStatPill');
       if (!pill) return;
       const done = Number(todayData.doneTodayCount || 0) + (todayData.todos || []).filter(t => t.done).length;
-      pill.textContent = done ? '✓ ' + done + ' done today' : '';
-      pill.style.display = done ? '' : 'none';
+      const txt = done ? '✓ ' + done + ' done today' : '';
+      if (pill.textContent !== txt) pill.textContent = txt;
+    }
+
+    // Title and tiles follow the list being shown.
+    function paintHead() {
+      const h = $('tkTitle');
+      if (!h) return;
+      h.textContent = LIST_TITLE[focusTab];
+      h.dataset.ft = focusTab;
+      PAGE.querySelectorAll('.sl-card').forEach(c => c.classList.toggle('active', c.dataset.ft === focusTab));
+      $('slGrid').hidden = $('searchBtn').hidden = focusTab === 'search';      // while searching, the field and Cancel take over
     }
 
     // The single paint function for this page. Safe to call after any change, any number of times.
@@ -3383,12 +3442,13 @@
       ensureRemBuckets();
       const A = animate !== false;
       paintMomentum();
-      const active = allActiveReminders();
-      const counts = { focus: todayData.reminders.length + todayData.todos.filter(t => !t.done).length, upcoming: todayData.upcomingReminders.length, someday: todayData.backlogReminders.length, links: active.filter(hasLink).length, all: active.length };
+      const counts = { focus: todayData.reminders.length + todayData.todos.filter(t => !t.done).length, upcoming: todayData.upcomingReminders.length, someday: todayData.backlogReminders.length, all: allActiveReminders().length };
       PAGE.querySelectorAll('.sl-card').forEach(card => {
         const n = card.querySelector('.sl-n'), v = counts[card.dataset.ft] === undefined ? '' : String(counts[card.dataset.ft]);      // Done shows no number: the sheet only sends the latest 30
         if (n.textContent !== v) n.textContent = v;
       });
+      const dayNo = PAGE.querySelector('.sl-card[data-ft="focus"] text'), today = String(Number(todayData.todayStr.slice(8)));
+      if (dayNo && dayNo.textContent !== today) dayNo.textContent = today;      // the app can stay open past midnight
 
       if (focusTab === 'focus') {
         const mw = todoList(), open = mw.filter(t => !t.done).length, tom = todoTarget === 'tomorrow';
@@ -3400,7 +3460,7 @@
           add.textContent = mw.length ? '＋ Add another · ' + (3 - open) + ' left' : (tom ? '＋ Plan tomorrow’s must-win tonight' : '＋ What would make today a win?');
         }
         const due = todayItems();
-        syncList($('dueList'), due, r => reminderRowHtml(r, 'today'), A, 'Nothing else due today.');
+        syncList($('dueList'), due, r => reminderRowHtml(r, 'today'), A, 'Nothing due today.');
         const dc = $('dueCount');
         if (dc) dc.textContent = due.length ? String(due.length) : '';
         const roll = $('rollBox');
@@ -3416,7 +3476,7 @@
         const list = todayData.upcomingReminders;
         const groups = [list.filter(r => r.dueDate === tomStr), list.filter(r => r.dueDate > tomStr && r.dueDate <= wk), list.filter(r => r.dueDate > wk && r.dueDate <= mo), list.filter(r => r.dueDate > mo)];
         groups.forEach((items, i) => {
-          syncList($('upL' + i), items, r => reminderRowHtml(r, 'later'), A);
+          syncList($('upL' + i), items, r => reminderRowHtml(r, i ? 'later' : 'tomorrow'), A);
           const g = $('upG' + i), n = $('upN' + i);
           if (g) g.hidden = !items.length;
           if (n) n.textContent = items.length;
@@ -3424,8 +3484,9 @@
         const empty = $('upEmpty');
         if (empty) empty.hidden = list.length > 0;
       } else {
-        const list = flatItems(), q = remSearch.trim();
-        syncList($('libList'), list, r => reminderRowHtml(r, focusTab === 'done' || focusTab === 'someday' ? focusTab : 'lib'), A, q ? 'Nothing matches “' + remSearch + '”.' : 'Nothing here yet.');
+        const finished = todayData.completedReminders, q = remSearch.trim();
+        syncList($('libList'), flatItems(), r => reminderRowHtml(r, finished.indexOf(r) !== -1 ? 'done' : (focusTab === 'someday' ? 'someday' : 'lib')), A,
+          focusTab !== 'search' ? 'Nothing here yet.' : (q ? 'Nothing matches “' + remSearch + '”.' : 'Search titles, notes and links.'));
         const clr = $('arSearchClr');
         if (clr) clr.hidden = !remSearch;
       }
@@ -3447,32 +3508,40 @@
 
     function segmentHtml() {
       if (focusTab === 'focus') return `
-        <div class="section">
-          <div class="section-head">
-            <div class="section-title">Must-wins<span class="tk-count" id="mwCount"></span></div>
+        <section class="tk-sec">
+          <div class="tk-sec-head">
+            <span class="tk-sec-title">Must-Wins</span><span class="tk-count" id="mwCount"></span>
             <div class="day-toggle"><button type="button" data-mwday="today" class="${todoTarget==='today'?'active':''}">Today</button><button type="button" data-mwday="tomorrow" class="${todoTarget==='tomorrow'?'active':''}">Tomorrow</button></div>
           </div>
-          <div class="card"><div class="tk-list" id="mwList"></div><button type="button" class="mw-add" id="mwAdd"></button></div>
-        </div>
-        <div class="section">
-          <div class="section-head"><div class="section-title">Also today<span class="tk-count" id="dueCount"></span></div></div>
-          <div class="card"><div class="tk-list" id="dueList"></div></div>
+          <div class="tk-list" id="mwList"></div>
+          <button type="button" class="mw-add" id="mwAdd"></button>
+        </section>
+        <section class="tk-sec">
+          <div class="tk-sec-head"><span class="tk-sec-title">Reminders</span><span class="tk-count" id="dueCount"></span></div>
+          <div class="tk-list" id="dueList"></div>
           <div class="tk-roll" id="rollBox"></div>
-        </div>
+        </section>
       `;
-      if (focusTab === 'upcoming') return `
-        <div class="card">
-          ${UP_GROUPS.map((g, i) => `<div class="tk-group" id="upG${i}"><div class="sub-kicker"><span>${g}</span><span id="upN${i}"></span></div><div class="tk-list" id="upL${i}"></div></div>`).join('')}
-          <div class="empty-row" id="upEmpty">Nothing scheduled ahead.</div>
-        </div>
-      `;
+      // Scheduled: each group folds shut from its own header.
+      if (focusTab === 'upcoming') return UP_GROUPS.map((g, i) => `
+        <section class="tk-sec" id="upG${i}">
+          <button type="button" class="tk-sec-head tk-fold" data-fold="${g[0]}" aria-expanded="${!folds[g[0]]}">
+            <span class="tk-sec-title">${g[1]}</span><span class="tk-count" id="upN${i}"></span>${FOLD_SVG}
+          </button>
+          <div class="slot ${folds[g[0]] ? '' : 'open'}"><div class="slot-in"><div class="tk-list" id="upL${i}"></div></div></div>
+        </section>
+      `).join('') + '<div class="empty-row" id="upEmpty">Nothing scheduled ahead.</div>';
       return `
-        <div class="ar-search-wrap">
-          ${SEARCH_SVG}
-          <input id="arSearch" class="ar-search" placeholder="Search" autocomplete="off" value="${esc(remSearch)}" />
-          <button type="button" class="ar-search-clr" id="arSearchClr" aria-label="Clear" hidden>×</button>
-        </div>
-        <div class="card"><div class="tk-list" id="libList"></div></div>
+        ${focusTab !== 'search' ? '' : `
+        <div class="tk-search">
+          <div class="ar-search-wrap">
+            ${SEARCH_SVG}
+            <input id="arSearch" class="ar-search" placeholder="Search" autocomplete="off" enterkeyhint="search" value="${esc(remSearch)}" />
+            <button type="button" class="ar-search-clr" id="arSearchClr" aria-label="Clear" hidden>×</button>
+          </div>
+          <button type="button" class="mini-link" data-search-close="1">Cancel</button>
+        </div>`}
+        <div class="tk-list" id="libList"></div>
       `;
     }
 
@@ -3752,8 +3821,17 @@
       }
       if (t.closest('#mwAdd')) {
         feedback('tick');
-        setCapMode('mw');
-        try { $('capInput').focus(); } catch (e) {}
+        openComposer('mw');
+        return true;
+      }
+      const fold = t.closest('[data-fold]');
+      if (fold) {
+        const key = fold.dataset.fold, shut = !folds[key];
+        feedback(shut ? 'unpop' : 'tick');
+        if (shut) folds[key] = 1; else delete folds[key];
+        lsSet(FOLD_KEY, JSON.stringify(folds));
+        fold.setAttribute('aria-expanded', String(!shut));
+        fold.nextElementSibling.classList.toggle('open', !shut);
         return true;
       }
       const roll = t.closest('[data-roll]');
@@ -3769,12 +3847,22 @@
         const dir = order.indexOf(next) > order.indexOf(focusTab) ? 1 : -1;
         feedback('tick');
         focusTab = next;
-        remSearch = '';
-        PAGE.querySelectorAll('.sl-card').forEach(c => c.classList.toggle('active', c === card));
-        revealCard(card);
+        paintHead();
         paintSegment(dir);
         return true;
       }
+      if (t.closest('#searchBtn')) {
+        if (!commitOpenEdit()) return true;
+        feedback('tick');
+        searchFrom = focusTab;
+        focusTab = 'search';
+        remSearch = '';
+        paintHead();
+        paintSegment(0);
+        try { $('arSearch').focus(); } catch (e) {}                 // in the same tap, so the keyboard comes up
+        return true;
+      }
+      if (t.closest('[data-search-close]')) { closeSearch(); return true; }
       if (t.closest('#arSearchClr')) {
         feedback('tick');
         remSearch = '';
@@ -3786,19 +3874,35 @@
       return false;
     }
 
-    // Keep the chosen smart-list card fully inside its strip.
-    function revealCard(card) {
-      const strip = card && card.parentNode;
-      if (!strip) return;
-      const l = card.offsetLeft - strip.offsetLeft, r = l + card.offsetWidth;
-      if (l < strip.scrollLeft) strip.scrollLeft = l;
-      else if (r > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = r - strip.clientWidth;
+    function closeSearch() {
+      if (!commitOpenEdit()) return;
+      feedback('unpop');
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      focusTab = searchFrom;
+      remSearch = '';
+      paintHead();
+      paintSegment(0);
     }
 
-    // ---------- Capture bar ----------
+    // ---------- Capture: a round + that turns into the capture box only while you are adding ----------
     function setCapMode(mode) {
       capMode = mode;
       paintCapturePreview();
+    }
+
+    function openComposer(mode) {
+      $('taskBarWrap').classList.add('open');
+      if (mode) setCapMode(mode);
+      try { $('capInput').focus(); } catch (e) {}                   // in the same tap, so the keyboard comes up
+    }
+
+    // Back to the + once the box is empty and the keyboard has gone. Text you have not sent keeps the box open.
+    function closeComposerIfIdle() {
+      const inp = $('capInput');
+      if (document.activeElement === inp || inp.value.trim()) return;
+      capQuickDue = 'auto';
+      $('taskBarWrap').classList.remove('open');
+      setCapMode('rem');
     }
 
     function paintCapturePreview() {
@@ -3818,9 +3922,6 @@
         else if (time) out.push(`<span class="cap-badge blue">${esc(time)}</span>`);
         if (p.recurrence !== 'One-time') out.push(`<span class="cap-badge">↻ ${esc(p.recurrence)}</span>`);
         if (p.urlCount) out.push(`<span class="cap-badge blue">${p.urlCount} link${p.urlCount > 1 ? 's' : ''} saved</span>`);
-        // The boundary, shown at the moment it matters: this app pings around a time, the phone's Clock rings on it.
-        if (p.dueTime) out.push('<span class="cap-badge amber">Pings within ±15 min · exact time? use Clock</span>');
-        else if (FIXED_TIME_RX.test(capText)) out.push('<span class="cap-badge amber">Fixed-time event? Put it in Calendar</span>');
         chips = out.join('');
         if (!p.dateMatched) {
           const tStr = todayData.todayStr, lands = { today: tStr, tomorrow: addDaysLocal(tStr, 1), week: addDaysLocal(tStr, 7), someday: '' };
@@ -3846,10 +3947,11 @@
       const inp = $('capInput'), wrap = $('taskBarWrap');
       inp.addEventListener('input', e => { capText = e.target.value; paintCapturePreview(); });
       inp.addEventListener('focus', paintCapturePreview);
-      inp.addEventListener('blur', paintCapturePreview);
+      inp.addEventListener('blur', () => { paintCapturePreview(); setTimeout(closeComposerIfIdle, 150); });
       inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitCapture(); } });
-      wrap.addEventListener('mousedown', e => { if (e.target !== inp) e.preventDefault(); });       // ★, + and the chips never drop the keyboard
+      wrap.addEventListener('mousedown', e => { if (e.target !== inp) e.preventDefault(); });       // ★, ↑ and the chips never drop the keyboard
       wrap.addEventListener('click', e => {
+        if (e.target.closest('#capFab')) { feedback('tick'); openComposer(); return; }
         const q = e.target.closest('[data-capq]');
         if (q) { feedback('tick'); capQuickDue = capQuickDue === q.dataset.capq ? 'auto' : q.dataset.capq; paintCapturePreview(); return; }
         if (e.target.closest('#capModeBtn')) { feedback('tick'); setCapMode(capMode === 'mw' ? 'rem' : 'mw'); return; }
@@ -3871,23 +3973,26 @@
 
       PAGE.innerHTML = `
         <header>
-          <div class="head-left"><h1>Focus</h1>${syncHtml()}</div>
+          <div class="head-left">
+            <h1 class="tk-title" id="tkTitle"></h1>
+            <div class="tk-sub">${syncHtml()}<span class="tk-done" id="remStatPill"></span></div>
+          </div>
           <div class="head-actions">
-            <span class="tag-pill clear" id="remStatPill" style="display:none;"></span>
+            <button type="button" class="apple-search-pill" id="searchBtn" aria-label="Search reminders">${SEARCH_SVG}<span>Search</span></button>
             <button type="button" class="icon-btn" id="nudgeNowBtn" title="Send reminder cards to chat" aria-label="Send reminder cards to chat">🔔</button>
           </div>
         </header>
 
-        <div class="ar-cats sl-strip">
-          ${SMART_LISTS.map(l => `<button type="button" class="sl-card ${focusTab===l[0]?'active':''}" data-ft="${l[0]}"><span class="sl-ico">${l[0] === 'focus' ? Number(todayData.todayStr.slice(8)) : SL_ICON[l[0]]}</span><span class="sl-n"></span><span class="sl-name">${l[1]}</span></button>`).join('')}
+        <div class="sl-grid" id="slGrid">
+          ${SMART_LISTS.map(l => `<button type="button" class="sl-card" data-ft="${l[0]}"><span class="sl-ico">${l[0] === 'focus' ? todayIcon() : SL_ICON[l[0]]}</span><span class="sl-n"></span><span class="sl-name">${l[1]}</span></button>`).join('')}
         </div>
 
         <div id="focusBody"></div>
       `;
 
+      paintHead();
       paintSegment(0);
       paintCapturePreview();
-      revealCard(PAGE.querySelector('.sl-card.active'));
 
       $('nudgeNowBtn').onclick = async () => {
         const btn = $('nudgeNowBtn');
@@ -4011,7 +4116,7 @@
       html += `</div></div>`;
 
       html += `<div class="section"><div class="section-head"><div class="section-title">Month &amp; Quarter Reflections</div><div class="day-toggle"><button id="rmM" class="${reflMode==='monthly'?'active':''}">Monthly</button><button id="rmQ" class="${reflMode==='quarterly'?'active':''}">Quarterly</button></div></div><div class="box-card"><button type="button" class="picker-btn" id="rpBtn"><span>${esc(pOpt.label)}</span>${CHEV_SVG}</button><div class="rating-row">${[1,2,3,4,5].map(n=>`<button class="rate-btn rf-r ${reflDraft.rating===n?'active':''}" data-r="${n}">${n}</button>`).join('')}</div><input id="rfW" class="text-input" placeholder="Biggest win…" value="${esc(reflDraft.win)}" /><input id="rfL" class="text-input" placeholder="What didn't work / lesson…" value="${esc(reflDraft.lesson)}" /><input id="rfF" class="text-input" placeholder="Next focus…" value="${esc(reflDraft.focus)}" /><textarea id="rfB" class="textarea-input" placeholder="Open reflection…">${esc(reflDraft.body)}</textarea><button class="btn btn-primary btn-full" id="rfSave">Save Reflection</button></div></div>`;
-      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Layered glass clicks, pops &amp; swipes</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div></div><div class="version-foot">2027 OS · Liquid Glass · v18.0</div></div>`;
+      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Layered glass clicks, pops &amp; swipes</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div></div><div class="version-foot">2027 OS · Liquid Glass · v19.0</div></div>`;
       PAGE.innerHTML = html;
 
       const setMode = mode => {
