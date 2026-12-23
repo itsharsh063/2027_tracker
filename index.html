@@ -48,7 +48,7 @@
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
-    body.has-checkin-bar { padding-bottom: calc(var(--dock-h) + var(--chkbar-h) + 42px + env(safe-area-inset-bottom)); }
+    body.has-checkin-bar, body.has-task-bar { padding-bottom: calc(var(--dock-h) + var(--chkbar-h) + 44px + env(safe-area-inset-bottom)); }
 
     /* Motion rule for the whole app: only transform + opacity animate, so every transition runs on the GPU. */
     #view { transform-origin: 50% 0; }
@@ -245,7 +245,8 @@
     }
     .idx-dot.active { width: 14px; background: rgba(255, 255, 255, 0.88); }
     .idx-pill-strip {
-      display: flex; gap: 6px; overflow-x: auto; padding: 0 0 9px;
+      display: flex; gap: 6px; overflow-x: auto; padding: 2px 16px 10px 2px; margin: 0 -4px;
+      touch-action: pan-x; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
       scrollbar-width: none; -ms-overflow-style: none;
     }
     .idx-pill-strip::-webkit-scrollbar { display: none; }
@@ -286,6 +287,7 @@
       box-shadow: var(--glass-rim);
       border-radius: 999px; padding: 3px;
     }
+    .ch-ranges { grid-template-columns: repeat(5, 1fr); }
     .sw-tabs { margin-bottom: 12px; }
     .seg-thumb {
       position: absolute; top: 3px; bottom: 3px; left: 3px;
@@ -305,6 +307,7 @@
     }
     .sw-tab { font-size: 12px; padding: 7px 4px; }
     .bh-sort, .ch-range { font-size: 11px; padding: 6px 2px; }
+    .ch-ranges .seg-thumb { width: calc((100% - 6px) / 5); }
     .sw-tab.active, .bh-sort.active, .ch-range.active { color: #FFFFFF; }
 
     /* Broker Holdings & Spotlight Search Controls */
@@ -563,7 +566,7 @@
       padding: 9px 16px; border-radius: 999px; font-size: 13px; z-index: 200; opacity: 0; pointer-events: none;
       transition: opacity 0.28s ease, transform 0.34s var(--ios-spring); white-space: nowrap;
     }
-    body.has-checkin-bar .toast { bottom: calc(var(--dock-h) + var(--chkbar-h) + 28px + env(safe-area-inset-bottom)); }
+    body.has-checkin-bar .toast, body.has-task-bar .toast { bottom: calc(var(--dock-h) + var(--chkbar-h) + 28px + env(safe-area-inset-bottom)); }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     .center-box { text-align: center; padding: 64px 16px; color: var(--muted); }
     .version-foot { text-align: center; font-size: 11px; color: var(--muted); opacity: .65; margin-top: 12px; }
@@ -620,7 +623,8 @@
     .sheet-close-btn:active { transform: scale(0.9); }
 
     .sheet-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-    #sheetStickyTop { flex-shrink: 0; touch-action: none; }
+    #sheetStickyTop { flex-shrink: 0; }
+    .bh-summary, .bh-controls, .ch-ranges { touch-action: none; }
     .sheet-list {
       flex: 1; min-height: 0;
       overflow-y: auto; -webkit-overflow-scrolling: touch;
@@ -637,115 +641,108 @@
     .sheet-opt-sub { font-size: 12px; color: var(--muted); }
 
 
-    /* ---------- Focus & Reminders Redesign (v17.0) ---------- */
+    /* ---------- Clean Reminders & Floating Quick-Add Bar (v17.2) ---------- */
     .sync-dot.off { cursor: pointer; }
     .sync-dot.off:active { opacity: 0.72; }
 
-    .nudge-pill {
-      display: inline-flex; align-items: center; gap: 5px;
-      border: 1px solid rgba(110, 180, 255, 0.26);
-      background: rgba(10, 122, 255, 0.13);
-      color: #8AC4FF; border-radius: 999px; padding: 5px 11px;
-      font-family: inherit; font-size: 11.5px; font-weight: 600;
-      cursor: pointer; white-space: nowrap;
-      transition: transform 0.18s var(--ios-spring), background 0.16s ease;
+    .tag-pill.clear {
+      color: var(--green); border-color: rgba(52, 211, 153, 0.30); background: rgba(52, 211, 153, 0.12);
     }
-    .nudge-pill:active { transform: scale(0.95); background: rgba(10, 122, 255, 0.24); }
 
-    /* Daily Momentum Tracker Card */
-    .mom-card {
-      background: var(--glass); border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-rim); border-radius: 18px;
-      padding: 12px 14px; margin-bottom: 12px; contain: layout style;
+    /* Floating Liquid Glass Quick-Add Reminder Bar (sits cleanly above bottom dock on Tasks tab) */
+    .task-bar-wrap {
+      position: fixed; left: 16px; right: 16px;
+      bottom: calc(var(--dock-h) + 16px + env(safe-area-inset-bottom));
+      display: none; flex-direction: column; gap: 6px;
+      z-index: 30; pointer-events: none;
+      transform: translate3d(0, 0, 0);
+      transition: transform 0.42s var(--ios-spring), opacity 0.28s ease;
     }
-    .mom-card.clear {
-      background: linear-gradient(155deg, rgba(52, 211, 153, 0.12) 0%, rgba(255, 255, 255, 0.03) 65%);
-      border-color: rgba(52, 211, 153, 0.26);
-    }
-    .mom-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-    .mom-title { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
-    .mom-nums { font-size: 11.5px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .mom-track { height: 5px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 9px; }
-    .mom-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #4DA3FF 0%, #34D399 100%); transition: width 0.4s var(--ios-spring); }
+    body.has-task-bar .task-bar-wrap { display: flex; }
+    .task-bar-wrap.mini { transform: translate3d(0, 10px, 0); }
 
-    /* Smart 1-Line Capture Box */
-    .cap-card {
-      background: linear-gradient(160deg, rgba(255,255,255,0.085) 0%, rgba(255,255,255,0.032) 100%);
-      border: 1px solid rgba(255,255,255,0.13); box-shadow: var(--glass-rim);
-      border-radius: 18px; padding: 10px 10px 9px; margin-bottom: 13px;
+    .float-prev {
+      display: flex; flex-wrap: wrap; gap: 5px; padding: 0 6px; pointer-events: none;
     }
-    .cap-row { display: flex; align-items: center; gap: 8px; }
-    .cap-input {
+    .float-prev:empty { display: none; }
+    .cap-badge {
+      font-size: 10.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+      background: rgba(16, 19, 25, 0.88);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      border: 1px solid rgba(52, 211, 153, 0.35); color: var(--green);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.36);
+    }
+    .cap-badge.blue { border-color: rgba(110, 180, 255, 0.38); color: #8AC4FF; }
+    .cap-badge.amber { border-color: rgba(245, 185, 82, 0.38); color: var(--amber); }
+
+    .task-bar {
+      pointer-events: auto;
+      height: 54px;
+      display: flex; align-items: center; gap: 7px;
+      padding: 6px 8px 6px 15px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(18, 20, 26, 0.82) 100%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      backdrop-filter: blur(14px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.17);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .task-bar-in {
       flex: 1; min-width: 0; border: none; background: transparent;
       color: var(--text); font-family: inherit; font-size: 14.5px;
-      padding: 6px 6px; outline: none;
+      padding: 4px 0; outline: none;
     }
-    .cap-input::placeholder { color: var(--muted); }
-    .cap-go {
-      width: 34px; height: 34px; border-radius: 50%; border: none; flex-shrink: 0;
-      background: linear-gradient(180deg, #2188FF 0%, var(--accent) 100%);
-      color: #fff; font-size: 20px; font-weight: 600; line-height: 1;
+    .task-bar-in::placeholder { color: var(--muted); }
+    .task-bar-opt {
+      width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.11); background: rgba(255, 255, 255, 0.06);
+      color: var(--text-soft); font-size: 14px;
       display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.32);
+      transition: transform 0.18s var(--ios-spring), background 0.15s ease;
+    }
+    .task-bar-opt:active { transform: scale(0.9); background: rgba(255, 255, 255, 0.15); }
+    .task-bar-go {
+      width: 38px; height: 38px; border-radius: 50%; border: none; flex-shrink: 0;
+      background: linear-gradient(180deg, #2188FF 0%, var(--accent) 100%);
+      color: #fff; font-size: 21px; font-weight: 600; line-height: 1;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34);
       transition: transform 0.18s var(--ios-spring), opacity 0.16s ease;
     }
-    .cap-go:active { transform: scale(0.9); }
-    .cap-go:disabled { opacity: 0.45; }
-    .cap-chips {
-      display: flex; align-items: center; gap: 6px; overflow-x: auto;
-      padding-top: 8px; margin-top: 6px; border-top: 1px solid var(--divider);
-      scrollbar-width: none; -ms-overflow-style: none;
-    }
-    .cap-chips::-webkit-scrollbar { display: none; }
-    .cap-chip {
-      border: 1px solid var(--glass-border); background: rgba(255,255,255,0.045);
-      color: var(--muted); border-radius: 999px; padding: 4px 10px;
-      font-family: inherit; font-size: 11px; font-weight: 600;
-      white-space: nowrap; flex-shrink: 0; cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-    }
-    .cap-chip.active {
-      background: rgba(10, 122, 255, 0.22); border-color: rgba(110, 180, 255, 0.42); color: #A6D1FF;
-    }
-    .cap-chip.more { color: var(--text-soft); }
-    .cap-preview {
-      display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; padding: 0 4px;
-    }
-    .cap-preview:empty { display: none; }
-    .cap-badge {
-      font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
-      background: rgba(52, 211, 153, 0.14); border: 1px solid rgba(52, 211, 153, 0.28); color: var(--green);
-    }
-    .cap-badge.blue { background: rgba(10, 122, 255, 0.16); border-color: rgba(110, 180, 255, 0.30); color: #8AC4FF; }
-    .cap-badge.amber { background: var(--amber-soft); border-color: rgba(245,185,82,0.30); color: var(--amber); }
+    .task-bar-go:active { transform: scale(0.9); }
+    .task-bar-go:disabled { opacity: 0.45; }
 
-    /* 3-Tab Calm Focus Switcher */
+    /* Clean 3-Tab Switcher (Today / Upcoming / All) */
     .f-tabs {
       --fidx: 0;
       position: relative;
       display: grid; grid-template-columns: repeat(3, 1fr);
       background: var(--glass); border: 1px solid var(--glass-border);
       box-shadow: var(--glass-rim); border-radius: 999px; padding: 3px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
     .f-tabs .seg-thumb { width: calc((100% - 6px) / 3); transform: translate3d(calc(var(--fidx) * 100%), 0, 0); }
     .f-tab {
       position: relative; z-index: 1; border: none; background: transparent;
-      color: var(--muted); font-family: inherit; font-size: 12px; font-weight: 600;
+      color: var(--muted); font-family: inherit; font-size: 12.5px; font-weight: 600;
       padding: 7px 4px; border-radius: 999px; cursor: pointer;
       transition: color 0.2s ease; white-space: nowrap;
     }
+    .f-tab .ft-n { font-size: 11px; opacity: 0.65; margin-left: 3px; font-weight: 500; font-variant-numeric: tabular-nums; }
     .f-tab.active { color: #FFFFFF; }
+    .f-tab.active .ft-n { opacity: 0.9; }
 
-    /* Rescue Overdue Action Bar */
-    .rescue-bar { display: inline-flex; align-items: center; gap: 6px; }
-    .rescue-btn {
-      border: 1px solid rgba(245, 185, 82, 0.30); background: rgba(245, 185, 82, 0.12);
-      color: var(--amber); border-radius: 999px; padding: 3px 9px;
-      font-family: inherit; font-size: 10.5px; font-weight: 700; cursor: pointer;
-      transition: transform 0.16s var(--ios-spring);
+    .td-head-right { display: flex; align-items: center; gap: 8px; }
+    .td-add-slot { margin-top: 8px; }
+
+    /* Quiet Reschedule Link */
+    .rescue-link {
+      border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.05);
+      color: var(--text-soft); border-radius: 999px; padding: 4px 10px;
+      font-family: inherit; font-size: 11px; font-weight: 600; cursor: pointer;
+      transition: transform 0.16s var(--ios-spring), background 0.15s ease;
     }
-    .rescue-btn:active { transform: scale(0.94); }
+    .rescue-link:active { transform: scale(0.94); background: rgba(255, 255, 255, 0.12); }
 
     /* Library Search & Smart Filter Pills */
     .ar-search-wrap { position: relative; margin-bottom: 9px; }
@@ -769,6 +766,7 @@
     }
     .ar-cats {
       display: flex; gap: 6px; overflow-x: auto; padding: 1px 0 11px;
+      touch-action: pan-x; -webkit-overflow-scrolling: touch;
       scrollbar-width: none; -ms-overflow-style: none;
     }
     .ar-cats::-webkit-scrollbar { display: none; }
@@ -783,44 +781,34 @@
       background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.28); color: #fff;
     }
 
-    /* Clean Human Reminder Row */
-    .row.rem-row { align-items: flex-start; padding: 12px 13px; gap: 10px; }
+    /* Ultra-Clean Airy Reminder Rows */
+    .row.rem-row { align-items: flex-start; padding: 12px 14px; gap: 10px; }
     .rem-check-hit {
       display: inline-flex; align-items: center; justify-content: center;
       margin: -8px -4px -8px -10px; padding: 9px 6px 9px 10px;
       flex-shrink: 0; cursor: pointer;
     }
     .rem-note-prev {
-      font-size: 12.5px; line-height: 1.42; color: var(--muted); margin-top: 3px;
-      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      font-size: 12.5px; line-height: 1.38; color: var(--muted); margin-top: 2px;
+      display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical;
       overflow: hidden; word-break: break-word;
     }
-    .rem-row-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-    .rem-chip-link {
-      display: inline-flex; align-items: center; gap: 4px;
-      border: 1px solid rgba(110, 180, 255, 0.28); background: rgba(10, 122, 255, 0.14);
-      color: #8AC4FF; border-radius: 9px; padding: 3px 9px;
-      font-family: inherit; font-size: 11px; font-weight: 600; cursor: pointer;
-    }
-    .rem-chip-link:active { background: rgba(10, 122, 255, 0.28); }
     .rem-meta-line {
       display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
-      margin-top: 5px; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums;
+      margin-top: 4px; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums;
     }
     .rem-cat-lbl { font-weight: 600; color: var(--text-soft); }
     .rem-due-over { color: var(--rose); font-weight: 600; }
     .rem-due-tod  { color: var(--accent-text); font-weight: 600; }
     .rem-rep-tag  { color: var(--muted); }
-    .rem-rep-tag.over { color: var(--rose); }
-    .rem-row-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .rem-snz-btn {
-      border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05);
-      color: var(--muted); border-radius: 999px; height: 28px; padding: 0 9px;
-      font-family: inherit; font-size: 11px; font-weight: 600; cursor: pointer;
+    .rem-chip-link {
       display: inline-flex; align-items: center; gap: 3px;
-      transition: transform 0.16s var(--ios-spring), background 0.15s ease;
+      border: 1px solid rgba(110, 180, 255, 0.26); background: rgba(10, 122, 255, 0.13);
+      color: #8AC4FF; border-radius: 999px; padding: 1px 8px;
+      font-family: inherit; font-size: 10.5px; font-weight: 600; cursor: pointer;
     }
-    .rem-snz-btn:active { transform: scale(0.92); background: rgba(255,255,255,0.14); color: var(--text); }
+    .rem-chip-link:active { background: rgba(10, 122, 255, 0.28); }
+    .rem-caret { color: var(--muted); font-size: 15px; flex-shrink: 0; opacity: 0.45; padding-top: 1px; }
 
     /* Reminder Detail, Snooze Strip & Edit Sheet */
     .rem-sheet-title { font-size: 17px; font-weight: 700; line-height: 1.35; letter-spacing: -0.015em; color: var(--text); }
@@ -876,6 +864,14 @@
       <div><div class="summary-count" id="selCount">0 done</div><div class="summary-earn" id="selEarn">~₹0 base</div></div>
       <button class="btn btn-primary" id="saveBtn">Save</button>
     </div>
+    <div class="task-bar-wrap" id="taskBarWrap">
+      <div class="float-prev" id="capPreview"></div>
+      <div class="task-bar" id="taskBar">
+        <input id="capInput" class="task-bar-in" placeholder="Add reminder… e.g. Pay bill tomorrow 5pm" autocomplete="off" enterkeyhint="done" />
+        <button type="button" class="task-bar-opt" id="capDetailsBtn" title="More options" aria-label="More options">⚙</button>
+        <button type="button" class="task-bar-go" id="capGoBtn" aria-label="Save reminder">+</button>
+      </div>
+    </div>
     <div class="bubble-wrap" id="bubbleWrap">
       <nav class="bubble-nav" id="bubbleNav" style="--idx:0;">
         <div class="bubble-thumb" aria-hidden="true"></div>
@@ -910,7 +906,7 @@
     const TABS = ['today', 'tasks', 'checkin', 'review'];
     const SW_TABS = ['movers', 'radar', 'abcd', 'news'];
     const BH_SORTS = ['day', 'overall', 'target', 'alpha'];
-    const NIFTY_RANGES = [{ k: '1M', n: 22 }, { k: '3M', n: 65 }, { k: '6M', n: 130 }, { k: '1Y', n: 260 }];
+    const NIFTY_RANGES = [{ k: '1M', n: 22 }, { k: '3M', n: 65 }, { k: '6M', n: 130 }, { k: '1Y', n: 260 }, { k: '5Y', is5y: true }];
     const CAP_COLORS = { Large: '#6EB4FF', Mid: '#2DD4BF', Small: '#F5B952', Micro: '#B69DF8', Other: '#8E98A8' };
     const FONT_PRESETS = [
       { id: 'jakarta', label: 'Plus Jakarta Sans', sub: 'Default', css: '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif', g: 'Plus+Jakarta+Sans' },
@@ -1099,7 +1095,7 @@
     // ==================== STATE ====================
     let activeTab = resolveTab(), syncState = 'syncing', dockMini = false, dockAnchorY = 0;
     let todayData = null, stocksData = null, checkinData = null, statusData = null, reviewData = null, reflectionsData = null;
-    let checkinByDate = {}, checkinDirty = false, todoTarget = 'today', focusTab = 'focus', libFilter = 'All', remSearch = '', capText = '', capQuickDue = 'auto', swRefreshing = false;
+    let checkinByDate = {}, checkinDirty = false, todoTarget = 'today', showTodoInput = false, focusTab = 'focus', libFilter = 'All', remSearch = '', capText = '', capQuickDue = 'auto', swRefreshing = false;
     let remDraft = { title: '', dueDate: '', recurrence: 'One-time', category: 'Personal', notes: '' };
     let wotdOpen = false, lastSyncErr = '';
     let swTab = 'movers', newsArticles = null, newsLoading = false;
@@ -1158,6 +1154,7 @@
       dockMini = mini;
       NAV.classList.toggle('mini', mini);
       $('checkinBar').classList.toggle('mini', mini);
+      const tbw = $('taskBarWrap'); if (tbw) tbw.classList.toggle('mini', mini);
     }
 
     function resolveTab() {
@@ -1467,7 +1464,7 @@
       PANEL.addEventListener('touchstart', e => {
         if (on && kind === 'drag') return;                         // a second finger must not hijack a drag in progress
         on = false; kind = '';
-        if (!sheetUp() || !sheet.live || e.touches.length !== 1 || e.target.closest('input, textarea, .ch-box')) return;
+        if (!sheetUp() || !sheet.live || e.touches.length !== 1 || e.target.closest('input, textarea, .ch-box, .idx-pill-strip')) return;
         const t = e.touches[0];
         sx = t.clientX; sy = t.clientY;
         chrome = !e.target.closest('.sheet-list');
@@ -1669,7 +1666,7 @@
       let sx = 0, sy = 0, swiping = false;
       document.addEventListener('touchstart', e => {
         swiping = false;
-        if (sheet.state !== 'closed' || !e.touches[0] || e.target.closest('.bubble-nav, .sheet-root, .idx-swipe-tile, input, textarea')) return;
+        if (sheet.state !== 'closed' || !e.touches[0] || e.target.closest('.bubble-nav, .task-bar-wrap, .sheet-root, .idx-swipe-tile, .ar-cats, input, textarea')) return;
         sx = e.touches[0].clientX; sy = e.touches[0].clientY; swiping = true;
       }, { passive: true });
       document.addEventListener('touchend', e => {
@@ -1789,6 +1786,10 @@
         switchTab(k, TABS.indexOf(k) > TABS.indexOf(activeTab) ? 1 : -1);
       }));
       $('saveBtn').addEventListener('click', submitCheckinForm);
+      $('capInput').addEventListener('input', e => { capText = e.target.value; paintCapturePreview(); });
+      $('capInput').addEventListener('keydown', e => { if (e.key === 'Enter') submitQuickCapture(); });
+      $('capGoBtn').addEventListener('click', submitQuickCapture);
+      $('capDetailsBtn').addEventListener('click', () => { feedback('pop'); openAddDetailsSheet(false); });
       setupSheet();
       setupGestures();
 
@@ -1853,6 +1854,7 @@
       NAV.style.setProperty('--idx', Math.max(0, TABS.indexOf(tab)));
       TABS.forEach(k => tabBtn(k).classList.toggle('active', k === tab));
       document.body.classList.toggle('has-checkin-bar', tab === 'checkin');
+      document.body.classList.toggle('has-task-bar', tab === 'tasks');
       setDockMini(false);
       renderTab(tab);
       const y = changed ? (tabScroll[tab] || 0) : 0;
@@ -2030,7 +2032,11 @@
 
       const pillStrip = $('idxSheetPills');
       if (pillStrip) {
-        pillStrip.querySelectorAll('.idx-pill').forEach((b, i) => b.classList.toggle('active', i === activeIdxIndex));
+        pillStrip.querySelectorAll('.idx-pill').forEach((b, i) => {
+          const isAct = i === activeIdxIndex;
+          b.classList.toggle('active', isAct);
+          if (isAct) { try { b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (e) {} }
+        });
       }
       const bar = $('niftyRanges');
       if (bar) {
@@ -2039,12 +2045,20 @@
       }
 
       const spec = NIFTY_RANGES[niftyChartRangeIdx] || NIFTY_RANGES[1];
-      // Adjust slice count smoothly for ~130-pt secondary index series vs ~250-pt NIFTY series
-      const totalPts = (n.series || []).length;
-      const ratio = spec.n / 260;
-      const sliceCount = Math.max(8, Math.round(totalPts * Math.min(1, ratio)));
-      const raw = (n.series || []).slice(-sliceCount);
-      if (raw.length < 2) { LIST.innerHTML = '<div class="empty-row">Tap ↻ on Today to refresh chart data.</div>'; return; }
+      let raw = [];
+      if (spec.is5y) {
+        raw = Array.isArray(n.series5y) ? n.series5y : [];
+        if (raw.length < 2) {
+          LIST.innerHTML = '<div class="empty-row">Tap ↻ on Today to load 5Y history (requires Apps Script V15.5).</div>';
+          return;
+        }
+      } else {
+        const totalPts = (n.series || []).length;
+        const ratio = spec.n / 260;
+        const sliceCount = Math.max(8, Math.round(totalPts * Math.min(1, ratio)));
+        raw = (n.series || []).slice(-sliceCount);
+        if (raw.length < 2) { LIST.innerHTML = '<div class="empty-row">Tap ↻ on Today to refresh chart data.</div>'; return; }
+      }
 
       const pts = raw.map(p => ({ l: p[0], v: Number(p[1]) }));
       const firstV = pts[0].v, lastV = pts[pts.length - 1].v;
@@ -2059,6 +2073,11 @@
         color,
         gradId: 'nifGrad'
       });
+
+      const hiLbl = spec.is5y ? '5Y High' : '1Y High';
+      const loLbl = spec.is5y ? '5Y Low' : '1Y Low';
+      const hiVal = spec.is5y ? (n.high5Y || n.high1Y) : n.high1Y;
+      const loVal = spec.is5y ? (n.low5Y || n.low1Y) : n.low1Y;
 
       let noteHtml = '';
       if (n.isVix) {
@@ -2084,8 +2103,8 @@
           </div>
           <div class="ch-stats">
             <div class="bh-cell"><div class="bh-c-lbl">${n.isVix?'Regime':'200 DMA'}</div><div class="bh-c-val ${n.below200?'txt-up':''}">${n.isVix ? esc(n.regime || '—') : (n.dma200 ? fmtIndexVal(n, n.dma200) : '—')}</div></div>
-            <div class="bh-cell"><div class="bh-c-lbl">1Y High</div><div class="bh-c-val">${n.high1Y ? fmtIndexVal(n, n.high1Y) : '—'}</div></div>
-            <div class="bh-cell"><div class="bh-c-lbl">1Y Low</div><div class="bh-c-val">${n.low1Y ? fmtIndexVal(n, n.low1Y) : '—'}</div></div>
+            <div class="bh-cell"><div class="bh-c-lbl">${hiLbl}</div><div class="bh-c-val">${hiVal ? fmtIndexVal(n, hiVal) : '—'}</div></div>
+            <div class="bh-cell"><div class="bh-c-lbl">${loLbl}</div><div class="bh-c-val">${loVal ? fmtIndexVal(n, loVal) : '—'}</div></div>
           </div>
           ${noteHtml}
         </div>
@@ -2723,13 +2742,13 @@
       html += `
         <div class="section">
           <div class="mind-pills" style="margin-top:0;">
-            <button class="mind-pill" id="pillAffirm">
-              <span>☀ Affirmation</span>
-              <span class="p-sub">Read ›</span>
-            </button>
             <button class="mind-pill ${wotdOpen?'open':''}" id="pillWotd">
               <span>◈ WOTD</span>
               <span class="p-sub">${esc(m.word||'Tap')}</span>
+            </button>
+            <button class="mind-pill" id="pillAffirm">
+              <span>☀ Affirmation</span>
+              <span class="p-sub">Read ›</span>
             </button>
           </div>
           <div class="slot ${wotdOpen?'open':''}" id="mindSlot"><div class="slot-in"><div class="mind-reveal" id="mindReveal">${wBody}</div></div></div>
@@ -3052,16 +3071,14 @@
 
     function reminderRowHtml(r, opts) {
       const isDone = Boolean(opts && opts.isDone);
-      const showSnooze = Boolean(opts && opts.showSnooze && !isDone);
       const urls = extractUrls(r.notes);
       const plain = stripUrlsFromNotes(r.notes, urls);
       const dueTxt = r.dueDate ? shortDueLabel(r.dueDate) : 'Someday';
       const isToday = Boolean(r.dueDate && todayData && r.dueDate === todayData.todayStr);
       const dueCls = r.overdue ? 'rem-due-over' : (isToday ? 'rem-due-tod' : '');
       const hasRep = Boolean(r.recurrence && r.recurrence !== 'One-time');
-
-      const linkChips = urls.length
-        ? `<div class="rem-row-links">${urls.slice(0, 2).map(u => `<button type="button" class="rem-chip-link" data-ext-url="${esc(u)}">${esc(linkLabel(u))}</button>`).join('')}${urls.length > 2 ? `<span class="stk-tag">+${urls.length - 2} more</span>` : ''}</div>`
+      const linkChip = urls.length
+        ? `<button type="button" class="rem-chip-link" data-ext-url="${esc(urls[0])}">${esc(linkLabel(urls[0]))}</button>`
         : '';
 
       return `
@@ -3071,17 +3088,15 @@
             <div class="label-wrap">
               <div class="habit-name">${esc(r.title)}</div>
               ${plain ? `<div class="rem-note-prev">${esc(plain)}</div>` : ''}
-              ${linkChips}
               <div class="rem-meta-line">
                 ${r.category ? `<span class="rem-cat-lbl">${esc(r.category)}</span>` : ''}
                 ${isDone && r.lastCompleted ? `<span>Done ${esc(shortDueLabel(r.lastCompleted))}</span>` : `<span class="${dueCls}">${esc(dueTxt)}${r.dueTime ? ' · ' + esc(formatClock12(r.dueTime)) : ''}</span>`}
-                ${hasRep ? `<span class="rem-rep-tag ${r.overdue && !isDone?'over':''}">↻ ${esc(r.recurrence)}</span>` : ''}
+                ${hasRep ? `<span class="rem-rep-tag">↻ ${esc(r.recurrence)}</span>` : ''}
+                ${linkChip}
               </div>
             </div>
           </div>
-          <div class="rem-row-right">
-            ${showSnooze ? `<button type="button" class="rem-snz-btn" data-quick-snz="${esc(r.id)}" title="Snooze to Tomorrow">⏰ +1d</button>` : '<span class="rem-caret">›</span>'}
-          </div>
+          <span class="rem-caret">›</span>
         </div>
       `;
     }
@@ -3097,18 +3112,23 @@
         <div class="section">
           <div class="section-head">
             <div class="section-title">Quick To-Dos</div>
-            <div class="day-toggle"><button id="tTod" class="${todoTarget==='today'?'active':''}">Today</button><button id="tTom" class="${todoTarget==='tomorrow'?'active':''}">Tomorrow</button></div>
+            <div class="td-head-right">
+              <div class="day-toggle"><button id="tTod" class="${todoTarget==='today'?'active':''}">Today</button><button id="tTom" class="${todoTarget==='tomorrow'?'active':''}">Tomorrow</button></div>
+              <button type="button" class="mini-link" id="tdToggle">${showTodoInput ? 'Done' : '+ Add'}</button>
+            </div>
           </div>
-          <div class="card" id="todoCard">${todos.length ? todos.map(todoRowHtml).join('') : `<div class="empty-row">No to-dos for ${todoTarget}.</div>`}</div>
-          <div class="add-bar"><input id="todoIn" class="text-input" placeholder="Quick to-do for ${todoTarget}…" autocomplete="off" enterkeyhint="done" /><button class="btn btn-primary" id="todoAdd">Add</button></div>
+          <div class="card" id="todoCard">${todos.length ? todos.map(todoRowHtml).join('') : `<div class="empty-row">No quick to-dos for ${todoTarget}.</div>`}</div>
+          <div class="slot ${showTodoInput?'open':''}" id="tdSlot"><div class="slot-in">
+            <div class="add-bar td-add-slot"><input id="todoIn" class="text-input" placeholder="Quick to-do for ${todoTarget}…" autocomplete="off" enterkeyhint="done" /><button class="btn btn-primary" id="todoAdd">Add</button></div>
+          </div></div>
         </div>
 
         <div class="section">
           <div class="section-head">
-            <div class="section-title">Due Today (${dueToday.length})</div>
+            <div class="section-title">Due Today${dueToday.length ? ' · ' + dueToday.length : ''}</div>
           </div>
           <div class="card">
-            ${dueToday.length ? dueToday.map(r => reminderRowHtml(r, { showSnooze: true })).join('') : '<div class="empty-row">Nothing else due today — smooth sailing.</div>'}
+            ${dueToday.length ? dueToday.map(r => reminderRowHtml(r, {})).join('') : '<div class="empty-row">Nothing else due today.</div>'}
           </div>
         </div>
       `;
@@ -3117,14 +3137,11 @@
         html += `
           <div class="section">
             <div class="section-head">
-              <div class="section-title" style="color:var(--amber);">Needs Attention (${overdue.length})</div>
-              <div class="rescue-bar">
-                <button type="button" class="rescue-btn" id="rescueTodayBtn">Move → Today</button>
-                <button type="button" class="rescue-btn" id="rescueTomBtn">→ Tomorrow</button>
-              </div>
+              <div class="section-title" style="color:var(--rose);">Overdue · ${overdue.length}</div>
+              <button type="button" class="rescue-link" id="rescueMenuBtn">Reschedule ▾</button>
             </div>
             <div class="card">
-              ${overdue.map(r => reminderRowHtml(r, { showSnooze: true })).join('')}
+              ${overdue.map(r => reminderRowHtml(r, {})).join('')}
             </div>
           </div>
         `;
@@ -3140,7 +3157,7 @@
       const moStr = addDaysLocal(tStr, 30);
       const list = todayData.upcomingReminders.slice();
 
-      if (!list.length) return '<div class="card"><div class="empty-row">No upcoming reminders scheduled yet.</div></div>';
+      if (!list.length) return '<div class="card"><div class="empty-row">No upcoming reminders scheduled.</div></div>';
 
       const groups = [
         { lbl: 'Tomorrow', items: list.filter(r => r.dueDate === tomStr) },
@@ -3162,7 +3179,7 @@
       const pills = [
         { k: 'All',      l: 'All (' + all.length + ')' },
         { k: 'Links',    l: '🔗 Links & Reels (' + linkCount + ')' },
-        { k: 'Someday',  l: '⏳ Someday (' + backCount + ')' },
+        { k: 'Someday',  l: 'Someday (' + backCount + ')' },
         { k: 'Personal', l: 'Personal' },
         { k: 'Work',     l: 'Work' },
         { k: 'Finance',  l: 'Finance' },
@@ -3202,21 +3219,15 @@
     function paintMomentum() {
       ensureRemBuckets();
       const todos = todayData.todos || [];
-      const todosDone = todos.filter(t => t.done).length;
       const todosLeft = todos.filter(t => !t.done).length;
-      const remDone = Number(todayData.doneTodayCount || 0);
       const remLeft = todayData.reminders.length;
-      const totalDone = todosDone + remDone;
       const totalLeft = todosLeft + remLeft;
-      const denom = Math.max(totalDone + totalLeft, 1);
-      const pct = totalLeft === 0 ? 100 : Math.min(100, Math.round((totalDone / denom) * 100));
 
-      const card = $('momCard');
-      if (card) card.classList.toggle('clear', totalLeft === 0);
-      const tEl = $('momTitle'), nEl = $('momNums'), fEl = $('momFill');
-      if (tEl) tEl.textContent = totalLeft === 0 ? '✓ All clear for today' : (totalLeft + (totalLeft === 1 ? ' item' : ' items') + ' in focus today');
-      if (nEl) nEl.textContent = totalDone > 0 ? (totalDone + ' done today') : (todayData.upcomingReminders.length + ' upcoming');
-      if (fEl) fEl.style.width = Math.max(totalDone > 0 ? 8 : 0, pct) + '%';
+      const pill = $('remStatPill');
+      if (pill) {
+        pill.textContent = totalLeft === 0 ? '✓ Clear' : (totalLeft + ' left');
+        pill.classList.toggle('clear', totalLeft === 0);
+      }
 
       const cF = $('ftCntFocus'), cU = $('ftCntUp'), cL = $('ftCntLib');
       if (cF) cF.textContent = totalLeft;
@@ -3252,15 +3263,36 @@
         paintTodos();
         enterAnim($('todoCard'), next === 'tomorrow' ? 1 : -1, 240);
       };
-      const t1 = $('tTod'), t2 = $('tTom'), addB = $('todoAdd'), inp = $('todoIn');
+      const t1 = $('tTod'), t2 = $('tTom'), addB = $('todoAdd'), inp = $('todoIn'), tgl = $('tdToggle');
       if (t1) t1.onclick = () => setTarget('today');
       if (t2) t2.onclick = () => setTarget('tomorrow');
+      if (tgl) tgl.onclick = () => {
+        feedback('tick');
+        showTodoInput = !showTodoInput;
+        const sl = $('tdSlot');
+        if (sl) sl.classList.toggle('open', showTodoInput);
+        tgl.textContent = showTodoInput ? 'Done' : '+ Add';
+        if (showTodoInput && inp) setTimeout(() => { try { inp.focus(); } catch (e) {} }, 180);
+      };
       if (addB) { addB.onmousedown = e => e.preventDefault(); addB.onclick = addTodo; }
       if (inp) inp.onkeydown = e => { if (e.key === 'Enter') addTodo(); };
 
-      const rt = $('rescueTodayBtn'), rtom = $('rescueTomBtn');
-      if (rt) rt.onclick = () => bulkRescueOverdue(todayData.todayStr, 'Moved all overdue to Today');
-      if (rtom) rtom.onclick = () => bulkRescueOverdue(todayData.tomorrowStr || addDaysLocal(todayData.todayStr, 1), 'Snoozed overdue to Tomorrow');
+      const rm = $('rescueMenuBtn');
+      if (rm) rm.onclick = () => {
+        feedback('tick');
+        openSheet({
+          title: 'Reschedule Overdue',
+          options: [
+            { value: 'today', label: 'Move all to Today', sub: 'Fresh start for today' },
+            { value: 'tomorrow', label: 'Move all to Tomorrow', sub: 'Clear your slate until tomorrow' }
+          ],
+          value: '',
+          onSelect: v => {
+            if (v === 'today') bulkRescueOverdue(todayData.todayStr, 'Moved all overdue to Today');
+            else if (v === 'tomorrow') bulkRescueOverdue(todayData.tomorrowStr || addDaysLocal(todayData.todayStr, 1), 'Moved all overdue to Tomorrow');
+          }
+        });
+      };
     }
 
     function wireLibraryHandlers() {
@@ -3482,7 +3514,7 @@
         const res = await callApi({ appAction: 'addReminder', initData: tg.initData, title, dueDate: remDraft.dueDate || '', recurrence: remDraft.recurrence, category: remDraft.category, notes: (remDraft.notes || '').trim() });
         if (res && res.ok) {
           if (res.item) placeReminderInBucket(res.item);
-          capText = ''; remDraft = { title: '', dueDate: todayData.todayStr, recurrence: 'One-time', category: 'Personal', notes: '' };
+          capText = ''; const ci = $('capInput'); if (ci) ci.value = ''; paintCapturePreview(); remDraft = { title: '', dueDate: todayData.todayStr, recurrence: 'One-time', category: 'Personal', notes: '' };
           saveCache(); feedback('chime'); closeSheet(); showToast('Reminder saved');
           if (activeTab === 'tasks') refreshActiveTab();
         } else {
@@ -3716,38 +3748,18 @@
 
       PAGE.innerHTML = `
         <header>
-          <div class="head-left"><h1>Focus &amp; Reminders</h1>${syncHtml()}</div>
-          <button type="button" class="nudge-pill" id="nudgeNowBtn">🔔 Send to Chat</button>
+          <div class="head-left"><h1>Reminders</h1>${syncHtml()}</div>
+          <div class="head-actions">
+            <button type="button" class="icon-btn" id="nudgeNowBtn" title="Send reminder cards to chat" aria-label="Send reminder cards to chat">🔔</button>
+            <span class="tag-pill" id="remStatPill">0 left</span>
+          </div>
         </header>
-
-        <div class="mom-card" id="momCard">
-          <div class="mom-top">
-            <div class="mom-title" id="momTitle">Focus today</div>
-            <div class="mom-nums" id="momNums"></div>
-          </div>
-          <div class="mom-track"><div class="mom-fill" id="momFill" style="width:0%;"></div></div>
-        </div>
-
-        <div class="cap-card">
-          <div class="cap-row">
-            <input id="capInput" class="cap-input" placeholder="Remind me… e.g. Pay bill tomorrow monthly" autocomplete="off" enterkeyhint="done" value="${esc(capText)}" />
-            <button type="button" class="cap-go" id="capGoBtn" aria-label="Save reminder">+</button>
-          </div>
-          <div class="cap-preview" id="capPreview"></div>
-          <div class="cap-chips" id="capChips">
-            <button type="button" class="cap-chip ${capQuickDue==='today'||capQuickDue==='auto'?'active':''}" data-qd="today">Today</button>
-            <button type="button" class="cap-chip ${capQuickDue==='tomorrow'?'active':''}" data-qd="tomorrow">Tomorrow</button>
-            <button type="button" class="cap-chip ${capQuickDue==='week'?'active':''}" data-qd="week">Next Week</button>
-            <button type="button" class="cap-chip ${capQuickDue==='someday'?'active':''}" data-qd="someday">Someday</button>
-            <button type="button" class="cap-chip more" id="capDetailsBtn">⚙ Details</button>
-          </div>
-        </div>
 
         <div class="f-tabs" id="focusTabBar" style="--fidx:${fIdx};">
           <div class="seg-thumb" aria-hidden="true"></div>
-          <button type="button" class="f-tab ${focusTab==='focus'?'active':''}" data-ft="focus">Focus (<span id="ftCntFocus">0</span>)</button>
-          <button type="button" class="f-tab ${focusTab==='upcoming'?'active':''}" data-ft="upcoming">Upcoming (<span id="ftCntUp">0</span>)</button>
-          <button type="button" class="f-tab ${focusTab==='library'?'active':''}" data-ft="library">Library (<span id="ftCntLib">0</span>)</button>
+          <button type="button" class="f-tab ${focusTab==='focus'?'active':''}" data-ft="focus">Today<span class="ft-n" id="ftCntFocus">0</span></button>
+          <button type="button" class="f-tab ${focusTab==='upcoming'?'active':''}" data-ft="upcoming">Upcoming<span class="ft-n" id="ftCntUp">0</span></button>
+          <button type="button" class="f-tab ${focusTab==='library'?'active':''}" data-ft="library">All<span class="ft-n" id="ftCntLib">0</span></button>
         </div>
 
         <div id="focusBody"></div>
@@ -3766,17 +3778,6 @@
         if (res && res.ok) { feedback('chime'); showToast('Sent to Telegram chat!'); }
         else showToast((res && res.error) || 'Could not send nudge');
       };
-
-      $('capInput').oninput = e => { capText = e.target.value; paintCapturePreview(); };
-      $('capInput').onkeydown = e => { if (e.key === 'Enter') submitQuickCapture(); };
-      $('capGoBtn').onclick = submitQuickCapture;
-      $('capDetailsBtn').onclick = () => { feedback('pop'); openAddDetailsSheet(); };
-      $('capChips').querySelectorAll('[data-qd]').forEach(btn => btn.onclick = () => {
-        feedback('tick');
-        capQuickDue = btn.dataset.qd;
-        $('capChips').querySelectorAll('[data-qd]').forEach(b => b.classList.toggle('active', b.dataset.qd === capQuickDue));
-        paintCapturePreview();
-      });
 
       const FT_ORDER = ['focus', 'upcoming', 'library'];
       PAGE.querySelectorAll('.f-tab').forEach(btn => btn.onclick = () => {
@@ -3904,7 +3905,7 @@
       html += `</div></div>`;
 
       html += `<div class="section"><div class="section-head"><div class="section-title">Month &amp; Quarter Reflections</div><div class="day-toggle"><button id="rmM" class="${reflMode==='monthly'?'active':''}">Monthly</button><button id="rmQ" class="${reflMode==='quarterly'?'active':''}">Quarterly</button></div></div><div class="box-card"><button type="button" class="picker-btn" id="rpBtn"><span>${esc(pOpt.label)}</span>${CHEV_SVG}</button><div class="rating-row">${[1,2,3,4,5].map(n=>`<button class="rate-btn rf-r ${reflDraft.rating===n?'active':''}" data-r="${n}">${n}</button>`).join('')}</div><input id="rfW" class="text-input" placeholder="Biggest win…" value="${esc(reflDraft.win)}" /><input id="rfL" class="text-input" placeholder="What didn't work / lesson…" value="${esc(reflDraft.lesson)}" /><input id="rfF" class="text-input" placeholder="Next focus…" value="${esc(reflDraft.focus)}" /><textarea id="rfB" class="textarea-input" placeholder="Open reflection…">${esc(reflDraft.body)}</textarea><button class="btn btn-primary btn-full" id="rfSave">Save Reflection</button></div></div>`;
-      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Layered glass clicks, pops &amp; swipes</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div></div><div class="version-foot">2027 OS · Liquid Glass · v17.1</div></div>`;
+      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Layered glass clicks, pops &amp; swipes</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div></div><div class="version-foot">2027 OS · Liquid Glass · v17.2</div></div>`;
       PAGE.innerHTML = html;
 
       const setMode = mode => {
