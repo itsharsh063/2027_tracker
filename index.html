@@ -913,6 +913,20 @@
     .rs-row-list { cursor: default; padding-right: 0; }
     .rs-cats { flex: 1; min-width: 0; padding: 0 12px 0 0; }
     .rs-del { justify-content: center; color: var(--rose); font-weight: 600; }
+    .del-prompt-sub { font-size: 13.5px; line-height: 1.45; color: var(--muted); padding: 2px 4px 10px; }
+    .del-prompt-btn {
+      width: 100%; border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.055);
+      color: var(--text); font-family: inherit; padding: 13px 14px; border-radius: 14px;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; cursor: pointer;
+      transition: transform 0.16s var(--ios-spring), background 0.15s ease;
+    }
+    .del-prompt-btn:active { transform: scale(0.98); background: rgba(255, 255, 255, 0.11); }
+    .del-prompt-btn .dp-t { font-size: 15px; font-weight: 600; }
+    .del-prompt-btn .dp-s { font-size: 12px; color: var(--muted); }
+    .del-prompt-btn.danger { background: rgba(248, 113, 113, 0.10); border-color: rgba(248, 113, 113, 0.28); }
+    .del-prompt-btn.danger .dp-t { color: var(--rose); }
+    .del-prompt-btn.cancel { align-items: center; background: transparent; border-color: transparent; padding: 11px 14px; margin-top: 2px; }
+    .del-prompt-btn.cancel .dp-t { color: var(--muted); font-size: 14.5px; }
     .rs-pick { padding: 4px 12px 14px; border-top: 1px solid var(--divider); }
 
     /* Month calendar: always six rows, so moving between months never changes its height */
@@ -1007,7 +1021,7 @@
 
   <script>
     const API_URL = 'https://tracker-2027-proxy.dtu-harsh.workers.dev/api';
-    const CACHE_KEY = 'tracker_2027_v15_cache', FONT_KEY = 'tracker_2027_v8_font', PRIV_KEY = 'tracker_2027_hide_money', SOUND_KEY = 'tracker_2027_sound';
+    const CACHE_KEY = 'tracker_2027_v15_cache', FONT_KEY = 'tracker_2027_v8_font', PRIV_KEY = 'tracker_2027_hide_money', SOUND_KEY = 'tracker_2027_sound', HAPTIC_KEY = 'tracker_2027_haptics';
     const TABS = ['today', 'tasks', 'checkin', 'review'];
     const SW_TABS = ['movers', 'radar', 'abcd', 'news'];
     const BH_SORTS = ['day', 'overall', 'target', 'alpha'];
@@ -1052,6 +1066,9 @@
     let currentFontId = lsGet(FONT_KEY) || 'jakarta';
     let hideMoney = lsGet(PRIV_KEY) === '1';
     let soundOn = lsGet(SOUND_KEY) !== '0';
+    // 'off' (default: pure tactile sound, zero buzz) | 'whisper' (tiniest selection micro-tick only) | 'standard'
+    let hapticMode = lsGet(HAPTIC_KEY) || 'off';
+    const HAPTIC_OPTIONS = [{ value: 'off', label: 'Off', sub: 'Pure tactile sound, no vibration' }, { value: 'whisper', label: 'Whisper', sub: 'Minimal micro-tick only' }, { value: 'standard', label: 'Standard', sub: 'Full device haptics' }];
 
     // Only the chosen typeface is downloaded, and the UI switches to it once the face is ready,
     // so text never reflows through a fallback font in the middle of an animation.
@@ -1083,7 +1100,9 @@
       return Promise.race([loadFont(p), sleep(1500)]).then(use, use);
     }
 
-    // ==================== LAYERED MICRO-ACOUSTIC ENGINE ====================
+    // ==================== LAYERED TACTILE ACOUSTIC ENGINE (v20.1) ====================
+    // Designed for phone speakers inside Telegram WebView: crisp physical click transients + warm ceramic/marimba tones.
+    // Schedules safely even if AudioContext was suspended in the background, and respects Haptics = Off / Whisper / Standard.
     let audioCtx = null, noiseBuf = null, lastSoundAt = 0;
     function getAudioCtx() {
       try {
@@ -1092,18 +1111,130 @@
           if (!AC) return null;
           audioCtx = new AC();
         }
-        if (audioCtx.state === 'suspended') audioCtx.resume();
         return audioCtx;
       } catch (e) { return null; }
     }
     function getNoiseBuffer(ctx) {
       if (noiseBuf) return noiseBuf;
-      const len = Math.floor(ctx.sampleRate * 0.014);
+      const len = Math.floor(ctx.sampleRate * 0.016);
       const buf = ctx.createBuffer(1, len, ctx.sampleRate);
       const d = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.28));
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.24));
       noiseBuf = buf;
       return buf;
+    }
+
+    // Sharp mechanical switch transient (filtered micro-impulse + brief woody body) that gives audio its physical "click" feel
+    function fireClickTransient(ctx, t, freq, amp) {
+      const src = ctx.createBufferSource(); src.buffer = getNoiseBuffer(ctx);
+      const flt = ctx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.setValueAtTime(freq || 2900, t); flt.Q.setValueAtTime(2.2, t);
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.0001, t);
+      ng.gain.linearRampToValueAtTime(amp || 0.16, t + 0.0012);
+      ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.012);
+      src.connect(flt); flt.connect(ng); ng.connect(ctx.destination);
+      src.start(t);
+    }
+
+    function renderAcoustic(ctx, kind) {
+      try {
+        const t = ctx.currentTime + 0.002;
+        if (kind === 'tick') {
+          fireClickTransient(ctx, t, 2800, 0.13);
+          const osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(1260, t);
+          osc.frequency.exponentialRampToValueAtTime(620, t + 0.022);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(0.095, t + 0.002);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.026);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(t); osc.stop(t + 0.03);
+        } else if (kind === 'swipe') {
+          const osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, t);
+          osc.frequency.exponentialRampToValueAtTime(980, t + 0.028);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(0.085, t + 0.005);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.034);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(t); osc.stop(t + 0.038);
+        } else if (kind === 'pop') {
+          fireClickTransient(ctx, t, 3100, 0.14);
+          [[460, 820, 0.13, 'sine'], [920, 1640, 0.045, 'triangle']].forEach(([f1, f2, amp, type]) => {
+            const osc = ctx.createOscillator(), g = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(f1, t);
+            osc.frequency.exponentialRampToValueAtTime(f2, t + 0.042);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.linearRampToValueAtTime(amp, t + 0.003);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.058);
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(t); osc.stop(t + 0.062);
+          });
+        } else if (kind === 'done') {
+          // Quick To-Do tick: crisp tactile switch snap + bright ceramic pop
+          fireClickTransient(ctx, t, 3400, 0.20);
+          [[660, 1180, 0.15, 'sine', 0.045, 0.075], [1320, 1760, 0.065, 'triangle', 0.038, 0.062]].forEach(([f1, f2, amp, type, sweep, dur]) => {
+            const osc = ctx.createOscillator(), g = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(f1, t + 0.003);
+            osc.frequency.exponentialRampToValueAtTime(f2, t + 0.003 + sweep);
+            g.gain.setValueAtTime(0.0001, t + 0.003);
+            g.gain.linearRampToValueAtTime(amp, t + 0.006);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.003 + dur);
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(t + 0.003); osc.stop(t + 0.008 + dur);
+          });
+        } else if (kind === 'complete') {
+          // Reminder complete: crisp mechanical click + tactile two-note ceramic marimba resolve (Things 3 / Apple feel)
+          fireClickTransient(ctx, t, 3500, 0.22);
+          const body = ctx.createOscillator(), bg = ctx.createGain();
+          body.type = 'triangle';
+          body.frequency.setValueAtTime(920, t);
+          body.frequency.exponentialRampToValueAtTime(340, t + 0.018);
+          bg.gain.setValueAtTime(0.0001, t);
+          bg.gain.linearRampToValueAtTime(0.11, t + 0.0015);
+          bg.gain.exponentialRampToValueAtTime(0.0001, t + 0.022);
+          body.connect(bg); bg.connect(ctx.destination);
+          body.start(t); body.stop(t + 0.026);
+
+          [[880, 0.012, 0.14, 0.11, 'sine'], [1318.5, 0.056, 0.16, 0.15, 'sine'], [2637, 0.056, 0.045, 0.09, 'triangle']].forEach(([freq, delay, amp, dur, type]) => {
+            const osc = ctx.createOscillator(), g = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, t + delay);
+            g.gain.setValueAtTime(0.0001, t + delay);
+            g.gain.linearRampToValueAtTime(amp, t + delay + 0.0035);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + delay + dur);
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(t + delay); osc.stop(t + delay + dur + 0.01);
+          });
+        } else if (kind === 'unpop') {
+          fireClickTransient(ctx, t, 1800, 0.11);
+          const osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(420, t);
+          osc.frequency.exponentialRampToValueAtTime(210, t + 0.036);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(0.11, t + 0.003);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.044);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(t); osc.stop(t + 0.048);
+        } else if (kind === 'chime') {
+          fireClickTransient(ctx, t, 3100, 0.13);
+          [[587.33, 0.006, 0.12], [880, 0.058, 0.14], [1760, 0.058, 0.04]].forEach(([freq, delay, amp]) => {
+            const osc = ctx.createOscillator(), g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, t + delay);
+            g.gain.setValueAtTime(0.0001, t + delay);
+            g.gain.linearRampToValueAtTime(amp, t + delay + 0.005);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + delay + 0.15);
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(t + delay); osc.stop(t + delay + 0.16);
+          });
+        }
+      } catch (e) {}
     }
 
     function playSound(kind) {
@@ -1113,86 +1244,44 @@
       lastSoundAt = nowMs;
       const ctx = getAudioCtx();
       if (!ctx) return;
-      try {
-        const t = ctx.currentTime;
-        if (kind === 'tick') {
-          const src = ctx.createBufferSource(); src.buffer = getNoiseBuffer(ctx);
-          const flt = ctx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.setValueAtTime(2400, t); flt.Q.setValueAtTime(2.6, t);
-          const ng = ctx.createGain(); ng.gain.setValueAtTime(0.055, t); ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.011);
-          src.connect(flt); flt.connect(ng); ng.connect(ctx.destination); src.start(t);
-
-          const osc = ctx.createOscillator(), g = ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(1180, t);
-          osc.frequency.exponentialRampToValueAtTime(640, t + 0.02);
-          g.gain.setValueAtTime(0.0001, t);
-          g.gain.linearRampToValueAtTime(0.036, t + 0.002);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.024);
-          osc.connect(g); g.connect(ctx.destination);
-          osc.start(t); osc.stop(t + 0.028);
-        } else if (kind === 'swipe') {
-          const osc = ctx.createOscillator(), g = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(540, t);
-          osc.frequency.exponentialRampToValueAtTime(980, t + 0.026);
-          g.gain.setValueAtTime(0.0001, t);
-          g.gain.linearRampToValueAtTime(0.034, t + 0.005);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.032);
-          osc.connect(g); g.connect(ctx.destination);
-          osc.start(t); osc.stop(t + 0.036);
-        } else if (kind === 'pop') {
-          [[390, 680, 0.052, 'sine'], [780, 1360, 0.018, 'triangle']].forEach(([f1, f2, amp, type]) => {
-            const osc = ctx.createOscillator(), g = ctx.createGain();
-            osc.type = type;
-            osc.frequency.setValueAtTime(f1, t);
-            osc.frequency.exponentialRampToValueAtTime(f2, t + 0.038);
-            g.gain.setValueAtTime(0.0001, t);
-            g.gain.linearRampToValueAtTime(amp, t + 0.004);
-            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.052);
-            osc.connect(g); g.connect(ctx.destination);
-            osc.start(t); osc.stop(t + 0.056);
-          });
-        } else if (kind === 'unpop') {
-          const osc = ctx.createOscillator(), g = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(380, t);
-          osc.frequency.exponentialRampToValueAtTime(195, t + 0.03);
-          g.gain.setValueAtTime(0.0001, t);
-          g.gain.linearRampToValueAtTime(0.04, t + 0.003);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.036);
-          osc.connect(g); g.connect(ctx.destination);
-          osc.start(t); osc.stop(t + 0.04);
-        } else if (kind === 'chime') {
-          [[523.25, 0, 0.045], [783.99, 0.06, 0.048], [1567.98, 0.06, 0.014]].forEach(([freq, delay, amp]) => {
-            const osc = ctx.createOscillator(), g = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, t + delay);
-            g.gain.setValueAtTime(0.0001, t + delay);
-            g.gain.linearRampToValueAtTime(amp, t + delay + 0.008);
-            g.gain.exponentialRampToValueAtTime(0.0001, t + delay + 0.16);
-            osc.connect(g); g.connect(ctx.destination);
-            osc.start(t + delay); osc.stop(t + delay + 0.17);
-          });
-        }
-      } catch (e) {}
+      if (ctx.state === 'suspended') {
+        try { ctx.resume().then(() => renderAcoustic(ctx, kind), () => {}); } catch (e) {}
+      } else {
+        renderAcoustic(ctx, kind);
+      }
     }
 
-    function feedback(kind) {
-      playSound(kind || 'tick');
+    function fireHaptic(kind) {
+      if (hapticMode === 'off') return;
       try {
-        if (kind === 'chime') tg.HapticFeedback.notificationOccurred('success');
-        else if (kind === 'pop') tg.HapticFeedback.impactOccurred('light');
+        if (!tg || !tg.HapticFeedback) return;
+        if (hapticMode === 'whisper') {
+          // Only the lightest micro-tick Telegram offers — never a buzzing motor impact or notification double-buzz
+          tg.HapticFeedback.selectionChanged();
+          return;
+        }
+        if (kind === 'chime' || kind === 'complete') tg.HapticFeedback.notificationOccurred('success');
+        else if (kind === 'pop' || kind === 'done') tg.HapticFeedback.impactOccurred('light');
+        else if (kind === 'heavy') tg.HapticFeedback.impactOccurred('medium');
         else tg.HapticFeedback.selectionChanged();
       } catch (e) {}
     }
 
-    // Build the audio engine on the very first touch, not inside the tap that also starts an animation.
+    function feedback(kind) {
+      const k = kind || 'tick';
+      playSound(k);
+      fireHaptic(k);
+    }
+
+    // Build and unlock the audio engine on the very first touch, not inside the tap that also starts an animation.
     function primeAudio() {
       document.removeEventListener('touchstart', primeAudio, true);
       document.removeEventListener('mousedown', primeAudio, true);
       if (!soundOn) return;
       const ctx = getAudioCtx();
-      if (ctx) { try { getNoiseBuffer(ctx); } catch (e) {} }
+      if (ctx) {
+        try { if (ctx.state === 'suspended') ctx.resume(); getNoiseBuffer(ctx); } catch (e) {}
+      }
     }
     document.addEventListener('touchstart', primeAudio, { capture: true, passive: true });
     document.addEventListener('mousedown', primeAudio, true);
@@ -1277,9 +1366,17 @@
     function toggleSound() {
       soundOn = !soundOn;
       lsSet(SOUND_KEY, soundOn ? '1' : '0');
-      if (soundOn) feedback('pop'); else { try { tg.HapticFeedback.selectionChanged(); } catch (e) {} }
+      if (soundOn) feedback('complete'); else fireHaptic('tick');
       const pill = document.querySelector('#soundToggle .toggle-pill');
       if (pill) pill.classList.toggle('on', soundOn);
+    }
+    function setHapticMode(mode) {
+      hapticMode = HAPTIC_OPTIONS.some(o => o.value === mode) ? mode : 'off';
+      lsSet(HAPTIC_KEY, hapticMode);
+      feedback('complete');
+      const s = document.querySelector('#hapticBtn span');
+      const opt = HAPTIC_OPTIONS.find(o => o.value === hapticMode);
+      if (s && opt) s.textContent = 'Vibration · ' + opt.label;
     }
     function fmtMoneySigned(val) {
       if (hideMoney) return '₹ ••••';
@@ -2019,8 +2116,17 @@
     }
 
     function openAffirmationSheet() {
-      const txt = (todayData && todayData.morning && todayData.morning.affirmation) || '';
-      openSheet({ title: 'Daily Affirmation', mode: 'affirm', size: 'auto', customHtml: `<div class="card"><div class="affirm-body">${esc(txt)}</div></div>` });
+      const m = (todayData && todayData.morning) || {};
+      const txt = m.affirmation || '';
+      const quoteCard = m.quote
+        ? `<div class="box-card" style="margin-bottom:10px;"><div class="brief-kicker" style="margin:0;"><span>Today's Quote</span></div><div class="brief-quote">“${esc(m.quote)}”</div>${m.author ? `<div class="brief-author">— ${esc(m.author)}</div>` : ''}</div>`
+        : '';
+      openSheet({
+        title: m.quote ? 'Quote & Affirmation' : 'Daily Affirmation',
+        mode: 'affirm',
+        size: 'auto',
+        customHtml: `${quoteCard}<div class="card"><div class="affirm-body">${esc(txt)}</div></div>`
+      });
     }
 
     // ==================== INTERACTIVE PERFORMANCE CHARTS ====================
@@ -3550,7 +3656,7 @@
       const item = todoList().find(x => x.id === id);
       if (!item) return;
       item.done = !item.done;
-      feedback(item.done ? 'pop' : 'unpop');
+      feedback(item.done ? 'done' : 'unpop');
       const row = el.querySelector('.row');
       if (row) row.classList.toggle('checked', item.done);    // same element, so the tick animates
       el._html = todoRowHtml(item);
@@ -3591,7 +3697,7 @@
       const item = found.item, el = itemEl(id), row = el && el.querySelector('.row');
       const repeats = Boolean(item.recurrence && item.recurrence !== 'One-time');
       if (row) row.classList.add('checked');
-      feedback('chime');
+      feedback('complete');
       found.arr.splice(found.idx, 1);
       if (item.lastCompleted !== todayData.todayStr) todayData.doneTodayCount = Number(todayData.doneTodayCount || 0) + 1;      // the sheet counts each reminder once a day
       item.lastCompleted = todayData.todayStr;
@@ -3665,6 +3771,126 @@
       paintTasks();
     }
 
+
+    function isRecurringReminder(r) {
+      const rec = String((r && r.recurrence) || '').trim().toLowerCase();
+      return Boolean(rec && rec.indexOf('one') !== 0 && rec !== 'none');
+    }
+
+    // Mirrors Apps Script computeNextDueDate (with month-end clamping: 31 Jan + 1 month -> 28 Feb)
+    function addMonthsClampedLocal(d, months) {
+      const day = d.getDate();
+      d.setDate(1);
+      d.setMonth(d.getMonth() + months);
+      d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
+    }
+
+    function computeNextDueLocal(currentDueStr, recurrence, todayStr) {
+      const rec = String(recurrence || '').trim().toLowerCase();
+      if (!rec || rec.indexOf('one') === 0 || rec === 'none') return '';
+      const baseStr = currentDueStr || todayStr || todayIST();
+      const tRef = todayStr || todayIST();
+      const p = baseStr.split('-'), tp = tRef.split('-');
+      const d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      const today = new Date(Number(tp[0]), Number(tp[1]) - 1, Number(tp[2]));
+      const custom = rec.match(/every\s+(\d+)\s*(day|week|month|year)/);
+      let guard = 0;
+      do {
+        if (custom) {
+          const n = Math.max(1, Number(custom[1]) || 1), unit = custom[2];
+          if (unit === 'day') d.setDate(d.getDate() + n);
+          else if (unit === 'week') d.setDate(d.getDate() + n * 7);
+          else if (unit === 'month') addMonthsClampedLocal(d, n);
+          else if (unit === 'year') addMonthsClampedLocal(d, n * 12);
+        } else if (rec.indexOf('daily') !== -1) d.setDate(d.getDate() + 1);
+        else if (rec.indexOf('biweek') !== -1) d.setDate(d.getDate() + 14);
+        else if (rec.indexOf('week') !== -1) d.setDate(d.getDate() + 7);
+        else if (rec.indexOf('quarter') !== -1) addMonthsClampedLocal(d, 3);
+        else if (rec.indexOf('month') !== -1) addMonthsClampedLocal(d, 1);
+        else if (rec.indexOf('year') !== -1 || rec.indexOf('annual') !== -1) addMonthsClampedLocal(d, 12);
+        else return '';
+        guard++;
+      } while (d <= today && guard < 200);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    // Skips only the current occurrence of a repeating reminder (without marking it completed), with 5s Undo.
+    function skipOccurrenceWithUndo(id) {
+      const found = findReminderAny(id);
+      if (!found || found.key === 'completedReminders') return;
+      const item = found.item;
+      const oldDue = item.dueDate;
+      const nextDue = computeNextDueLocal(oldDue, item.recurrence, todayData.todayStr);
+      if (!nextDue) { deleteWithUndo('rem', id); return; }
+
+      found.arr.splice(found.idx, 1);
+      item.dueDate = nextDue;
+      placeReminderInBucket(item);
+      if (swOpenEl && swOpenEl.dataset.id === id) swOpenEl = null;
+      feedback('unpop');
+
+      const op = queueOp({ appAction: 'updateReminder', id: item.id, dueDate: nextDue }, { hold: UNDO_MS + 600 });
+      showToast('Skipped · next ' + shortDueLabel(nextDue), { label: 'Undo', ms: UNDO_MS, fn: () => {
+        const i = outbox.indexOf(op);
+        if (i === -1 || !(op.hold > Date.now())) { showToast('Already updated'); return; }
+        outbox.splice(i, 1);
+        opEpoch++;
+        saveOutbox();
+        const cur = findReminderAny(op.payload.id);
+        if (cur) {
+          cur.arr.splice(cur.idx, 1);
+          cur.item.dueDate = oldDue;
+          placeReminderInBucket(cur.item);
+        }
+        saveCache();
+        feedback('pop');
+        paintTasks();
+      } });
+      paintTasks();
+    }
+
+    // Apple Reminders–style prompt whenever deleting an active repeating reminder; one-time/completed items delete straight away.
+    function requestDeleteReminder(id, fromDetails) {
+      const found = findReminderAny(id);
+      if (!found) return;
+      const r = found.item;
+      if (found.key === 'completedReminders' || !isRecurringReminder(r)) {
+        if (fromDetails) closeSheet();
+        deleteWithUndo('rem', id);
+        return;
+      }
+      const nextDue = computeNextDueLocal(r.dueDate, r.recurrence, todayData.todayStr);
+      const thisLbl = r.dueDate ? shortDueLabel(r.dueDate) : 'this occurrence';
+      const nextLbl = nextDue ? shortDueLabel(nextDue) : 'next cycle';
+
+      feedback('tick');
+      openSheet({
+        title: 'Delete Repeating Reminder',
+        mode: 'delRec',
+        size: 'auto',
+        back: fromDetails ? { label: '‹ Details', fn: () => openReminderSheet(id) } : null,
+        navDir: 1,
+        customHtml: `
+          <div class="del-prompt-sub">“${esc(r.title)}” repeats ${esc(r.recurrence)}.</div>
+          <button type="button" class="del-prompt-btn" id="dpThis">
+            <span class="dp-t">Delete This Reminder Only</span>
+            <span class="dp-s">Skips ${esc(thisLbl)} · moves to ${esc(nextLbl)}</span>
+          </button>
+          <button type="button" class="del-prompt-btn danger" id="dpAll">
+            <span class="dp-t">Delete All Future Reminders</span>
+            <span class="dp-s">Permanently removes this repeating series</span>
+          </button>
+          <button type="button" class="del-prompt-btn cancel" id="dpCancel">
+            <span class="dp-t">Cancel</span>
+          </button>
+        `
+      });
+      const bThis = $('dpThis'), bAll = $('dpAll'), bCan = $('dpCancel');
+      if (bThis) bThis.onclick = () => { closeSheet(); skipOccurrenceWithUndo(id); };
+      if (bAll) bAll.onclick = () => { closeSheet(); deleteWithUndo('rem', id); };
+      if (bCan) bCan.onclick = () => { feedback('unpop'); if (fromDetails) openReminderSheet(id); else closeSheet(); };
+    }
+
     // ---------- Swipe a row left to delete ----------
     // The row follows the finger on transform only. Let go past 60% of its width and it is deleted; let go earlier and it rests
     // open on a Delete button, or springs shut. A drag this claims is reported through rowSwiped, so the page never changes tab under it;
@@ -3713,7 +3939,7 @@
       }
       sw.x = Math.max(-sw.w, Math.min(0, sw.base + (t.clientX - sw.x0)));
       const full = -sw.x > sw.w * SW_FULL;
-      if (full !== sw.full) { sw.full = full; try { tg.HapticFeedback.impactOccurred(full ? 'medium' : 'light'); } catch (err) {} }      // a bump at the point of no return
+      if (full !== sw.full) { sw.full = full; fireHaptic(full ? 'heavy' : 'pop'); if (full) playSound('tick'); }      // a bump at the point of no return
       if (!swRaf) swRaf = requestAnimationFrame(() => { swRaf = 0; if (sw && sw.drag) swPaint(sw.el, sw.x, false); });
     }
 
@@ -3725,6 +3951,12 @@
       const el = s.el;
       if (s.full && e.type !== 'touchcancel') {
         if (swOpenEl === el) swOpenEl = null;
+        const foundRec = el.dataset.kind === 'rem' ? findReminderAny(el.dataset.id) : null;
+        if (foundRec && foundRec.key !== 'completedReminders' && isRecurringReminder(foundRec.item)) {
+          swClose(el);                                        // slide back cleanly while the choice sheet asks This vs All Future
+          requestDeleteReminder(el.dataset.id, false);
+          return;
+        }
         swPaint(el, -s.w, true);                              // the red panel sweeps across, then the row folds away
         setTimeout(() => { if (el.isConnected && !el._leaving) deleteWithUndo(el.dataset.kind, el.dataset.id); }, 180);
       } else if (-s.x > SW_OPEN / 2) { swOpenEl = el; swPaint(el, -SW_OPEN, true); }
@@ -3737,7 +3969,7 @@
       const tk = t.closest('.tk-item');
       if (tk && !tk._leaving) {
         const id = tk.dataset.id, kind = tk.dataset.kind;
-        if (t.closest('.sw-del') || t.closest('.del-btn')) { deleteWithUndo(kind, id); return true; }
+        if (t.closest('.sw-del') || t.closest('.del-btn')) { if (kind === 'rem') { swClose(tk); requestDeleteReminder(id, false); } else deleteWithUndo(kind, id); return true; }
         if (swOpenEl === tk) { swClose(); return true; }      // a tap on a swiped-open row just closes it
         if (kind === 'todo') { toggleTodo(id, tk); return true; }
         if (t.closest('.rem-check-hit')) {
@@ -4036,7 +4268,7 @@
       const act = b.dataset.rs;
       if (act === 'cancel') { feedback('unpop'); closeSheet(); return; }
       if (act === 'save') { rsSave(); return; }
-      if (act === 'delete') { const id = rs.id; closeSheet(); deleteWithUndo('rem', id); return; }
+      if (act === 'delete') { requestDeleteReminder(rs.id, true); return; }
       feedback('tick');
       const needDate = () => { if (!rs.date) { rs.date = todayData.todayStr; rs.ym = rs.date.slice(0, 7); } };      // a time or a repeat needs a day to hang on
       const turnOn = k => { needDate(); if (k === 'time') rs.time = defaultTime(); else rs.rec = 'Monthly'; rs.open = k; };
@@ -4339,7 +4571,8 @@
       html += `</div></div>`;
 
       html += `<div class="section"><div class="section-head"><div class="section-title">Month &amp; Quarter Reflections</div><div class="day-toggle"><button id="rmM" class="${reflMode==='monthly'?'active':''}">Monthly</button><button id="rmQ" class="${reflMode==='quarterly'?'active':''}">Quarterly</button></div></div><div class="box-card"><button type="button" class="picker-btn" id="rpBtn"><span>${esc(pOpt.label)}</span>${CHEV_SVG}</button><div class="rating-row">${[1,2,3,4,5].map(n=>`<button class="rate-btn rf-r ${reflDraft.rating===n?'active':''}" data-r="${n}">${n}</button>`).join('')}</div><input id="rfW" class="text-input" placeholder="Biggest win…" value="${esc(reflDraft.win)}" /><input id="rfL" class="text-input" placeholder="What didn't work / lesson…" value="${esc(reflDraft.lesson)}" /><input id="rfF" class="text-input" placeholder="Next focus…" value="${esc(reflDraft.focus)}" /><textarea id="rfB" class="textarea-input" placeholder="Open reflection…">${esc(reflDraft.body)}</textarea><button class="btn btn-primary btn-full" id="rfSave">Save Reflection</button></div></div>`;
-      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Layered glass clicks, pops &amp; swipes</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div></div><div class="version-foot">2027 OS · Liquid Glass · v20.0</div></div>`;
+      const hOpt = HAPTIC_OPTIONS.find(h => h.value === hapticMode) || HAPTIC_OPTIONS[0];
+      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Crisp mechanical clicks &amp; completion snaps</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div><button type="button" class="picker-btn" id="hapticBtn"><span>Vibration · ${esc(hOpt.label)}</span>${CHEV_SVG}</button></div><div class="version-foot">2027 OS · Liquid Glass · v20.2</div></div>`;
       PAGE.innerHTML = html;
 
       const setMode = mode => {
@@ -4385,6 +4618,7 @@
         if (s && p) s.textContent = 'Font · ' + p.label;
       } }); };
       $('soundToggle').onclick = toggleSound;
+      $('hapticBtn').onclick = () => { feedback('tick'); openSheet({ title: 'Vibration Feedback', options: HAPTIC_OPTIONS, value: hapticMode, onSelect: setHapticMode }); };
     }
 
     // ==================== UTILITIES ====================
