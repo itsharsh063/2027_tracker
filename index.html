@@ -107,7 +107,7 @@
       transition: transform 0.18s var(--ios-spring), background 0.15s ease;
     }
     .rules-pill:active { transform: scale(0.94); background: var(--glass-hover); color: #fff; }
-    .habit-sub.pen { font-size: 11px; font-weight: 500; color: rgba(242, 168, 168, 0.72); letter-spacing: 0.005em; }
+    .habit-sub.pen { font-size: 11px; font-weight: 500; color: rgba(242, 168, 168, 0.62); letter-spacing: 0.005em; }
     .chk-ticker-left { min-width: 0; flex: 1; padding-right: 10px; cursor: pointer; }
     .summary-earn { font-size: 13.5px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .summary-count { font-size: 11px; font-weight: 500; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
@@ -160,6 +160,8 @@
     .buf-row { display: flex; gap: 8px; align-items: center; }
     .buf-row .text-input { flex: 1; min-width: 0; padding: 9px 12px; font-size: 13.5px; }
     .buf-row .btn { padding: 9px 14px; font-size: 13px; }
+    .ledger-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .ledger-meta { font-size: 11.5px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
     /* Review Check-in Calendar & Passing Days */
     .rv-pass-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
     .rv-pass-meta b { color: var(--text); font-weight: 700; }
@@ -1450,7 +1452,7 @@
     let checkinByDate = {}, checkinDirty = false, todoTarget = 'today', focusTab = 'focus', remSearch = '', capText = '', capQuickDue = 'auto', swRefreshing = false;
     let wotdOpen = false, lastSyncErr = '';
     let swTab = 'movers', newsArticles = null, newsLoading = false;
-    let reflMode = params.get('rtype') === 'quarterly' ? 'quarterly' : 'monthly', reflPeriodKey = '', reflDraft = null, reflTouched = false, reviewCalYm = '';
+    let reflMode = params.get('rtype') === 'quarterly' ? 'quarterly' : 'monthly', reflPeriodKey = '', reflDraft = null, reflTouched = false, reviewCalYm = '', ledgerMode = 'spend';
     let brokerSheetState = { name: '', sort: 'day', query: '', expandedIdx: -1, scroll: 0 };
     let searchState = { query: '', expandedIdx: -1, scroll: 0 };
     let renderedSheetItems = [], rowToken = 0, inspectSeq = 0;
@@ -3710,13 +3712,7 @@
         .filter(r => (r.title + ' ' + (r.notes || '') + ' ' + (r.category || '') + ' ' + (r.recurrence || '')).toLowerCase().includes(q));
     }
 
-    function paintMomentum() {
-      const pill = $('remStatPill');
-      if (!pill) return;
-      const done = Number(todayData.doneTodayCount || 0) + (todayData.todos || []).filter(t => t.done).length;
-      const txt = done ? '✓ ' + done + ' done today' : '';
-      if (pill.textContent !== txt) pill.textContent = txt;
-    }
+    function paintMomentum() {}
 
     // Title and tiles follow the list being shown.
     function paintHead() {
@@ -4627,7 +4623,7 @@
         <header>
           <div class="head-left">
             <h1 class="tk-title" id="tkTitle"></h1>
-            <div class="tk-sub">${syncHtml()}<span class="tk-done" id="remStatPill"></span></div>
+            <div class="tk-sub">${syncHtml()}</div>
           </div>
           <div class="head-actions">
             <button type="button" class="apple-search-pill" id="searchBtn" aria-label="Search reminders">${SEARCH_SVG}<span>Search</span></button>
@@ -4722,8 +4718,7 @@
 
     function habitSubHtml(h, penRisk) {
       if (penRisk && penRisk.amount > 0) {
-        const calm = String(penRisk.reason || '').replace(/\s*penalty\s+if\s+not\s+ticked\s*/i, ' if missed ');
-        return `<div class="habit-sub pen">${esc(calm)}</div>`;
+        return `<div class="habit-sub pen">penalty today</div>`;
       }
       if (h.badge) return `<div class="habit-sub${h.badge === 'due today' || h.badge === 'due by Sunday' ? ' due' : ''}">${esc(h.badge)}</div>`;
       return '';
@@ -4805,13 +4800,18 @@
 
     function applyWalletPatch(res, dateStr) {
       if (!res) return;
-      statusData = statusData || { spendable: 0, earned: 0, unpaid: 0, penaltyStatus: 'ALL CLEAR' };
+      statusData = statusData || { spendable: 0, earned: 0, withdrawn: 0, unpaid: 0, penaltyStatus: 'ALL CLEAR' };
+      if (res.earned !== undefined) statusData.earned = Number(res.earned) || 0;
+      if (res.withdrawn !== undefined) statusData.withdrawn = Number(res.withdrawn) || 0;
+      if (res.spendable !== undefined) statusData.spendable = Number(res.spendable) || 0;
+      else if (res.walletBalance !== undefined) statusData.spendable = Number(res.walletBalance) || 0;
       if (res.unpaidTotal !== undefined) statusData.unpaid = Number(res.unpaidTotal) || 0;
       if (res.penaltiesAccrued !== undefined) statusData.penaltiesAccrued = Number(res.penaltiesAccrued) || 0;
       if (res.penaltiesSettled !== undefined) statusData.penaltiesSettled = Number(res.penaltiesSettled) || 0;
       if (res.prepaidBalance !== undefined) statusData.prepaidBalance = Number(res.prepaidBalance) || 0;
       if (res.prepaidDeposited !== undefined) statusData.prepaidDeposited = Number(res.prepaidDeposited) || 0;
       if (res.lastSettlement !== undefined) statusData.lastSettlement = res.lastSettlement;
+      if (res.lastWithdrawal !== undefined) statusData.lastWithdrawal = res.lastWithdrawal;
       statusData.penaltyStatus = statusData.unpaid > 0 ? 'SETTLE TODAY' : (statusData.prepaidBalance > 0 ? 'PRE-PAID' : 'ALL CLEAR');
 
       Object.keys(checkinByDate).forEach(k => {
@@ -4891,6 +4891,20 @@
           paintCheckinPenaltyStrip();
           requestAnimationFrame(() => syncCheckinBarExpand(true));
         }
+        return true;
+      }
+      showToast((res && res.error) || 'Could not undo — try again');
+      return false;
+    }
+
+    async function undoWithdrawalOp(rowNum) {
+      feedback('tick');
+      const res = await callApi({ appAction: 'undoWithdraw', initData: tg.initData, row: rowNum || 0 });
+      if (res && res.ok) {
+        applyWalletPatch(res, '');
+        feedback('unpop');
+        showToast('Undone · ₹' + fmtInt(res.removedAmount || 0) + ' restored to wallet');
+        if (activeTab === 'review') refreshActiveTab();
         return true;
       }
       showToast((res && res.error) || 'Could not undo — try again');
@@ -5019,18 +5033,17 @@
 
       const cntEl = $('selCount'), earnEl = $('selEarn'), miniEl = $('chkMiniPill');
       earnEl.textContent = `${c}/${checkinData.habits.length} done · ~₹${e}`;
-      if (livePen.total > 0) {
-        const names = livePen.items.map(x => x.name).slice(0, 2).join(', ') + (livePen.items.length > 2 ? ' +' + (livePen.items.length - 2) : '');
-        cntEl.textContent = `₹${fmtInt(livePen.total)} if missed · ${names}`;
+      if (livePen.items.length > 0) {
+        const nPen = livePen.items.length;
+        cntEl.textContent = nPen === 1 ? '1 habit with penalty today' : `${nPen} habits with penalty today`;
         cntEl.classList.add('pen-risk');
         cntEl.classList.remove('ok-pen');
-        if (miniEl) miniEl.innerHTML = `<span>${c}/${checkinData.habits.length}</span><span class="cm-chev">⌃</span>`;
       } else {
-        cntEl.textContent = 'Clean day · ₹0 penalty';
+        cntEl.textContent = 'Clean day';
         cntEl.classList.remove('pen-risk');
         cntEl.classList.add('ok-pen');
-        if (miniEl) miniEl.innerHTML = `<span>${c}/${checkinData.habits.length}</span><span class="cm-chev">⌃</span>`;
       }
+      if (miniEl) miniEl.innerHTML = `<span>${c}/${checkinData.habits.length}</span><span class="cm-chev">⌃</span>`;
       if ($('hNum')) $('hNum').textContent=c;
       if ($('hBar')) $('hBar').style.height=Math.max(6,Math.round(c/tot*100))+'%';
       if ($('hRatio')) $('hRatio').textContent=`${c}/${tot}`;
@@ -5218,36 +5231,48 @@
       // 2. Habits — Last 7 Days (moved from Check-in)
       html += histHtml;
 
-      // 3. Summary Metrics + Pre-Paid Penalty Buffer
-      const preBal = Number(s.prepaidBalance) || 0, penAcc = Number(s.penaltiesAccrued) || 0, penSet = Number(s.penaltiesSettled) || 0;
-      const bufBadge = s.unpaid > 0
-        ? `<span style="color:rgba(242,168,168,0.85);">₹${fmtInt(s.unpaid)} unpaid</span>`
-        : (preBal > 0 ? `<span style="color:rgba(52,211,153,0.88);">✓ ₹${fmtInt(preBal)} credit</span>` : `<span>₹0 balance</span>`);
+      // 3. Summary Metrics + Compact Wallet / Pre-Paid Switch Card
+      const preBal = Number(s.prepaidBalance) || 0, spendVal = Number(s.spendable) || 0;
+      html += `<div class="receipt-grid"><div class="metric clean"><div class="metric-label">Efficiency</div><div class="metric-val">${rv.currentEfficiencyPct}%</div></div><div class="metric"><div class="metric-label">Perfect Days</div><div class="metric-val">${rv.currentPerfectDays}</div></div><div class="metric ${spendVal<0?'alert':'clean'}"><div class="metric-label">Wallet</div><div class="metric-val" id="rvWalletVal">${fmtRupee(spendVal)}</div></div><div class="metric ${s.unpaid>0?'alert':'clean'}"><div class="metric-label">Unpaid Penalty</div><div class="metric-val">₹${fmtInt(s.unpaid)}</div></div></div>`;
 
-      html += `<div class="receipt-grid"><div class="metric clean"><div class="metric-label">Efficiency</div><div class="metric-val">${rv.currentEfficiencyPct}%</div></div><div class="metric"><div class="metric-label">Perfect Days</div><div class="metric-val">${rv.currentPerfectDays}</div></div><div class="metric"><div class="metric-label">Wallet</div><div class="metric-val">₹${fmtInt(s.spendable)}</div></div><div class="metric ${s.unpaid>0?'alert':'clean'}"><div class="metric-label">Unpaid Penalty</div><div class="metric-val">₹${fmtInt(s.unpaid)}</div></div></div>`;
+      const isSpend = ledgerMode === 'spend';
+      const metaRight = isSpend
+        ? (spendVal < 0
+            ? `<span class="ledger-meta" style="color:rgba(242,168,168,0.85);">Balance ${fmtRupee(spendVal)}</span>`
+            : `<span class="ledger-meta">Spent ₹${fmtInt(s.withdrawn || 0)}</span>`)
+        : (s.unpaid > 0
+            ? `<span class="ledger-meta" style="color:rgba(242,168,168,0.85);">Unpaid ₹${fmtInt(s.unpaid)}</span>`
+            : (preBal > 0
+                ? `<span class="ledger-meta" style="color:rgba(52,211,153,0.88);">Credit ₹${fmtInt(preBal)}</span>`
+                : `<span class="ledger-meta">₹0 credit</span>`));
+
+      const lastRowHtml = isSpend
+        ? (s.lastWithdrawal && s.lastWithdrawal.amount > 0
+            ? `<div class="buf-last"><span class="buf-last-txt">Last spent: ₹${fmtInt(s.lastWithdrawal.amount)}${s.lastWithdrawal.date ? ' (' + esc(shortDueLabel(s.lastWithdrawal.date)) + ')' : ''}</span><button type="button" class="buf-undo-btn" id="revUndoLastBtn" data-undokind="withdraw" data-undorow="${Number(s.lastWithdrawal.row) || 0}">Undo</button></div>`
+            : '')
+        : (s.lastSettlement && s.lastSettlement.amount > 0
+            ? `<div class="buf-last"><span class="buf-last-txt">Last ${esc(s.lastSettlement.isAdvance ? 'pre-paid' : 'paid')}: ₹${fmtInt(s.lastSettlement.amount)}${s.lastSettlement.date ? ' (' + esc(shortDueLabel(s.lastSettlement.date)) + ')' : ''}</span><button type="button" class="buf-undo-btn" id="revUndoLastBtn" data-undokind="settle" data-undorow="${Number(s.lastSettlement.row) || 0}">Undo</button></div>`
+            : '');
+
       html += `
         <div class="section">
-          <div class="section-head"><div class="section-title">Pre-Paid Penalty Buffer</div>${s.unpaid > 0 ? `<button type="button" class="mini-link" id="revSettleBtn" style="color:rgba(242,168,168,0.88);">Settle ₹${fmtInt(s.unpaid)} →</button>` : ''}</div>
-          <div class="box-card">
-            <div class="brief-kicker" style="margin:0;"><span>Advance Coverage</span>${bufBadge}</div>
-            <div class="buf-stats">
-              <div class="bh-cell"><div class="bh-c-lbl">Pre-Paid</div><div class="bh-c-val ${preBal>0?'txt-up':''}">₹${fmtInt(preBal)}</div></div>
-              <div class="bh-cell"><div class="bh-c-lbl">Accrued</div><div class="bh-c-val">₹${fmtInt(penAcc)}</div></div>
-              <div class="bh-cell"><div class="bh-c-lbl">Total Paid</div><div class="bh-c-val">₹${fmtInt(penSet)}</div></div>
-            </div>
-            <div class="buf-chips">
-              ${[50, 100, 500, 1000].map(v => `<button type="button" class="buf-chip" data-preamt="${v}">+₹${fmtInt(v)}</button>`).join('')}
+          <div class="section-head">
+            <div class="section-title">Wallet &amp; Pre-Paid</div>
+            ${s.unpaid > 0 ? `<button type="button" class="mini-link" id="revSettleBtn" style="color:rgba(242,168,168,0.88);">Settle ₹${fmtInt(s.unpaid)} →</button>` : ''}
+          </div>
+          <div class="box-card" style="padding:12px 14px;gap:10px;">
+            <div class="ledger-top">
+              <div class="day-toggle">
+                <button type="button" id="lmSpend" class="${isSpend?'active':''}">Spend Wallet</button>
+                <button type="button" id="lmPre" class="${!isSpend?'active':''}">Pre-Paid</button>
+              </div>
+              ${metaRight}
             </div>
             <div class="buf-row">
-              <input id="prePayIn" class="text-input" type="number" inputmode="numeric" min="1" placeholder="Amount paid in advance (₹)" />
-              <button type="button" class="btn btn-primary" id="prePayBtn">Add</button>
+              <input id="ledgerAmtIn" class="text-input" type="number" inputmode="numeric" min="1" placeholder="${isSpend ? 'Amount spent on yourself (₹)' : 'Pre-paid penalty amount (₹)'}" />
+              <button type="button" class="btn btn-primary" id="ledgerGoBtn">${isSpend ? 'Deduct' : 'Add'}</button>
             </div>
-            ${s.lastSettlement && s.lastSettlement.amount > 0 ? `
-              <div class="buf-last">
-                <span class="buf-last-txt">Last: ₹${fmtInt(s.lastSettlement.amount)} · ${esc(s.lastSettlement.isAdvance ? 'Pre-paid' : 'Settled')}${s.lastSettlement.date ? ' (' + esc(shortDueLabel(s.lastSettlement.date)) + ')' : ''}</span>
-                <button type="button" class="buf-undo-btn" id="revUndoLastBtn" data-undorow="${Number(s.lastSettlement.row) || 0}">Undo</button>
-              </div>
-            ` : ''}
+            ${lastRowHtml}
           </div>
         </div>
       `;
@@ -5260,7 +5285,7 @@
 
       html += `<div class="section"><div class="section-head"><div class="section-title">Month &amp; Quarter Reflections</div><div class="day-toggle"><button id="rmM" class="${reflMode==='monthly'?'active':''}">Monthly</button><button id="rmQ" class="${reflMode==='quarterly'?'active':''}">Quarterly</button></div></div><div class="box-card"><button type="button" class="picker-btn" id="rpBtn"><span>${esc(pOpt.label)}</span>${CHEV_SVG}</button><div class="rating-row">${[1,2,3,4,5].map(n=>`<button class="rate-btn rf-r ${reflDraft.rating===n?'active':''}" data-r="${n}">${n}</button>`).join('')}</div><input id="rfW" class="text-input" placeholder="Biggest win…" value="${esc(reflDraft.win)}" /><input id="rfL" class="text-input" placeholder="What didn't work / lesson…" value="${esc(reflDraft.lesson)}" /><input id="rfF" class="text-input" placeholder="Next focus…" value="${esc(reflDraft.focus)}" /><textarea id="rfB" class="textarea-input" placeholder="Open reflection…">${esc(reflDraft.body)}</textarea><button class="btn btn-primary btn-full" id="rfSave">Save Reflection</button></div></div>`;
       const hOpt = HAPTIC_OPTIONS.find(h => h.value === hapticMode) || HAPTIC_OPTIONS[0];
-      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Crisp mechanical clicks &amp; completion snaps</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div><button type="button" class="picker-btn" id="hapticBtn"><span>Vibration · ${esc(hOpt.label)}</span>${CHEV_SVG}</button></div><div class="version-foot">2027 OS · Liquid Glass · v20.7</div></div>`;
+      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Crisp mechanical clicks &amp; completion snaps</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div><button type="button" class="picker-btn" id="hapticBtn"><span>Vibration · ${esc(hOpt.label)}</span>${CHEV_SVG}</button></div><div class="version-foot">2027 OS · Liquid Glass · v20.8</div></div>`;
       PAGE.innerHTML = html;
 
       // Wire Check-in Calendar navigation & day taps (updates only the calendar grid in place — zero page rebuild)
@@ -5337,13 +5362,18 @@
       } }); };
       $('soundToggle').onclick = toggleSound;
       $('hapticBtn').onclick = () => { feedback('tick'); openSheet({ title: 'Vibration Feedback', options: HAPTIC_OPTIONS, value: hapticMode, onSelect: setHapticMode }); };
-      PAGE.querySelectorAll('[data-preamt]').forEach(ch => ch.onclick = () => {
+      const setLedgerMode = mode => {
+        if (ledgerMode === mode) return;
         feedback('tick');
-        const inp = $('prePayIn');
-        if (inp) inp.value = String((Number(inp.value) || 0) + Number(ch.dataset.preamt));
-      });
+        ledgerMode = mode;
+        refreshActiveTab();
+      };
+      const bSpend = $('lmSpend'), bPre = $('lmPre');
+      if (bSpend) bSpend.onclick = () => setLedgerMode('spend');
+      if (bPre) bPre.onclick = () => setLedgerMode('prepaid');
+
       const logAdvance = async (amt, kind) => {
-        const btn = kind === 'advance' ? $('prePayBtn') : $('revSettleBtn');
+        const btn = kind === 'advance' ? $('ledgerGoBtn') : $('revSettleBtn');
         if (!amt || amt <= 0) { showToast('Enter an amount first'); return; }
         if (btn && btn.disabled) return;
         if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
@@ -5362,21 +5392,46 @@
           showToast((res && res.error) || 'Could not save — try again');
         }
       };
-      const pb = $('prePayBtn');
-      if (pb) pb.onclick = () => logAdvance(Math.round(Number(($('prePayIn') && $('prePayIn').value) || 0)), 'advance');
+
+      const logSpend = async (amt) => {
+        const btn = $('ledgerGoBtn');
+        if (!amt || amt <= 0) { showToast('Enter an amount first'); return; }
+        if (btn && btn.disabled) return;
+        if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
+        feedback('tick');
+        const res = await callApi({ appAction: 'withdraw', initData: tg.initData, date: (todayData && todayData.todayStr) || todayIST(), amount: amt, label: 'Self Reward' });
+        if (res && res.ok) {
+          applyWalletPatch(res, '');
+          feedback('chime');
+          showToast('Deducted ₹' + fmtInt(amt) + ' · Wallet ' + fmtRupee(statusData.spendable), { label: 'Undo', ms: 6000, fn: () => undoWithdrawalOp(res.row) });
+          if (activeTab === 'review') refreshActiveTab();
+        } else {
+          if (btn) { btn.disabled = false; btn.textContent = 'Deduct'; }
+          showToast((res && res.error) || 'Could not save — try again');
+        }
+      };
+
+      const goBtn = $('ledgerGoBtn');
+      if (goBtn) goBtn.onclick = () => {
+        const amt = Math.round(Number(($('ledgerAmtIn') && $('ledgerAmtIn').value) || 0));
+        if (ledgerMode === 'spend') logSpend(amt);
+        else logAdvance(amt, 'advance');
+      };
       const sb2 = $('revSettleBtn');
       if (sb2) sb2.onclick = () => logAdvance(s.unpaid, 'all');
       const ub = $('revUndoLastBtn');
       if (ub) ub.onclick = async () => {
         if (ub.disabled) return;
         ub.disabled = true; ub.textContent = 'Undoing…';
-        const ok = await undoSettlementOp(Number(ub.dataset.undorow) || 0);
+        const rowN = Number(ub.dataset.undorow) || 0;
+        const ok = ub.dataset.undokind === 'withdraw' ? await undoWithdrawalOp(rowN) : await undoSettlementOp(rowN);
         if (!ok && ub.isConnected) { ub.disabled = false; ub.textContent = 'Undo'; }
       };
     }
 
     // ==================== UTILITIES ====================
     function fmtInt(n) { return Math.round(Number(n)||0).toLocaleString('en-IN'); }
+    function fmtRupee(n) { const v = Math.round(Number(n)||0); return (v < 0 ? '-₹' : '₹') + Math.abs(v).toLocaleString('en-IN'); }
     function fmtNum(n) { return (Number(n)||0).toLocaleString('en-IN', {maximumFractionDigits:1}); }
     let toastTimer = 0, toastAct = null;
     // act (optional): { label, fn, ms } puts one button on the toast and keeps it up for ms. Used for Undo.
