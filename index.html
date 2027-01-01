@@ -98,6 +98,31 @@
       border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums;
     }
     .date-picker-wrap input[type="date"] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; }
+    .rules-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--glass); border: 1px solid rgba(255,255,255,0.16);
+      box-shadow: var(--glass-rim); color: var(--text-soft);
+      border-radius: 999px; padding: 6px 11px; font-family: inherit;
+      font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+      transition: transform 0.18s var(--ios-spring), background 0.15s ease;
+    }
+    .rules-pill:active { transform: scale(0.94); background: var(--glass-hover); color: #fff; }
+    .habit-sub.pen { color: var(--rose); font-weight: 600; }
+    .chk-ticker-left { min-width: 0; flex: 1; padding-right: 10px; cursor: pointer; }
+    .summary-count { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+    .summary-earn { font-size: 14.5px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .summary-earn.pen-risk { color: var(--rose); }
+    .summary-count .ok-pen { color: var(--green); font-weight: 600; }
+    .rule-item { padding: 11px 14px; display: flex; flex-direction: column; gap: 3px; }
+    .rule-item + .rule-item { border-top: 1px solid var(--divider); }
+    .rule-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .rule-name { font-size: 13.5px; font-weight: 700; color: var(--text); }
+    .rule-pay { font-size: 11px; font-weight: 600; color: var(--accent-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .rule-desc { font-size: 12px; color: var(--text-soft); line-height: 1.42; }
+    .rule-desc.pen { color: var(--rose); }
+    .rule-desc.calm { color: var(--muted); }
+    .rule-core-row { display: flex; gap: 8px; font-size: 12.5px; line-height: 1.45; color: var(--text-soft); }
+    .rule-core-row b { color: var(--text); }
 
     .section { margin-bottom: 16px; }
     .section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 2px 9px 4px; }
@@ -521,8 +546,6 @@
     }
     body.has-checkin-bar .checkin-bar { display: flex; }
     .checkin-bar.mini { transform: translate3d(0, 12px, 0); }
-    .summary-count { font-size: 12px; color: var(--muted); }
-    .summary-earn { font-size: 15.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
     .bubble-wrap {
       position: fixed; left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom));
@@ -980,7 +1003,7 @@
   <div id="shell" style="display:none;">
     <div id="view"><div id="page"></div></div>
     <div class="checkin-bar" id="checkinBar">
-      <div><div class="summary-count" id="selCount">0 done</div><div class="summary-earn" id="selEarn">~₹0 base</div></div>
+      <div class="chk-ticker-left" id="chkTickerLeft" role="button" aria-label="View penalty rules"><div class="summary-count" id="selCount">0 done</div><div class="summary-earn" id="selEarn">~₹0 base</div></div>
       <button class="btn btn-primary" id="saveBtn">Save</button>
     </div>
     <div class="task-bar-wrap" id="taskBarWrap">
@@ -2029,6 +2052,7 @@
         switchTab(k, TABS.indexOf(k) > TABS.indexOf(activeTab) ? 1 : -1);
       }));
       $('saveBtn').addEventListener('click', submitCheckinForm);
+      $('chkTickerLeft').addEventListener('click', () => { if (checkinData) { feedback('pop'); openCheckinRulesSheet(); } });
       setupTasksInput();
       setupSheet();
       setupGestures();
@@ -4463,12 +4487,129 @@
 
     // ==================== 3. CHECK-IN ====================
 
+    // Fallback risk inference if cached data predates Apps Script V16.4
+    function habitRiskInfo(h, state) {
+      if (h.risk && typeof h.risk.amount === 'number') return h.risk;
+      const d = (state && state.dayName) || (state && state.prettyDate ? state.prettyDate.slice(0, 3) : '');
+      const isWedSun = d === 'Wed' || d === 'Sun';
+      if (h.col === 6) {
+        return {
+          amount: isWedSun ? 50 : 2000,
+          shortName: h.name,
+          waivable: false,
+          pairKey: '',
+          reason: isWedSun ? ('₹50 penalty if not ticked today (' + d + ')') : '₹2,000 penalty if not ticked today'
+        };
+      }
+      return { amount: 0, shortName: h.name, waivable: true, pairKey: '', reason: '' };
+    }
+
+    // Evaluates live projected penalties for the current toggle state (before hitting Save)
+    function computeLivePenalties(state) {
+      const items = [], byCol = {}, pairDone = {}, pairMeta = {};
+      const shieldOn = Boolean(state && state.shieldOn);
+      (state.habits || []).forEach(h => {
+        const r = habitRiskInfo(h, state);
+        if (r.pairKey) {
+          if (h.done) pairDone[r.pairKey] = true;
+          if (r.amount > 0 && !pairMeta[r.pairKey]) pairMeta[r.pairKey] = r;
+        }
+      });
+
+      const pairAdded = {};
+      (state.habits || []).forEach(h => {
+        const r = habitRiskInfo(h, state);
+        if (!r || !r.amount) return;
+        if (shieldOn && r.waivable) return;
+        if (r.pairKey) {
+          if (pairDone[r.pairKey]) return;
+          byCol[h.col] = r;
+          if (!pairAdded[r.pairKey]) {
+            pairAdded[r.pairKey] = true;
+            items.push({ amount: r.amount, name: r.shortName || 'AMEX/Gym pair', reason: r.reason });
+          }
+        } else if (!h.done) {
+          byCol[h.col] = r;
+          items.push({ amount: r.amount, name: r.shortName || h.name, reason: r.reason });
+        }
+      });
+
+      const total = items.reduce((a, x) => a + x.amount, 0);
+      return { total, items, byCol };
+    }
+
+    function habitSubHtml(h, penRisk) {
+      if (penRisk && penRisk.amount > 0) return `<div class="habit-sub pen">⚠️ ${esc(penRisk.reason)}</div>`;
+      if (h.badge) return `<div class="habit-sub${h.badge === 'due today' || h.badge === 'due by Sunday' ? ' due' : ''}">${esc(h.badge)}</div>`;
+      return '';
+    }
+
+    function openCheckinRulesSheet() {
+      const st = checkinData || {};
+      const meta = st.rulesMeta || { baseCap: 500, penaltyPolicy: 'Rigid · Non-Accruing · Same-Day Only (Min ₹0)', shieldLimit: st.shieldLimit || 2 };
+      const live = computeLivePenalties(st);
+      const habits = st.habits || [];
+
+      const liveCard = live.total > 0
+        ? `<div class="box-card" style="border-color:rgba(248,113,113,0.34);background:linear-gradient(160deg,rgba(248,113,113,0.12),rgba(255,255,255,0.02));">
+             <div class="brief-kicker" style="margin:0;color:var(--rose);"><span>If Saved Right Now (${esc(st.prettyDate || '')})</span><span>₹${fmtInt(live.total)} due</span></div>
+             ${live.items.map(x => `<div class="rule-desc pen">• <b>${esc(x.name)}</b>: ₹${fmtInt(x.amount)} — ${esc(x.reason)}</div>`).join('')}
+           </div>`
+        : `<div class="box-card" style="border-color:rgba(52,211,153,0.30);background:linear-gradient(160deg,rgba(52,211,153,0.10),rgba(255,255,255,0.02));">
+             <div class="brief-kicker" style="margin:0;color:var(--green);"><span>If Saved Right Now (${esc(st.prettyDate || '')})</span><span>✓ ₹0 penalty</span></div>
+             <div class="rule-desc">All penalty triggers are covered for this day.</div>
+           </div>`;
+
+      const fallbackRule = col => {
+        if (col === 6) return 'Mon/Tue/Thu/Fri/Sat miss = ₹2,000; Sun/Wed miss = ₹50 (no negative credit; never waived by Shield)';
+        if (col === 7 || col === 8) return '4-day zero-pair miss (both AMEX & Badminton/Gym missed 4 days in a row) = ₹38';
+        if (col === 11) return '2-day consecutive miss = ₹20';
+        if (col === 12) return '3-day consecutive miss = ₹25';
+        return 'No cash penalty';
+      };
+
+      const habitRows = habits.map(h => {
+        const note = h.penaltyNote || fallbackRule(h.col);
+        const hasPen = !/no cash penalty/i.test(note);
+        const sp = h.streakPay || Math.round((h.base || 0) * 1.5);
+        const cad = h.cadence ? (' · ' + h.cadence) : '';
+        return `
+          <div class="rule-item">
+            <div class="rule-top">
+              <span class="rule-name">${esc(h.name)}</span>
+              <span class="rule-pay">₹${h.base} / ₹${sp}${esc(cad)}</span>
+            </div>
+            <div class="rule-desc ${hasPen ? 'pen' : 'calm'}">${esc(note)}</div>
+          </div>
+        `;
+      }).join('');
+
+      const html = `
+        ${liveCard}
+        <div class="box-card">
+          <div class="brief-kicker" style="margin:0;"><span>System Ground Rules</span><span>Config</span></div>
+          <div class="rule-core-row"><span>•</span><span><b>₹${fmtInt(meta.baseCap || 500)} Normal-Day Cap:</b> Active habit bases stay capped at ₹${fmtInt(meta.baseCap || 500)}/day.</span></div>
+          <div class="rule-core-row"><span>•</span><span><b>1.5× Streak Multiplier:</b> Hit 5 consecutive prior days (or consecutive cadence windows) to earn 1.5× on that habit.</span></div>
+          <div class="rule-core-row"><span>•</span><span><b>Penalty Policy:</b> ${esc(meta.penaltyPolicy)}. No negative credits ever cancel a future slip.</span></div>
+          <div class="rule-core-row"><span>•</span><span><b>Quarterly Lock:</b> Habit &amp; penalty rules stay locked per quarter (Jan 1, Apr 1, Jul 1, Oct 1).</span></div>
+          <div class="rule-core-row"><span>•</span><span><b>Grace Shields (${st.shieldsUsed || 0}/${meta.shieldLimit || 2} this month):</b> Sick/travel shield in Daily_Log protects 1.5× streaks and waives non-No nrop penalties. <b>No nrop is never waived.</b></span></div>
+        </div>
+        <div class="card">
+          <div class="sub-kicker"><span>Habit Payouts &amp; Penalty Logic</span><span>Base / 1.5×</span></div>
+          ${habitRows}
+        </div>
+      `;
+
+      openSheet({ title: '2027 Ground Rules & Penalties', mode: 'rules', size: 'large', customHtml: html });
+    }
+
     function renderCheckin() {
       const state = checkinData, dp = state.dateStr.split('-'), ddmmyyyy = dp.length===3?`${dp[2]}/${dp[1]}/${dp[0]}`:state.dateStr;
       const groups = [], seen = {};
       state.habits.forEach(h => { if (!seen[h.tierKey]) { seen[h.tierKey]={label:h.tierLabel,items:[]}; groups.push(seen[h.tierKey]); } seen[h.tierKey].items.push(h); });
+      const livePen = computeLivePenalties(state);
 
-      let html = `<header><div class="head-left"><h1>${esc(state.prettyDate)}</h1>${syncHtml()}</div><label class="date-picker-wrap"><span>${esc(ddmmyyyy)}</span><span>📅</span><input type="date" id="dp" min="2027-01-01" max="2027-12-31" value="${esc(state.dateStr)}" /></label></header>`;
+      let html = `<header><div class="head-left"><h1>${esc(state.prettyDate)}</h1>${syncHtml()}</div><div class="head-actions"><button type="button" class="rules-pill" id="rulesBtn" aria-label="Ground Rules">ⓘ Rules</button><label class="date-picker-wrap"><span>${esc(ddmmyyyy)}</span><span>📅</span><input type="date" id="dp" min="2027-01-01" max="2027-12-31" value="${esc(state.dateStr)}" /></label></div></header>`;
       if (state.histogram && state.histogram.bars) {
         const h = state.histogram, doneNow = state.habits.filter(x=>x.done).length, maxV = Math.max(h.max,1);
         html += `<div class="section"><div class="hist-card"><div class="brief-kicker"><span>Habits — Last 7 Days</span><span>${h.deltaPct!==null?(h.deltaPct>=0?'▲ +':'▼ ')+h.deltaPct+'% vs prev 7d':''}</span></div><div class="hist-bars">${h.bars.map(b=>{const v=b.isCurrent?doneNow:b.count,pct=Math.max(6,Math.round(v/maxV*100));return `<div class="hist-col ${b.isCurrent?'active':''}" data-jump="${esc(b.date)}"><div class="hist-num" ${b.isCurrent?'id="hNum"':''}>${v}</div><div class="hist-bar-track"><div class="hist-bar" ${b.isCurrent?'id="hBar"':''} style="height:${pct}%"></div></div><div class="hist-lbl">${esc(b.label)}</div></div>`;}).join('')}</div><div class="hist-meta"><span>This day: <b id="hRatio">${doneNow}/${maxV}</b></span><span>Perfect days: <b>${h.perfectDays}</b></span></div></div></div>`;
@@ -4478,17 +4619,29 @@
         g.items.forEach(h => {
           const dots = (h.hist7||[]).map((v,idx)=> `<span class="h7-dot ${(idx===6?h.done:v)?'on':''}"></span>`).join('');
           const hits = (h.hist7||[]).reduce((a,v,idx)=> a + ((idx===6?h.done:v)?1:0), 0);
-          html += `<div class="row ${h.done?'checked':''}" data-col="${h.col}"><div class="row-left"><div class="circle">${CHECK_SVG}</div><div class="label-wrap"><div class="habit-name">${esc(h.name)}</div>${h.badge?`<div class="habit-sub">${esc(h.badge)}</div>`:''}</div></div><div class="h7-wrap"><div class="h7-dots">${dots}</div><div class="h7-cnt">${hits}/7d</div></div></div>`;
+          html += `<div class="row ${h.done?'checked':''}" data-col="${h.col}"><div class="row-left"><div class="circle">${CHECK_SVG}</div><div class="label-wrap"><div class="habit-name">${esc(h.name)}</div><div class="habit-sub-slot">${habitSubHtml(h, livePen.byCol[h.col])}</div></div></div><div class="h7-wrap"><div class="h7-dots">${dots}</div><div class="h7-cnt">${hits}/7d</div></div></div>`;
         });
         html += `</div></div>`;
       });
       html += `<div class="section"><input id="noteIn" class="text-input" placeholder="Quick note (optional)…" autocomplete="off" value="${esc(state.note||'')}" /></div>`;
       PAGE.innerHTML = html;
 
+      $('rulesBtn').onclick = () => { feedback('pop'); openCheckinRulesSheet(); };
       $('dp').onchange = e => loadCheckinDate(e.target.value);
       PAGE.querySelectorAll('.hist-col[data-jump]').forEach(c => c.onclick = () => loadCheckinDate(c.dataset.jump));
       $('noteIn').oninput = e => { state.note = e.target.value; checkinDirty = true; };
       updateFooter();
+    }
+
+    function paintHabitPenaltySubs(livePen) {
+      PAGE.querySelectorAll('.row[data-col]').forEach(rowEl => {
+        const col = Number(rowEl.dataset.col);
+        const h = checkinData.habits.find(x => x.col === col);
+        const slot = rowEl.querySelector('.habit-sub-slot');
+        if (!h || !slot) return;
+        const nextHtml = habitSubHtml(h, livePen.byCol[col]);
+        if (slot.innerHTML !== nextHtml) slot.innerHTML = nextHtml;
+      });
     }
 
     // A habit tap updates just that row (so the check animation and the bar chart actually animate) — the page is not rebuilt.
@@ -4502,7 +4655,7 @@
       if (dots.length) dots[dots.length - 1].classList.toggle('on', it.done);
       const cnt = rowEl.querySelector('.h7-cnt');
       if (cnt) cnt.textContent = (it.hist7 || []).reduce((a, v, idx) => a + ((idx === 6 ? it.done : v) ? 1 : 0), 0) + '/7d';
-      feedback(it.done ? 'pop' : 'unpop');
+      feedback(it.done ? 'done' : 'unpop');
       updateFooter();
     }
 
@@ -4528,8 +4681,20 @@
     function updateFooter() {
       let c=0, e=0; const tot=Math.max(checkinData.habits.length,1);
       checkinData.habits.forEach(h=>{if(h.done){c++;e+=h.base;}});
-      $('selCount').textContent=`${c} of ${checkinData.habits.length} done`;
-      $('selEarn').textContent=`~₹${e} base`;
+      const livePen = computeLivePenalties(checkinData);
+      paintHabitPenaltySubs(livePen);
+
+      const cntEl = $('selCount'), earnEl = $('selEarn');
+      if (livePen.total > 0) {
+        const names = livePen.items.map(x => x.name).slice(0, 2).join(', ') + (livePen.items.length > 2 ? ' +' + (livePen.items.length - 2) : '');
+        cntEl.textContent = `${c}/${checkinData.habits.length} done · ~₹${e} base`;
+        earnEl.textContent = `⚠️ ₹${fmtInt(livePen.total)} penalty · ${names}`;
+        earnEl.classList.add('pen-risk');
+      } else {
+        cntEl.innerHTML = `${c}/${checkinData.habits.length} done · <span class="ok-pen">✓ ₹0 penalty</span>`;
+        earnEl.textContent = `~₹${e} base`;
+        earnEl.classList.remove('pen-risk');
+      }
       if ($('hNum')) $('hNum').textContent=c;
       if ($('hBar')) $('hBar').style.height=Math.max(6,Math.round(c/tot*100))+'%';
       if ($('hRatio')) $('hRatio').textContent=`${c}/${tot}`;
@@ -4539,10 +4704,13 @@
       const btn = $('saveBtn');
       if (btn.disabled) return;
       btn.disabled = true; btn.textContent = 'Saving…';
-      const res = await callApi({ appAction: 'submit', initData: tg.initData, date: checkinData.dateStr, shieldOn: false, doneCols: checkinData.habits.filter(h => h.done).map(h => h.col), note: checkinData.note || '' });
+      const res = await callApi({ appAction: 'submit', initData: tg.initData, date: checkinData.dateStr, shieldOn: Boolean(checkinData.shieldOn), doneCols: checkinData.habits.filter(h => h.done).map(h => h.col), note: checkinData.note || '' });
       btn.disabled = false; btn.textContent = 'Save';
-      if (res && res.ok) { checkinDirty = false; saveCache(); feedback('chime'); showToast('Saved · ₹' + res.earnings); }
-      else showToast((res && res.error) || 'Could not save — try again');
+      if (res && res.ok) {
+        checkinDirty = false; saveCache(); feedback('chime');
+        const penTxt = res.penalty > 0 ? (' · ₹' + fmtInt(res.penalty) + ' penalty') : ' · Clean day';
+        showToast('Saved · ₹' + res.earnings + penTxt);
+      } else showToast((res && res.error) || 'Could not save — try again');
     }
 
     // ==================== 4. REVIEW ====================
@@ -4572,7 +4740,7 @@
 
       html += `<div class="section"><div class="section-head"><div class="section-title">Month &amp; Quarter Reflections</div><div class="day-toggle"><button id="rmM" class="${reflMode==='monthly'?'active':''}">Monthly</button><button id="rmQ" class="${reflMode==='quarterly'?'active':''}">Quarterly</button></div></div><div class="box-card"><button type="button" class="picker-btn" id="rpBtn"><span>${esc(pOpt.label)}</span>${CHEV_SVG}</button><div class="rating-row">${[1,2,3,4,5].map(n=>`<button class="rate-btn rf-r ${reflDraft.rating===n?'active':''}" data-r="${n}">${n}</button>`).join('')}</div><input id="rfW" class="text-input" placeholder="Biggest win…" value="${esc(reflDraft.win)}" /><input id="rfL" class="text-input" placeholder="What didn't work / lesson…" value="${esc(reflDraft.lesson)}" /><input id="rfF" class="text-input" placeholder="Next focus…" value="${esc(reflDraft.focus)}" /><textarea id="rfB" class="textarea-input" placeholder="Open reflection…">${esc(reflDraft.body)}</textarea><button class="btn btn-primary btn-full" id="rfSave">Save Reflection</button></div></div>`;
       const hOpt = HAPTIC_OPTIONS.find(h => h.value === hapticMode) || HAPTIC_OPTIONS[0];
-      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Crisp mechanical clicks &amp; completion snaps</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div><button type="button" class="picker-btn" id="hapticBtn"><span>Vibration · ${esc(hOpt.label)}</span>${CHEV_SVG}</button></div><div class="version-foot">2027 OS · Liquid Glass · v20.2</div></div>`;
+      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Crisp mechanical clicks &amp; completion snaps</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div><button type="button" class="picker-btn" id="hapticBtn"><span>Vibration · ${esc(hOpt.label)}</span>${CHEV_SVG}</button></div><div class="version-foot">2027 OS · Liquid Glass · v20.3</div></div>`;
       PAGE.innerHTML = html;
 
       const setMode = mode => {
