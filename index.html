@@ -175,30 +175,44 @@
     .rv-cal-stat b { color: var(--green); }
     .rv-cal-dow { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; margin-top: 4px; }
     .rv-cal-dow span { font-size: 10px; font-weight: 700; color: var(--muted); padding: 2px 0 5px; letter-spacing: 0.04em; }
-    .rv-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .rv-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 6px; place-items: center; padding: 2px 0; }
     .rv-day {
-      height: 40px; border-radius: 11px; border: 1px solid transparent; background: transparent;
-      color: var(--text-soft); font-family: inherit; padding: 3px 0;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-      cursor: pointer; font-variant-numeric: tabular-nums;
-      transition: transform 0.16s var(--ios-spring), background 0.14s ease;
+      width: 34px; height: 34px; border-radius: 50%; border: 1px solid transparent; background: transparent;
+      color: var(--text-soft); font-family: inherit; padding: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums;
+      transition: transform 0.16s var(--ios-spring), background 0.14s ease, border-color 0.14s ease;
     }
-    .rv-day:active { transform: scale(0.91); background: rgba(255,255,255,0.10); }
-    .rv-day .d-n { font-size: 12.5px; font-weight: 600; line-height: 1.1; }
-    .rv-day .d-m { font-size: 10px; line-height: 1; height: 11px; display: flex; align-items: center; justify-content: center; }
-    .rv-day.passed { background: rgba(255, 255, 255, 0.032); color: rgba(230, 234, 242, 0.62); }
-    .rv-day.passed .d-m { color: rgba(230, 234, 242, 0.28); font-size: 13px; }
-    .rv-day.done { background: rgba(52, 211, 153, 0.13); border-color: rgba(52, 211, 153, 0.28); color: var(--text); }
-    .rv-day.done.perfect { background: rgba(52, 211, 153, 0.22); border-color: rgba(52, 211, 153, 0.44); }
-    .rv-day.done .d-m { color: var(--green); font-weight: 800; font-size: 11px; }
-    .rv-day.future { color: rgba(230, 234, 242, 0.30); }
-    .rv-day.today { border-color: rgba(77, 162, 255, 0.82); color: #fff; box-shadow: inset 0 0 0 1px rgba(77, 162, 255, 0.28); }
-    .rv-day.today .d-n { font-weight: 700; color: #fff; }
-    .rv-cal-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 6px; border-top: 1px solid var(--divider); font-size: 10.5px; color: var(--muted); flex-wrap: wrap; }
-    .rv-cal-leg { display: inline-flex; align-items: center; gap: 10px; }
+    .rv-day:active { transform: scale(0.88); background: rgba(255,255,255,0.12); }
+    .rv-day svg { width: 14px; height: 14px; stroke: var(--green); stroke-width: 2.6; fill: none; }
+    .rv-day.passed { background: rgba(255, 255, 255, 0.042); color: rgba(230, 234, 242, 0.52); }
+    .rv-day.done { background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.30); }
+    .rv-day.done.perfect { background: rgba(52, 211, 153, 0.24); border-color: rgba(52, 211, 153, 0.48); }
+    .rv-day.done.perfect svg { stroke: #6EE7B7; }
+    .rv-day.future { color: rgba(230, 234, 242, 0.26); font-weight: 500; }
+    .rv-day.today { border-color: rgba(77, 162, 255, 0.85); color: #fff; font-weight: 700; box-shadow: 0 0 0 2px rgba(77, 162, 255, 0.16); }
+    .rv-day.done.today { border-color: rgba(52, 211, 153, 0.60); box-shadow: 0 0 0 2px rgba(77, 162, 255, 0.40); }
+    .rv-cal-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid var(--divider); font-size: 10.5px; color: var(--muted); flex-wrap: wrap; }
+    .rv-cal-leg { display: inline-flex; align-items: center; gap: 11px; }
     .rv-leg-i { display: inline-flex; align-items: center; gap: 4px; }
-    .rv-dot-today { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid #4DA2FF; display: inline-block; }
-    .rv-dot-pass { width: 5px; height: 5px; border-radius: 50%; background: rgba(230, 234, 242, 0.32); display: inline-block; }
+    .rv-leg-chk { width: 14px; height: 14px; border-radius: 50%; background: rgba(52, 211, 153, 0.16); border: 1px solid rgba(52, 211, 153, 0.34); display: inline-flex; align-items: center; justify-content: center; }
+    .rv-leg-chk svg { width: 9px; height: 9px; stroke: var(--green); stroke-width: 2.8; fill: none; }
+    .rv-dot-today { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #4DA2FF; display: inline-block; }
+    .rv-dot-pass { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.11); display: inline-block; }
+    .buf-last {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-top: 8px; border-top: 1px solid var(--divider);
+      font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums;
+    }
+    .buf-last-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .buf-undo-btn {
+      flex-shrink: 0; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.06);
+      color: var(--text-soft); border-radius: 999px; padding: 4px 11px;
+      font-family: inherit; font-size: 11px; font-weight: 600; cursor: pointer;
+      transition: transform 0.16s var(--ios-spring), background 0.15s ease;
+    }
+    .buf-undo-btn:active { transform: scale(0.94); background: rgba(255, 255, 255, 0.14); color: #fff; }
+    .buf-undo-btn:disabled { opacity: 0.45; }
 
     .section { margin-bottom: 16px; }
     .section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 2px 9px 4px; }
@@ -623,14 +637,14 @@
     }
     .chk-mini-pill {
       pointer-events: auto;
-      display: inline-flex; align-items: center; gap: 7px; max-width: 100%;
-      height: 32px; padding: 0 13px; border-radius: 999px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(18, 20, 26, 0.78) 100%);
-      -webkit-backdrop-filter: blur(12px) saturate(135%);
-      backdrop-filter: blur(12px) saturate(135%);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-      color: var(--text-soft); font-family: inherit; font-size: 11.5px; font-weight: 500;
+      display: inline-flex; align-items: center; gap: 5px; max-width: 100%;
+      height: 27px; padding: 0 11px; border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.085) 0%, rgba(16, 18, 24, 0.70) 100%);
+      -webkit-backdrop-filter: blur(10px) saturate(125%);
+      backdrop-filter: blur(10px) saturate(125%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      color: rgba(230, 234, 242, 0.68); font-family: inherit; font-size: 11px; font-weight: 500;
       font-variant-numeric: tabular-nums; cursor: pointer; white-space: nowrap;
       transition: transform 0.18s var(--ios-spring), background 0.16s ease;
     }
@@ -4660,6 +4674,15 @@
           reason: isWedSun ? ('₹50 if missed today (' + d + ')') : '₹2,000 if missed today'
         };
       }
+      if (h.col === 14) {
+        return {
+          amount: 100,
+          shortName: h.name,
+          waivable: false,
+          pairKey: '',
+          reason: '₹100 if missed today (>2 games / cheated)'
+        };
+      }
       return { amount: 0, shortName: h.name, waivable: true, pairKey: '', reason: '' };
     }
 
@@ -4727,6 +4750,7 @@
         if (col === 7 || col === 8) return '4-day zero-pair miss (both AMEX & Badminton/Gym missed 4 days in a row) = ₹38';
         if (col === 11) return '2-day consecutive miss = ₹20';
         if (col === 12) return '3-day consecutive miss = ₹25';
+        if (col === 14) return 'Miss (>2 games or cheated) = ₹100 (same-day penalty)';
         return 'No cash penalty';
       };
 
@@ -4754,7 +4778,7 @@
           <div class="rule-core-row"><span>•</span><span><b>1.5× Streak Multiplier:</b> Hit 5 consecutive prior days (or consecutive cadence windows) to earn 1.5× on that habit.</span></div>
           <div class="rule-core-row"><span>•</span><span><b>Penalty Policy:</b> ${esc(meta.penaltyPolicy)}. No negative credits ever cancel a future slip.</span></div>
           <div class="rule-core-row"><span>•</span><span><b>Quarterly Lock:</b> Habit &amp; penalty rules stay locked per quarter (Jan 1, Apr 1, Jul 1, Oct 1).</span></div>
-          <div class="rule-core-row"><span>•</span><span><b>Grace Shields (${st.shieldsUsed || 0}/${meta.shieldLimit || 2} this month):</b> Sick/travel shield in Daily_Log protects 1.5× streaks and waives non-No nrop penalties. <b>No nrop is never waived.</b></span></div>
+          <div class="rule-core-row"><span>•</span><span><b>Grace Shields (${st.shieldsUsed || 0}/${meta.shieldLimit || 2} this month):</b> Sick/travel shield in Daily_Log protects 1.5× streaks and waives non-No nrop penalties. <b>No nrop &amp; Chess &lt;=2 are never waived.</b></span></div>
         </div>
         <div class="card">
           <div class="sub-kicker"><span>Habit Payouts &amp; Penalty Logic</span><span>Base / 1.5×</span></div>
@@ -4787,6 +4811,7 @@
       if (res.penaltiesSettled !== undefined) statusData.penaltiesSettled = Number(res.penaltiesSettled) || 0;
       if (res.prepaidBalance !== undefined) statusData.prepaidBalance = Number(res.prepaidBalance) || 0;
       if (res.prepaidDeposited !== undefined) statusData.prepaidDeposited = Number(res.prepaidDeposited) || 0;
+      if (res.lastSettlement !== undefined) statusData.lastSettlement = res.lastSettlement;
       statusData.penaltyStatus = statusData.unpaid > 0 ? 'SETTLE TODAY' : (statusData.prepaidBalance > 0 ? 'PRE-PAID' : 'ALL CLEAR');
 
       Object.keys(checkinByDate).forEach(k => {
@@ -4854,6 +4879,24 @@
       }
     }
 
+    async function undoSettlementOp(rowNum) {
+      feedback('tick');
+      const res = await callApi({ appAction: 'undoSettle', initData: tg.initData, row: rowNum || 0 });
+      if (res && res.ok) {
+        applyWalletPatch(res, res.removedDate || '');
+        feedback('unpop');
+        showToast('Undone · ₹' + fmtInt(res.removedAmount || 0) + ' removed');
+        if (activeTab === 'review') refreshActiveTab();
+        else if (activeTab === 'checkin') {
+          paintCheckinPenaltyStrip();
+          requestAnimationFrame(() => syncCheckinBarExpand(true));
+        }
+        return true;
+      }
+      showToast((res && res.error) || 'Could not undo — try again');
+      return false;
+    }
+
     async function settleFromCheckin(amount, kind) {
       const btn = $('chkMarkPaidBtn');
       if (!amount || amount <= 0 || (btn && btn.disabled)) return;
@@ -4864,7 +4907,7 @@
       if (res && res.ok) {
         applyWalletPatch(res, dStr);
         feedback('complete');
-        showToast('Marked ₹' + fmtInt(amount) + ' paid');
+        showToast('Marked ₹' + fmtInt(amount) + ' paid', { label: 'Undo', ms: 6000, fn: () => undoSettlementOp(res.row) });
         paintCheckinPenaltyStrip();
         requestAnimationFrame(() => syncCheckinBarExpand(true));
       } else {
@@ -4874,12 +4917,14 @@
     }
 
     function renderCheckin() {
-      const state = checkinData, dp = state.dateStr.split('-'), ddmmyyyy = dp.length===3?`${dp[2]}/${dp[1]}/${dp[0]}`:state.dateStr;
+      const state = checkinData;
       const groups = [], seen = {};
       state.habits.forEach(h => { if (!seen[h.tierKey]) { seen[h.tierKey]={label:h.tierLabel,items:[]}; groups.push(seen[h.tierKey]); } seen[h.tierKey].items.push(h); });
       const livePen = computeLivePenalties(state);
+      const todayRef = (state.todayStr && state.todayStr >= '2027-01-01' && state.todayStr <= '2027-12-31') ? state.todayStr : '2027-01-01';
+      const backTodayBtn = state.dateStr !== todayRef ? `<button type="button" class="rules-pill" id="chkTodayBtn">Today</button>` : '';
 
-      let html = `<header><div class="head-left"><h1>${esc(state.prettyDate)}</h1>${syncHtml()}</div><div class="head-actions"><button type="button" class="rules-pill" id="rulesBtn" aria-label="Ground Rules">ⓘ Rules</button><label class="date-picker-wrap"><span>${esc(ddmmyyyy)}</span><span>📅</span><input type="date" id="dp" min="2027-01-01" max="2027-12-31" value="${esc(state.dateStr)}" /></label></div></header>`;
+      let html = `<header><div class="head-left"><h1>${esc(state.prettyDate)}</h1>${syncHtml()}</div><div class="head-actions">${backTodayBtn}<button type="button" class="rules-pill" id="rulesBtn" aria-label="Ground Rules">ⓘ Rules</button></div></header>`;
       html += `<div class="section" id="chkPenSlot"></div>`;
       groups.forEach(g => {
         html += `<div class="section"><div class="section-title">${esc(g.label)}</div><div class="card">`;
@@ -4894,7 +4939,7 @@
       PAGE.innerHTML = html;
 
       $('rulesBtn').onclick = () => { feedback('pop'); openCheckinRulesSheet(); };
-      $('dp').onchange = e => loadCheckinDate(e.target.value);
+      const tb = $('chkTodayBtn'); if (tb) tb.onclick = () => loadCheckinDate(todayRef);
       $('noteIn').oninput = e => { state.note = e.target.value; checkinDirty = true; };
       paintCheckinPenaltyStrip();
       updateFooter();
@@ -4979,12 +5024,12 @@
         cntEl.textContent = `₹${fmtInt(livePen.total)} if missed · ${names}`;
         cntEl.classList.add('pen-risk');
         cntEl.classList.remove('ok-pen');
-        if (miniEl) miniEl.innerHTML = `<span>${c}/${checkinData.habits.length}</span><span class="cm-sep">·</span><span class="cm-pen">₹${fmtInt(livePen.total)} if missed</span><span class="cm-chev">⌃</span>`;
+        if (miniEl) miniEl.innerHTML = `<span>${c}/${checkinData.habits.length}</span><span class="cm-chev">⌃</span>`;
       } else {
         cntEl.textContent = 'Clean day · ₹0 penalty';
         cntEl.classList.remove('pen-risk');
         cntEl.classList.add('ok-pen');
-        if (miniEl) miniEl.innerHTML = `<span>${c}/${checkinData.habits.length}</span><span class="cm-sep">·</span><span class="cm-ok">✓ ₹0</span><span class="cm-chev">⌃</span>`;
+        if (miniEl) miniEl.innerHTML = `<span>${c}/${checkinData.habits.length}</span><span class="cm-chev">⌃</span>`;
       }
       if ($('hNum')) $('hNum').textContent=c;
       if ($('hBar')) $('hBar').style.height=Math.max(6,Math.round(c/tot*100))+'%';
@@ -5067,12 +5112,13 @@
         else if (isPast && !isDone) cls.push('passed');
         else if (isFuture) cls.push('future');
 
-        const mark = isDone ? '✓' : (isPast ? '·' : '');
-        cells += `<button type="button" class="${cls.join(' ')}" data-rvdate="${ds}" aria-label="${ds}${isDone ? ' checked in' : ''}"><span class="d-n">${d}</span><span class="d-m">${mark}</span></button>`;
+        // Checked-in days show ONLY a crisp SVG checkmark (replacing the date number)
+        const inner = isDone ? CHECK_SVG : String(d);
+        cells += `<button type="button" class="${cls.join(' ')}" data-rvdate="${ds}" aria-label="${ds}${isDone ? ' checked in' : ''}">${inner}</button>`;
       }
 
       const statHtml = elapsedInMonth > 0
-        ? `<b>${loggedInMonth}</b>/${elapsedInMonth} checked in`
+        ? `<b>${loggedInMonth}</b>/${elapsedInMonth} logged`
         : `${days} days ahead`;
       return {
         monthLabel: MONTHS[m] + ' ' + y,
@@ -5093,13 +5139,19 @@
       const ref2027 = todayStr < '2027-01-01' ? '2027-01-01' : (todayStr > '2027-12-31' ? '2027-12-31' : todayStr);
       if (!reviewCalYm) reviewCalYm = clamp2027Ym(ref2027.slice(0, 7));
 
-      // Passing days of 2027
+      // Passing days in current Quarter (Q1–Q4)
       const tp = ref2027.split('-');
-      const dayOfYear = todayStr < '2027-01-01'
+      const refY = Number(tp[0]), refM = Number(tp[1]), refD = Number(tp[2]);
+      const qIdx = Math.floor((refM - 1) / 3);
+      const qLabel = 'Q' + (qIdx + 1);
+      const qStartUtc = Date.UTC(refY, qIdx * 3, 1);
+      const qEndUtc = Date.UTC(refY, (qIdx + 1) * 3, 1);
+      const qTotalDays = Math.round((qEndUtc - qStartUtc) / 86400000);
+      const qDay = todayStr < '2027-01-01'
         ? 0
-        : (todayStr > '2027-12-31' ? 365 : (Math.floor((Date.UTC(Number(tp[0]), Number(tp[1]) - 1, Number(tp[2])) - Date.UTC(2027, 0, 1)) / 86400000) + 1));
-      const daysLeft = Math.max(0, 365 - dayOfYear);
-      const yrPct = ((dayOfYear / 365) * 100).toFixed(1);
+        : (todayStr > '2027-12-31' ? qTotalDays : (Math.floor((Date.UTC(refY, refM - 1, refD) - qStartUtc) / 86400000) + 1));
+      const qDaysLeft = Math.max(0, qTotalDays - qDay);
+      const qPct = ((qDay / Math.max(qTotalDays, 1)) * 100).toFixed(1);
       const cal = reviewCalendarGridHtml(reviewCalYm, todayStr, rv.checkinDays);
 
       // 7-day histogram (moved from Check-in)
@@ -5130,17 +5182,17 @@
 
       let html = `<header><div class="head-left"><h1>Performance Review</h1>${syncHtml()}</div><span class="tag-pill">${esc(rv.currentMonthLabel)} · ${rv.currentEfficiencyPct}%</span></header>`;
 
-      // 1. Check-in Calendar + Passing Days (top of Review)
+      // 1. Check-in Calendar + Quarterly Passing Days (top of Review)
       html += `
         <div class="section">
           <div class="box-card">
-            <div class="brief-kicker" style="margin:0;"><span>2027 Check-in Calendar</span><span>${yrPct}% of year</span></div>
+            <div class="brief-kicker" style="margin:0;"><span>${qLabel} Check-in Calendar</span><span>${qPct}% of ${qLabel}</span></div>
             <div>
               <div class="rv-pass-meta">
-                <span>Day <b>${dayOfYear}</b> of 365</span>
-                <span><b>${daysLeft}</b> ${daysLeft === 1 ? 'day' : 'days'} left</span>
+                <span>${qLabel} · Day <b>${qDay}</b> of ${qTotalDays}</span>
+                <span><b>${qDaysLeft}</b> ${qDaysLeft === 1 ? 'day' : 'days'} left in ${qLabel}</span>
               </div>
-              <div class="rv-pass-track"><div class="rv-pass-fill" style="width:${Math.min(100, Math.max(dayOfYear > 0 ? 1.2 : 0, (dayOfYear / 365) * 100)).toFixed(2)}%;"></div></div>
+              <div class="rv-pass-track"><div class="rv-pass-fill" style="width:${Math.min(100, Math.max(qDay > 0 ? 1.5 : 0, (qDay / Math.max(qTotalDays, 1)) * 100)).toFixed(2)}%;"></div></div>
             </div>
             <div class="rv-cal-bar">
               <div class="rv-cal-nav-wrap">
@@ -5153,7 +5205,7 @@
             <div id="rvCalWrap">${cal.gridHtml}</div>
             <div class="rv-cal-foot">
               <span class="rv-cal-leg">
-                <span class="rv-leg-i"><span style="color:var(--green);font-weight:800;">✓</span> Checked in</span>
+                <span class="rv-leg-i"><span class="rv-leg-chk">${CHECK_SVG}</span> Checked in</span>
                 <span class="rv-leg-i"><span class="rv-dot-today"></span> Today</span>
                 <span class="rv-leg-i"><span class="rv-dot-pass"></span> Passed</span>
               </span>
@@ -5190,6 +5242,12 @@
               <input id="prePayIn" class="text-input" type="number" inputmode="numeric" min="1" placeholder="Amount paid in advance (₹)" />
               <button type="button" class="btn btn-primary" id="prePayBtn">Add</button>
             </div>
+            ${s.lastSettlement && s.lastSettlement.amount > 0 ? `
+              <div class="buf-last">
+                <span class="buf-last-txt">Last: ₹${fmtInt(s.lastSettlement.amount)} · ${esc(s.lastSettlement.isAdvance ? 'Pre-paid' : 'Settled')}${s.lastSettlement.date ? ' (' + esc(shortDueLabel(s.lastSettlement.date)) + ')' : ''}</span>
+                <button type="button" class="buf-undo-btn" id="revUndoLastBtn" data-undorow="${Number(s.lastSettlement.row) || 0}">Undo</button>
+              </div>
+            ` : ''}
           </div>
         </div>
       `;
@@ -5202,7 +5260,7 @@
 
       html += `<div class="section"><div class="section-head"><div class="section-title">Month &amp; Quarter Reflections</div><div class="day-toggle"><button id="rmM" class="${reflMode==='monthly'?'active':''}">Monthly</button><button id="rmQ" class="${reflMode==='quarterly'?'active':''}">Quarterly</button></div></div><div class="box-card"><button type="button" class="picker-btn" id="rpBtn"><span>${esc(pOpt.label)}</span>${CHEV_SVG}</button><div class="rating-row">${[1,2,3,4,5].map(n=>`<button class="rate-btn rf-r ${reflDraft.rating===n?'active':''}" data-r="${n}">${n}</button>`).join('')}</div><input id="rfW" class="text-input" placeholder="Biggest win…" value="${esc(reflDraft.win)}" /><input id="rfL" class="text-input" placeholder="What didn't work / lesson…" value="${esc(reflDraft.lesson)}" /><input id="rfF" class="text-input" placeholder="Next focus…" value="${esc(reflDraft.focus)}" /><textarea id="rfB" class="textarea-input" placeholder="Open reflection…">${esc(reflDraft.body)}</textarea><button class="btn btn-primary btn-full" id="rfSave">Save Reflection</button></div></div>`;
       const hOpt = HAPTIC_OPTIONS.find(h => h.value === hapticMode) || HAPTIC_OPTIONS[0];
-      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Crisp mechanical clicks &amp; completion snaps</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div><button type="button" class="picker-btn" id="hapticBtn"><span>Vibration · ${esc(hOpt.label)}</span>${CHEV_SVG}</button></div><div class="version-foot">2027 OS · Liquid Glass · v20.6</div></div>`;
+      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Crisp mechanical clicks &amp; completion snaps</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div><button type="button" class="picker-btn" id="hapticBtn"><span>Vibration · ${esc(hOpt.label)}</span>${CHEV_SVG}</button></div><div class="version-foot">2027 OS · Liquid Glass · v20.7</div></div>`;
       PAGE.innerHTML = html;
 
       // Wire Check-in Calendar navigation & day taps (updates only the calendar grid in place — zero page rebuild)
@@ -5294,7 +5352,10 @@
         if (res && res.ok) {
           applyWalletPatch(res, '');
           feedback('chime');
-          showToast(kind === 'advance' ? ('Added ₹' + fmtInt(amt) + ' pre-paid buffer') : ('Settled ₹' + fmtInt(amt)));
+          showToast(
+            kind === 'advance' ? ('Added ₹' + fmtInt(amt) + ' pre-paid') : ('Settled ₹' + fmtInt(amt)),
+            { label: 'Undo', ms: 6000, fn: () => undoSettlementOp(res.row) }
+          );
           if (activeTab === 'review') refreshActiveTab();
         } else {
           if (btn) { btn.disabled = false; btn.textContent = kind === 'advance' ? 'Add' : ('Settle ₹' + fmtInt(amt) + ' →'); }
@@ -5305,6 +5366,13 @@
       if (pb) pb.onclick = () => logAdvance(Math.round(Number(($('prePayIn') && $('prePayIn').value) || 0)), 'advance');
       const sb2 = $('revSettleBtn');
       if (sb2) sb2.onclick = () => logAdvance(s.unpaid, 'all');
+      const ub = $('revUndoLastBtn');
+      if (ub) ub.onclick = async () => {
+        if (ub.disabled) return;
+        ub.disabled = true; ub.textContent = 'Undoing…';
+        const ok = await undoSettlementOp(Number(ub.dataset.undorow) || 0);
+        if (!ok && ub.isConnected) { ub.disabled = false; ub.textContent = 'Undo'; }
+      };
     }
 
     // ==================== UTILITIES ====================
