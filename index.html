@@ -107,22 +107,98 @@
       transition: transform 0.18s var(--ios-spring), background 0.15s ease;
     }
     .rules-pill:active { transform: scale(0.94); background: var(--glass-hover); color: #fff; }
-    .habit-sub.pen { color: var(--rose); font-weight: 600; }
+    .habit-sub.pen { font-size: 11px; font-weight: 500; color: rgba(242, 168, 168, 0.72); letter-spacing: 0.005em; }
     .chk-ticker-left { min-width: 0; flex: 1; padding-right: 10px; cursor: pointer; }
-    .summary-count { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
-    .summary-earn { font-size: 14.5px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .summary-earn.pen-risk { color: var(--rose); }
-    .summary-count .ok-pen { color: var(--green); font-weight: 600; }
+    .summary-earn { font-size: 13.5px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .summary-count { font-size: 11px; font-weight: 500; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+    .summary-count.pen-risk { color: rgba(242, 168, 168, 0.76); }
+    .summary-count.ok-pen { color: rgba(52, 211, 153, 0.76); }
     .rule-item { padding: 11px 14px; display: flex; flex-direction: column; gap: 3px; }
     .rule-item + .rule-item { border-top: 1px solid var(--divider); }
     .rule-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .rule-name { font-size: 13.5px; font-weight: 700; color: var(--text); }
     .rule-pay { font-size: 11px; font-weight: 600; color: var(--accent-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .rule-desc { font-size: 12px; color: var(--text-soft); line-height: 1.42; }
-    .rule-desc.pen { color: var(--rose); }
+    .rule-desc { font-size: 11.5px; color: var(--text-soft); line-height: 1.44; }
+    .rule-desc.pen { color: rgba(242, 168, 168, 0.78); }
     .rule-desc.calm { color: var(--muted); }
     .rule-core-row { display: flex; gap: 8px; font-size: 12.5px; line-height: 1.45; color: var(--text-soft); }
     .rule-core-row b { color: var(--text); }
+    .pen-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 14px; border-radius: 16px;
+      background: var(--glass); border: 1px solid var(--glass-border); box-shadow: var(--glass-rim);
+    }
+    .pen-strip.due { border-color: rgba(242, 168, 168, 0.24); background: linear-gradient(155deg, rgba(242, 168, 168, 0.075), rgba(255, 255, 255, 0.018)); }
+    .pen-strip.ok  { border-color: rgba(52, 211, 153, 0.22); background: linear-gradient(155deg, rgba(52, 211, 153, 0.075), rgba(255, 255, 255, 0.018)); }
+    .pen-strip-l { min-width: 0; flex: 1; }
+    .pen-strip-t { font-size: 13px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+    .pen-strip.due .pen-strip-t { color: rgba(242, 168, 168, 0.88); }
+    .pen-strip-s { font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pen-pay-btn {
+      flex-shrink: 0; border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.09); color: var(--text);
+      border-radius: 999px; padding: 6px 12px; font-family: inherit;
+      font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+      transition: transform 0.18s var(--ios-spring), background 0.15s ease, opacity 0.15s ease;
+    }
+    .pen-pay-btn:active { transform: scale(0.95); background: rgba(255, 255, 255, 0.16); }
+    .pen-pay-btn:disabled { opacity: 0.45; }
+    .pen-paid-tag {
+      flex-shrink: 0; font-size: 11px; font-weight: 600; color: rgba(52, 211, 153, 0.88);
+      background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.24);
+      border-radius: 999px; padding: 4px 10px; white-space: nowrap;
+    }
+    .buf-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .buf-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .buf-chip {
+      border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.05);
+      color: var(--text-soft); border-radius: 999px; padding: 5px 11px;
+      font-family: inherit; font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums;
+      cursor: pointer; transition: transform 0.16s var(--ios-spring), background 0.15s ease;
+    }
+    .buf-chip:active { transform: scale(0.95); background: rgba(255, 255, 255, 0.14); color: #fff; }
+    .buf-row { display: flex; gap: 8px; align-items: center; }
+    .buf-row .text-input { flex: 1; min-width: 0; padding: 9px 12px; font-size: 13.5px; }
+    .buf-row .btn { padding: 9px 14px; font-size: 13px; }
+    /* Review Check-in Calendar & Passing Days */
+    .rv-pass-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .rv-pass-meta b { color: var(--text); font-weight: 700; }
+    .rv-pass-track { height: 5px; border-radius: 99px; background: rgba(255, 255, 255, 0.075); overflow: hidden; margin-top: 2px; }
+    .rv-pass-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #4DA2FF 0%, #34D399 100%); min-width: 3px; }
+    .rv-cal-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 4px; border-top: 1px solid var(--divider); }
+    .rv-cal-nav-wrap { display: flex; align-items: center; gap: 2px; }
+    .rv-cal-nav { width: 32px; height: 30px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.045); color: var(--text-soft); border-radius: 10px; font-family: inherit; font-size: 18px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.16s var(--ios-spring), background 0.15s ease; }
+    .rv-cal-nav:active { transform: scale(0.92); background: rgba(255,255,255,0.12); color: #fff; }
+    .rv-cal-nav:disabled { opacity: 0.28; pointer-events: none; }
+    .rv-cal-month { font-size: 14px; font-weight: 700; letter-spacing: -0.015em; min-width: 112px; text-align: center; }
+    .rv-cal-stat { font-size: 11px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .rv-cal-stat b { color: var(--green); }
+    .rv-cal-dow { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; margin-top: 4px; }
+    .rv-cal-dow span { font-size: 10px; font-weight: 700; color: var(--muted); padding: 2px 0 5px; letter-spacing: 0.04em; }
+    .rv-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .rv-day {
+      height: 40px; border-radius: 11px; border: 1px solid transparent; background: transparent;
+      color: var(--text-soft); font-family: inherit; padding: 3px 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      cursor: pointer; font-variant-numeric: tabular-nums;
+      transition: transform 0.16s var(--ios-spring), background 0.14s ease;
+    }
+    .rv-day:active { transform: scale(0.91); background: rgba(255,255,255,0.10); }
+    .rv-day .d-n { font-size: 12.5px; font-weight: 600; line-height: 1.1; }
+    .rv-day .d-m { font-size: 10px; line-height: 1; height: 11px; display: flex; align-items: center; justify-content: center; }
+    .rv-day.passed { background: rgba(255, 255, 255, 0.032); color: rgba(230, 234, 242, 0.62); }
+    .rv-day.passed .d-m { color: rgba(230, 234, 242, 0.28); font-size: 13px; }
+    .rv-day.done { background: rgba(52, 211, 153, 0.13); border-color: rgba(52, 211, 153, 0.28); color: var(--text); }
+    .rv-day.done.perfect { background: rgba(52, 211, 153, 0.22); border-color: rgba(52, 211, 153, 0.44); }
+    .rv-day.done .d-m { color: var(--green); font-weight: 800; font-size: 11px; }
+    .rv-day.future { color: rgba(230, 234, 242, 0.30); }
+    .rv-day.today { border-color: rgba(77, 162, 255, 0.82); color: #fff; box-shadow: inset 0 0 0 1px rgba(77, 162, 255, 0.28); }
+    .rv-day.today .d-n { font-weight: 700; color: #fff; }
+    .rv-cal-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 6px; border-top: 1px solid var(--divider); font-size: 10.5px; color: var(--muted); flex-wrap: wrap; }
+    .rv-cal-leg { display: inline-flex; align-items: center; gap: 10px; }
+    .rv-leg-i { display: inline-flex; align-items: center; gap: 4px; }
+    .rv-dot-today { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid #4DA2FF; display: inline-block; }
+    .rv-dot-pass { width: 5px; height: 5px; border-radius: 50%; background: rgba(230, 234, 242, 0.32); display: inline-block; }
 
     .section { margin-bottom: 16px; }
     .section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 2px 9px 4px; }
@@ -523,29 +599,71 @@
     .metric-label { font-size: 11.5px; color: var(--muted); }
     .metric-val { font-size: 20px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
     .metric.clean .metric-val { color: var(--text); }
-    .metric.alert { border-color: rgba(248,113,113,.35); background: linear-gradient(160deg, rgba(248,113,113,.13), rgba(255,255,255,.02)); }
-    .metric.alert .metric-val { color: var(--rose); }
+    .metric.alert { border-color: rgba(242,168,168,.26); background: linear-gradient(160deg, rgba(242,168,168,.09), rgba(255,255,255,.02)); }
+    .metric.alert .metric-val { color: rgba(242, 168, 168, 0.90); }
     .slip-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; font-size: 13.5px; }
     .slip-row + .slip-row { border-top: 1px solid var(--divider); }
     .slip-pct { font-weight: 700; font-variant-numeric: tabular-nums; } .slip-pct.low { color: var(--rose); } .slip-pct.ok { color: var(--green); }
 
     /* Tuned 120fps Liquid Glass Floating Overlays (Apple Spring Physics) */
+    /* Compact Check-in Pill (top/mid-page) -> Fluidly morphs into full Save Bar near the bottom */
+    .chk-mini-wrap {
+      position: fixed; left: 0; right: 0;
+      bottom: calc(var(--dock-h) + 14px + env(safe-area-inset-bottom));
+      display: none; justify-content: center; padding: 0 16px;
+      z-index: 31; pointer-events: none;
+      transform: translate3d(0, 0, 0) scale(1); opacity: 1;
+      transform-origin: center bottom;
+      transition: transform 0.44s var(--ios-spring), opacity 0.26s ease;
+    }
+    body.has-checkin-bar .chk-mini-wrap { display: flex; }
+    body.has-checkin-bar.chk-dock-mini .chk-mini-wrap { transform: translate3d(0, 10px, 0) scale(1); }
+    body.has-checkin-bar.chk-expanded .chk-mini-wrap {
+      opacity: 0; transform: translate3d(0, 6px, 0) scale(0.86); pointer-events: none;
+    }
+    .chk-mini-pill {
+      pointer-events: auto;
+      display: inline-flex; align-items: center; gap: 7px; max-width: 100%;
+      height: 32px; padding: 0 13px; border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(18, 20, 26, 0.78) 100%);
+      -webkit-backdrop-filter: blur(12px) saturate(135%);
+      backdrop-filter: blur(12px) saturate(135%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      color: var(--text-soft); font-family: inherit; font-size: 11.5px; font-weight: 500;
+      font-variant-numeric: tabular-nums; cursor: pointer; white-space: nowrap;
+      transition: transform 0.18s var(--ios-spring), background 0.16s ease;
+    }
+    body.has-checkin-bar.chk-expanded .chk-mini-pill { pointer-events: none; }
+    .chk-mini-pill:active { transform: scale(0.95); background: rgba(255, 255, 255, 0.16); }
+    .chk-mini-pill .cm-sep { opacity: 0.36; }
+    .chk-mini-pill .cm-pen { color: rgba(242, 168, 168, 0.78); }
+    .chk-mini-pill .cm-ok  { color: rgba(52, 211, 153, 0.78); }
+    .chk-mini-pill .cm-chev { opacity: 0.48; font-size: 11px; margin-left: 1px; }
+
     .checkin-bar {
       position: fixed; left: 16px; right: 16px;
       bottom: calc(var(--dock-h) + 18px + env(safe-area-inset-bottom));
       height: var(--chkbar-h);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(18, 20, 25, 0.76) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(18, 20, 25, 0.78) 100%);
       -webkit-backdrop-filter: blur(12px) saturate(130%);
       backdrop-filter: blur(12px) saturate(130%);
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 22px;
       padding: 0 12px 0 18px; display: none; align-items: center; justify-content: space-between;
       box-shadow: 0 8px 22px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.24);
-      z-index: 30; transform: translate3d(0, 0, 0);
-      transition: transform 0.42s var(--ios-spring), opacity 0.28s ease;
+      z-index: 30; transform-origin: center bottom;
+      opacity: 0; pointer-events: none;
+      transform: translate3d(0, 14px, 0) scale(0.84);
+      transition: transform 0.46s var(--ios-spring), opacity 0.28s ease;
     }
     body.has-checkin-bar .checkin-bar { display: flex; }
-    .checkin-bar.mini { transform: translate3d(0, 12px, 0); }
+    body.has-checkin-bar.chk-expanded .checkin-bar {
+      opacity: 1; pointer-events: auto; transform: translate3d(0, 0, 0) scale(1);
+    }
+    body.has-checkin-bar.chk-expanded.chk-dock-mini .checkin-bar {
+      transform: translate3d(0, 10px, 0) scale(1);
+    }
 
     .bubble-wrap {
       position: fixed; left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom));
@@ -1002,8 +1120,11 @@
 <body>
   <div id="shell" style="display:none;">
     <div id="view"><div id="page"></div></div>
+    <div class="chk-mini-wrap" id="chkMiniWrap">
+      <button type="button" class="chk-mini-pill" id="chkMiniPill" aria-label="Expand save bar">0 done</button>
+    </div>
     <div class="checkin-bar" id="checkinBar">
-      <div class="chk-ticker-left" id="chkTickerLeft" role="button" aria-label="View penalty rules"><div class="summary-count" id="selCount">0 done</div><div class="summary-earn" id="selEarn">~₹0 base</div></div>
+      <div class="chk-ticker-left" id="chkTickerLeft" role="button" aria-label="View penalty rules"><div class="summary-earn" id="selEarn">0 done · ~₹0</div><div class="summary-count" id="selCount">Clean day</div></div>
       <button class="btn btn-primary" id="saveBtn">Save</button>
     </div>
     <div class="task-bar-wrap" id="taskBarWrap">
@@ -1315,7 +1436,7 @@
     let checkinByDate = {}, checkinDirty = false, todoTarget = 'today', focusTab = 'focus', remSearch = '', capText = '', capQuickDue = 'auto', swRefreshing = false;
     let wotdOpen = false, lastSyncErr = '';
     let swTab = 'movers', newsArticles = null, newsLoading = false;
-    let reflMode = params.get('rtype') === 'quarterly' ? 'quarterly' : 'monthly', reflPeriodKey = '', reflDraft = null, reflTouched = false;
+    let reflMode = params.get('rtype') === 'quarterly' ? 'quarterly' : 'monthly', reflPeriodKey = '', reflDraft = null, reflTouched = false, reviewCalYm = '';
     let brokerSheetState = { name: '', sort: 'day', query: '', expandedIdx: -1, scroll: 0 };
     let searchState = { query: '', expandedIdx: -1, scroll: 0 };
     let renderedSheetItems = [], rowToken = 0, inspectSeq = 0;
@@ -1365,11 +1486,39 @@
       tick();
     }
 
+    let chkExpanded = false, chkManualOpen = false, chkMaxY = 0;
+    function setCheckinExpanded(on) {
+      if (chkExpanded === on) return;
+      chkExpanded = on;
+      document.body.classList.toggle('chk-expanded', on);
+    }
+    // Measures scrollable extent once on render/resize/mutation so scroll frames read ONLY window.scrollY (zero reflow).
+    function measureCheckinScroll() {
+      chkMaxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    }
+    function syncCheckinBarExpand(forceMeasure) {
+      if (activeTab !== 'checkin') {
+        chkManualOpen = false;
+        setCheckinExpanded(false);
+        return;
+      }
+      if (forceMeasure) measureCheckinScroll();
+      const distBottom = Math.max(0, chkMaxY - window.scrollY);
+      if (chkMaxY <= 36 || distBottom <= 110) {
+        setCheckinExpanded(true);
+      } else if (chkManualOpen) {
+        if (distBottom > 190 && !forceMeasure) { chkManualOpen = false; setCheckinExpanded(false); }
+        else setCheckinExpanded(true);
+      } else if (distBottom >= 170 || forceMeasure) {
+        setCheckinExpanded(false);
+      }
+    }
+
     function setDockMini(mini) {
       if (dockMini === mini) return;
       dockMini = mini;
       NAV.classList.toggle('mini', mini);
-      $('checkinBar').classList.toggle('mini', mini);
+      document.body.classList.toggle('chk-dock-mini', mini);
       const tbw = $('taskBarWrap'); if (tbw) tbw.classList.toggle('mini', mini);
     }
 
@@ -1658,7 +1807,7 @@
         if (!l || l.scrollHeight <= l.clientHeight + 1) e.preventDefault();
       }, { passive: false });
       // Keep the drag maths right if the viewport changes while a sheet is up (keyboard, rotation)…
-      window.addEventListener('resize', () => { if (sheet.live && sheet.state !== 'closed') sheet.h = PANEL.offsetHeight || sheet.h; });
+      window.addEventListener('resize', () => { if (sheet.live && sheet.state !== 'closed') sheet.h = PANEL.offsetHeight || sheet.h; if (activeTab === 'checkin') syncCheckinBarExpand(true); });
       // …and on iOS, where the keyboard covers the page instead of resizing it, let the list scroll clear of it.
       if (window.visualViewport) {
         const vv = window.visualViewport;
@@ -1856,6 +2005,7 @@
         requestAnimationFrame(() => {
           queued = false;
           const y = window.scrollY;
+          if (activeTab === 'checkin') syncCheckinBarExpand(false);
           if (y < 24) { setDockMini(false); dockAnchorY = y; return; }
           const delta = y - dockAnchorY;
           if (!dockMini && y > 56 && delta > 24) { setDockMini(true); dockAnchorY = y; }
@@ -2053,6 +2203,11 @@
       }));
       $('saveBtn').addEventListener('click', submitCheckinForm);
       $('chkTickerLeft').addEventListener('click', () => { if (checkinData) { feedback('pop'); openCheckinRulesSheet(); } });
+      $('chkMiniPill').addEventListener('click', () => {
+        feedback('pop');
+        chkManualOpen = true;
+        setCheckinExpanded(true);
+      });
       setupTasksInput();
       setupSheet();
       setupGestures();
@@ -2128,6 +2283,8 @@
       const y = changed ? (tabScroll[tab] || 0) : 0;
       window.scrollTo(0, y);
       dockAnchorY = y;
+      chkManualOpen = false;
+      requestAnimationFrame(() => syncCheckinBarExpand(true));
       enterAnim(PAGE, dir || 0, 300);
     }
 
@@ -4247,6 +4404,8 @@
       feedback('pop');
       openSheet({ title: id ? 'Details' : 'New Reminder', mode: 'reminder', size: 'large', stickyHtml: rsHeadHtml(), customHtml: rsBodyHtml() });
       rsPaint();
+      const nt = LIST.querySelector('textarea[data-rsf="notes"]');
+      if (nt && nt.value) { nt.style.height = 'auto'; nt.style.height = Math.min(168, nt.scrollHeight) + 'px'; }
     }
 
     function rsReveal(slotId) {
@@ -4498,7 +4657,7 @@
           shortName: h.name,
           waivable: false,
           pairKey: '',
-          reason: isWedSun ? ('₹50 penalty if not ticked today (' + d + ')') : '₹2,000 penalty if not ticked today'
+          reason: isWedSun ? ('₹50 if missed today (' + d + ')') : '₹2,000 if missed today'
         };
       }
       return { amount: 0, shortName: h.name, waivable: true, pairKey: '', reason: '' };
@@ -4539,7 +4698,10 @@
     }
 
     function habitSubHtml(h, penRisk) {
-      if (penRisk && penRisk.amount > 0) return `<div class="habit-sub pen">⚠️ ${esc(penRisk.reason)}</div>`;
+      if (penRisk && penRisk.amount > 0) {
+        const calm = String(penRisk.reason || '').replace(/\s*penalty\s+if\s+not\s+ticked\s*/i, ' if missed ');
+        return `<div class="habit-sub pen">${esc(calm)}</div>`;
+      }
       if (h.badge) return `<div class="habit-sub${h.badge === 'due today' || h.badge === 'due by Sunday' ? ' due' : ''}">${esc(h.badge)}</div>`;
       return '';
     }
@@ -4551,12 +4713,12 @@
       const habits = st.habits || [];
 
       const liveCard = live.total > 0
-        ? `<div class="box-card" style="border-color:rgba(248,113,113,0.34);background:linear-gradient(160deg,rgba(248,113,113,0.12),rgba(255,255,255,0.02));">
-             <div class="brief-kicker" style="margin:0;color:var(--rose);"><span>If Saved Right Now (${esc(st.prettyDate || '')})</span><span>₹${fmtInt(live.total)} due</span></div>
-             ${live.items.map(x => `<div class="rule-desc pen">• <b>${esc(x.name)}</b>: ₹${fmtInt(x.amount)} — ${esc(x.reason)}</div>`).join('')}
+        ? `<div class="box-card" style="border-color:rgba(242,168,168,0.22);background:linear-gradient(160deg,rgba(242,168,168,0.075),rgba(255,255,255,0.015));">
+             <div class="brief-kicker" style="margin:0;color:rgba(242,168,168,0.82);"><span>If Saved Now · ${esc(st.prettyDate || '')}</span><span>₹${fmtInt(live.total)}</span></div>
+             ${live.items.map(x => `<div class="rule-desc pen">• ${esc(x.name)} — ${esc(x.reason)}</div>`).join('')}
            </div>`
-        : `<div class="box-card" style="border-color:rgba(52,211,153,0.30);background:linear-gradient(160deg,rgba(52,211,153,0.10),rgba(255,255,255,0.02));">
-             <div class="brief-kicker" style="margin:0;color:var(--green);"><span>If Saved Right Now (${esc(st.prettyDate || '')})</span><span>✓ ₹0 penalty</span></div>
+        : `<div class="box-card" style="border-color:rgba(52,211,153,0.24);background:linear-gradient(160deg,rgba(52,211,153,0.075),rgba(255,255,255,0.015));">
+             <div class="brief-kicker" style="margin:0;color:rgba(52,211,153,0.85);"><span>If Saved Now · ${esc(st.prettyDate || '')}</span><span>✓ ₹0 penalty</span></div>
              <div class="rule-desc">All penalty triggers are covered for this day.</div>
            </div>`;
 
@@ -4603,6 +4765,114 @@
       openSheet({ title: '2027 Ground Rules & Penalties', mode: 'rules', size: 'large', customHtml: html });
     }
 
+    function getCheckinPenaltyInfo(state) {
+      const pi = (state && state.penaltyInfo) || {};
+      const st = statusData || {};
+      const accrued = Number(pi.accrued) || 0;
+      const paidOnDate = Number(pi.paidOnDate) || 0;
+      const unpaidTotal = pi.unpaidTotal !== undefined ? Number(pi.unpaidTotal) : (Number(st.unpaid) || 0);
+      const prepaidBalance = pi.prepaidBalance !== undefined ? Number(pi.prepaidBalance) : (Number(st.prepaidBalance) || 0);
+      const dayUnpaid = pi.dayUnpaid !== undefined
+        ? Number(pi.dayUnpaid)
+        : (accrued > 0 ? Math.max(0, Math.min(unpaidTotal, accrued - paidOnDate)) : 0);
+      const dayCoveredByPrepaid = Boolean(pi.dayCoveredByPrepaid || (accrued > 0 && dayUnpaid === 0 && paidOnDate < accrued));
+      return { accrued, breakdown: pi.breakdown || '', paidOnDate, dayUnpaid, dayCoveredByPrepaid, unpaidTotal, prepaidBalance };
+    }
+
+    function applyWalletPatch(res, dateStr) {
+      if (!res) return;
+      statusData = statusData || { spendable: 0, earned: 0, unpaid: 0, penaltyStatus: 'ALL CLEAR' };
+      if (res.unpaidTotal !== undefined) statusData.unpaid = Number(res.unpaidTotal) || 0;
+      if (res.penaltiesAccrued !== undefined) statusData.penaltiesAccrued = Number(res.penaltiesAccrued) || 0;
+      if (res.penaltiesSettled !== undefined) statusData.penaltiesSettled = Number(res.penaltiesSettled) || 0;
+      if (res.prepaidBalance !== undefined) statusData.prepaidBalance = Number(res.prepaidBalance) || 0;
+      if (res.prepaidDeposited !== undefined) statusData.prepaidDeposited = Number(res.prepaidDeposited) || 0;
+      statusData.penaltyStatus = statusData.unpaid > 0 ? 'SETTLE TODAY' : (statusData.prepaidBalance > 0 ? 'PRE-PAID' : 'ALL CLEAR');
+
+      Object.keys(checkinByDate).forEach(k => {
+        const c = checkinByDate[k];
+        if (!c) return;
+        c.penaltyInfo = c.penaltyInfo || { accrued: 0, breakdown: '', paidOnDate: 0 };
+        c.penaltyInfo.unpaidTotal = statusData.unpaid;
+        c.penaltyInfo.prepaidBalance = statusData.prepaidBalance;
+        if (dateStr && k === dateStr && res.paidOnDate !== undefined) c.penaltyInfo.paidOnDate = Number(res.paidOnDate) || 0;
+        const acc = Number(c.penaltyInfo.accrued) || 0;
+        const pod = Number(c.penaltyInfo.paidOnDate) || 0;
+        c.penaltyInfo.dayUnpaid = acc > 0 ? Math.max(0, Math.min(statusData.unpaid, acc - pod)) : 0;
+        c.penaltyInfo.dayCoveredByPrepaid = acc > 0 && c.penaltyInfo.dayUnpaid === 0 && pod < acc;
+      });
+      saveCache();
+    }
+
+    function paintCheckinPenaltyStrip() {
+      const slot = $('chkPenSlot');
+      if (!slot || !checkinData) return;
+      const p = getCheckinPenaltyInfo(checkinData);
+      const hAcc = $('hAccrued');
+      if (hAcc) hAcc.textContent = '₹' + fmtInt(p.accrued);
+
+      if (p.accrued <= 0 && p.unpaidTotal <= 0) {
+        slot.style.display = 'none';
+        slot.innerHTML = '';
+        return;
+      }
+      slot.style.display = '';
+      if (p.accrued > 0 && p.dayUnpaid > 0) {
+        const sub = [p.breakdown, p.paidOnDate > 0 ? ('₹' + fmtInt(p.paidOnDate) + ' paid') : ''].filter(Boolean).join(' · ') || 'Accrued for this day';
+        slot.innerHTML = `
+          <div class="pen-strip due">
+            <div class="pen-strip-l">
+              <div class="pen-strip-t">Accrued today · ₹${fmtInt(p.accrued)}</div>
+              <div class="pen-strip-s">${esc(sub)}</div>
+            </div>
+            <button type="button" class="pen-pay-btn" id="chkMarkPaidBtn">Mark ₹${fmtInt(p.dayUnpaid)} Paid</button>
+          </div>`;
+        $('chkMarkPaidBtn').onclick = () => settleFromCheckin(p.dayUnpaid, 'day');
+      } else if (p.accrued > 0) {
+        const tag = p.dayCoveredByPrepaid ? '✓ Pre-paid' : '✓ Paid';
+        const sub = p.dayCoveredByPrepaid
+          ? ('Covered by pre-paid buffer · ₹' + fmtInt(p.prepaidBalance) + ' left')
+          : (p.breakdown || 'Settled for this day');
+        slot.innerHTML = `
+          <div class="pen-strip ok">
+            <div class="pen-strip-l">
+              <div class="pen-strip-t">Accrued today · ₹${fmtInt(p.accrued)}</div>
+              <div class="pen-strip-s">${esc(sub)}</div>
+            </div>
+            <span class="pen-paid-tag">${tag}</span>
+          </div>`;
+      } else {
+        slot.innerHTML = `
+          <div class="pen-strip due">
+            <div class="pen-strip-l">
+              <div class="pen-strip-t">Unpaid balance · ₹${fmtInt(p.unpaidTotal)}</div>
+              <div class="pen-strip-s">Carried from an earlier day · settle to return to ₹0</div>
+            </div>
+            <button type="button" class="pen-pay-btn" id="chkMarkPaidBtn">Mark Paid</button>
+          </div>`;
+        $('chkMarkPaidBtn').onclick = () => settleFromCheckin(p.unpaidTotal, 'all');
+      }
+    }
+
+    async function settleFromCheckin(amount, kind) {
+      const btn = $('chkMarkPaidBtn');
+      if (!amount || amount <= 0 || (btn && btn.disabled)) return;
+      if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
+      feedback('tick');
+      const dStr = checkinData.dateStr;
+      const res = await callApi({ appAction: 'settle', initData: tg.initData, date: dStr, amount, kind });
+      if (res && res.ok) {
+        applyWalletPatch(res, dStr);
+        feedback('complete');
+        showToast('Marked ₹' + fmtInt(amount) + ' paid');
+        paintCheckinPenaltyStrip();
+        requestAnimationFrame(() => syncCheckinBarExpand(true));
+      } else {
+        if (btn) { btn.disabled = false; btn.textContent = 'Mark Paid'; }
+        showToast((res && res.error) || 'Could not settle — try again');
+      }
+    }
+
     function renderCheckin() {
       const state = checkinData, dp = state.dateStr.split('-'), ddmmyyyy = dp.length===3?`${dp[2]}/${dp[1]}/${dp[0]}`:state.dateStr;
       const groups = [], seen = {};
@@ -4610,10 +4880,7 @@
       const livePen = computeLivePenalties(state);
 
       let html = `<header><div class="head-left"><h1>${esc(state.prettyDate)}</h1>${syncHtml()}</div><div class="head-actions"><button type="button" class="rules-pill" id="rulesBtn" aria-label="Ground Rules">ⓘ Rules</button><label class="date-picker-wrap"><span>${esc(ddmmyyyy)}</span><span>📅</span><input type="date" id="dp" min="2027-01-01" max="2027-12-31" value="${esc(state.dateStr)}" /></label></div></header>`;
-      if (state.histogram && state.histogram.bars) {
-        const h = state.histogram, doneNow = state.habits.filter(x=>x.done).length, maxV = Math.max(h.max,1);
-        html += `<div class="section"><div class="hist-card"><div class="brief-kicker"><span>Habits — Last 7 Days</span><span>${h.deltaPct!==null?(h.deltaPct>=0?'▲ +':'▼ ')+h.deltaPct+'% vs prev 7d':''}</span></div><div class="hist-bars">${h.bars.map(b=>{const v=b.isCurrent?doneNow:b.count,pct=Math.max(6,Math.round(v/maxV*100));return `<div class="hist-col ${b.isCurrent?'active':''}" data-jump="${esc(b.date)}"><div class="hist-num" ${b.isCurrent?'id="hNum"':''}>${v}</div><div class="hist-bar-track"><div class="hist-bar" ${b.isCurrent?'id="hBar"':''} style="height:${pct}%"></div></div><div class="hist-lbl">${esc(b.label)}</div></div>`;}).join('')}</div><div class="hist-meta"><span>This day: <b id="hRatio">${doneNow}/${maxV}</b></span><span>Perfect days: <b>${h.perfectDays}</b></span></div></div></div>`;
-      }
+      html += `<div class="section" id="chkPenSlot"></div>`;
       groups.forEach(g => {
         html += `<div class="section"><div class="section-title">${esc(g.label)}</div><div class="card">`;
         g.items.forEach(h => {
@@ -4628,9 +4895,10 @@
 
       $('rulesBtn').onclick = () => { feedback('pop'); openCheckinRulesSheet(); };
       $('dp').onchange = e => loadCheckinDate(e.target.value);
-      PAGE.querySelectorAll('.hist-col[data-jump]').forEach(c => c.onclick = () => loadCheckinDate(c.dataset.jump));
       $('noteIn').oninput = e => { state.note = e.target.value; checkinDirty = true; };
+      paintCheckinPenaltyStrip();
       updateFooter();
+      requestAnimationFrame(() => syncCheckinBarExpand(true));
     }
 
     function paintHabitPenaltySubs(livePen) {
@@ -4657,6 +4925,7 @@
       if (cnt) cnt.textContent = (it.hist7 || []).reduce((a, v, idx) => a + ((idx === 6 ? it.done : v) ? 1 : 0), 0) + '/7d';
       feedback(it.done ? 'done' : 'unpop');
       updateFooter();
+      measureCheckinScroll();
     }
 
     async function loadCheckinDate(date) {
@@ -4678,22 +4947,44 @@
       if (activeTab === 'checkin') { renderCheckin(); enterAnim(PAGE, date > from ? 1 : -1, 280); }
     }
 
+    async function jumpToCheckinDate(date) {
+      if (!date) return;
+      feedback('tick');
+      if (checkinData && date === checkinData.dateStr) {
+        if (activeTab !== 'checkin') switchTab('checkin', -1);
+        return;
+      }
+      if (!checkinByDate[date]) {
+        showToast('Loading ' + shortDueLabel(date) + '…');
+        const res = await callApi({ appAction: 'init', initData: tg.initData, date, isTest: false });
+        if (!res || !res.ok) { showToast((res && res.error) || 'Could not load that day'); return; }
+        checkinByDate[date] = res;
+      }
+      checkinData = checkinByDate[date];
+      checkinDirty = false;
+      if (activeTab !== 'checkin') switchTab('checkin', -1);
+      else { renderCheckin(); enterAnim(PAGE, 0, 260); }
+    }
+
     function updateFooter() {
       let c=0, e=0; const tot=Math.max(checkinData.habits.length,1);
       checkinData.habits.forEach(h=>{if(h.done){c++;e+=h.base;}});
       const livePen = computeLivePenalties(checkinData);
       paintHabitPenaltySubs(livePen);
 
-      const cntEl = $('selCount'), earnEl = $('selEarn');
+      const cntEl = $('selCount'), earnEl = $('selEarn'), miniEl = $('chkMiniPill');
+      earnEl.textContent = `${c}/${checkinData.habits.length} done · ~₹${e}`;
       if (livePen.total > 0) {
         const names = livePen.items.map(x => x.name).slice(0, 2).join(', ') + (livePen.items.length > 2 ? ' +' + (livePen.items.length - 2) : '');
-        cntEl.textContent = `${c}/${checkinData.habits.length} done · ~₹${e} base`;
-        earnEl.textContent = `⚠️ ₹${fmtInt(livePen.total)} penalty · ${names}`;
-        earnEl.classList.add('pen-risk');
+        cntEl.textContent = `₹${fmtInt(livePen.total)} if missed · ${names}`;
+        cntEl.classList.add('pen-risk');
+        cntEl.classList.remove('ok-pen');
+        if (miniEl) miniEl.innerHTML = `<span>${c}/${checkinData.habits.length}</span><span class="cm-sep">·</span><span class="cm-pen">₹${fmtInt(livePen.total)} if missed</span><span class="cm-chev">⌃</span>`;
       } else {
-        cntEl.innerHTML = `${c}/${checkinData.habits.length} done · <span class="ok-pen">✓ ₹0 penalty</span>`;
-        earnEl.textContent = `~₹${e} base`;
-        earnEl.classList.remove('pen-risk');
+        cntEl.textContent = 'Clean day · ₹0 penalty';
+        cntEl.classList.remove('pen-risk');
+        cntEl.classList.add('ok-pen');
+        if (miniEl) miniEl.innerHTML = `<span>${c}/${checkinData.habits.length}</span><span class="cm-sep">·</span><span class="cm-ok">✓ ₹0</span><span class="cm-chev">⌃</span>`;
       }
       if ($('hNum')) $('hNum').textContent=c;
       if ($('hBar')) $('hBar').style.height=Math.max(6,Math.round(c/tot*100))+'%';
@@ -4704,16 +4995,91 @@
       const btn = $('saveBtn');
       if (btn.disabled) return;
       btn.disabled = true; btn.textContent = 'Saving…';
-      const res = await callApi({ appAction: 'submit', initData: tg.initData, date: checkinData.dateStr, shieldOn: Boolean(checkinData.shieldOn), doneCols: checkinData.habits.filter(h => h.done).map(h => h.col), note: checkinData.note || '' });
+      const dStr = checkinData.dateStr;
+      const res = await callApi({ appAction: 'submit', initData: tg.initData, date: dStr, shieldOn: Boolean(checkinData.shieldOn), doneCols: checkinData.habits.filter(h => h.done).map(h => h.col), note: checkinData.note || '' });
       btn.disabled = false; btn.textContent = 'Save';
       if (res && res.ok) {
-        checkinDirty = false; saveCache(); feedback('chime');
-        const penTxt = res.penalty > 0 ? (' · ₹' + fmtInt(res.penalty) + ' penalty') : ' · Clean day';
+        checkinDirty = false;
+        checkinData.penaltyInfo = {
+          accrued: Number(res.penalty) || 0,
+          breakdown: res.breakdown || '',
+          paidOnDate: Number(res.paidOnDate) || 0,
+          dayUnpaid: Number(res.dayUnpaid) || 0,
+          dayCoveredByPrepaid: Boolean(res.dayCoveredByPrepaid),
+          unpaidTotal: Number(res.unpaidTotal) || 0,
+          prepaidBalance: Number(res.prepaidBalance) || 0
+        };
+        const doneCnt = checkinData.habits.filter(h => h.done).length;
+        const maxCnt = Math.max(checkinData.habits.length, 1);
+        if (reviewData) {
+          reviewData.checkinDays = reviewData.checkinDays || {};
+          reviewData.checkinDays[dStr] = [doneCnt, maxCnt];
+          if (reviewData.hist7 && Array.isArray(reviewData.hist7.bars)) {
+            const b = reviewData.hist7.bars.find(x => x.date === dStr);
+            if (b) {
+              b.count = doneCnt;
+              reviewData.hist7.perfectDays = reviewData.hist7.bars.filter(x => x.date && x.count >= Math.max(reviewData.hist7.max || maxCnt, 1)).length;
+            }
+          }
+        }
+        applyWalletPatch(res, dStr);
+        paintCheckinPenaltyStrip();
+        requestAnimationFrame(() => syncCheckinBarExpand(true));
+        feedback('chime');
+        const penTxt = res.penalty > 0
+          ? (res.dayCoveredByPrepaid ? ' · Covered by pre-paid' : (' · ₹' + fmtInt(res.penalty) + ' accrued'))
+          : ' · Clean day';
         showToast('Saved · ₹' + res.earnings + penTxt);
       } else showToast((res && res.error) || 'Could not save — try again');
     }
 
     // ==================== 4. REVIEW ====================
+
+    function clamp2027Ym(ym) {
+      if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return '2027-01';
+      if (ym < '2027-01') return '2027-01';
+      if (ym > '2027-12') return '2027-12';
+      return ym;
+    }
+
+    function reviewCalendarGridHtml(ym, todayStr, checkinDays) {
+      const y = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7)) - 1;
+      const lead = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+      const map = checkinDays || {};
+      let loggedInMonth = 0, elapsedInMonth = 0, cells = '';
+
+      for (let i = 0; i < lead; i++) cells += '<span></span>';
+      for (let d = 1; d <= days; d++) {
+        const ds = ym + '-' + String(d).padStart(2, '0');
+        const entry = map[ds];
+        const isDone = Boolean(entry);
+        const isPerfect = Boolean(entry && entry[1] > 0 && entry[0] >= entry[1]);
+        const isToday = ds === todayStr;
+        const isPast = ds < todayStr;
+        const isFuture = ds > todayStr;
+        if (isDone) loggedInMonth++;
+        if (!isFuture) elapsedInMonth++;
+
+        const cls = ['rv-day'];
+        if (isDone) cls.push('done');
+        if (isPerfect) cls.push('perfect');
+        if (isToday) cls.push('today');
+        else if (isPast && !isDone) cls.push('passed');
+        else if (isFuture) cls.push('future');
+
+        const mark = isDone ? '✓' : (isPast ? '·' : '');
+        cells += `<button type="button" class="${cls.join(' ')}" data-rvdate="${ds}" aria-label="${ds}${isDone ? ' checked in' : ''}"><span class="d-n">${d}</span><span class="d-m">${mark}</span></button>`;
+      }
+
+      const statHtml = elapsedInMonth > 0
+        ? `<b>${loggedInMonth}</b>/${elapsedInMonth} checked in`
+        : `${days} days ahead`;
+      return {
+        monthLabel: MONTHS[m] + ' ' + y,
+        statHtml,
+        gridHtml: `<div class="rv-cal-dow">${['S','M','T','W','T','F','S'].map(x => `<span>${x}</span>`).join('')}</div><div class="rv-cal-grid">${cells}</div>`
+      };
+    }
 
     function renderReview() {
       const s = statusData || {spendable:0,earned:0,unpaid:0,penaltyStatus:'ALL CLEAR'};
@@ -4723,6 +5089,39 @@
       const fOpt = FONT_PRESETS.find(f=>f.id===currentFontId) || FONT_PRESETS[0];
       if (!reflDraft) loadReflDraft(reflPeriodKey);
 
+      const todayStr = (todayData && todayData.todayStr) || rv.todayStr || todayIST();
+      const ref2027 = todayStr < '2027-01-01' ? '2027-01-01' : (todayStr > '2027-12-31' ? '2027-12-31' : todayStr);
+      if (!reviewCalYm) reviewCalYm = clamp2027Ym(ref2027.slice(0, 7));
+
+      // Passing days of 2027
+      const tp = ref2027.split('-');
+      const dayOfYear = todayStr < '2027-01-01'
+        ? 0
+        : (todayStr > '2027-12-31' ? 365 : (Math.floor((Date.UTC(Number(tp[0]), Number(tp[1]) - 1, Number(tp[2])) - Date.UTC(2027, 0, 1)) / 86400000) + 1));
+      const daysLeft = Math.max(0, 365 - dayOfYear);
+      const yrPct = ((dayOfYear / 365) * 100).toFixed(1);
+      const cal = reviewCalendarGridHtml(reviewCalYm, todayStr, rv.checkinDays);
+
+      // 7-day histogram (moved from Check-in)
+      const h7 = rv.hist7 || (checkinData && checkinData.histogram) || null;
+      const histHtml = (h7 && h7.bars && h7.bars.length) ? (() => {
+        const maxV = Math.max(h7.max || 1, 1);
+        const curBar = h7.bars.find(b => b.isCurrent) || h7.bars[h7.bars.length - 1];
+        const curVal = curBar ? curBar.count : 0;
+        return `
+          <div class="section">
+            <div class="hist-card">
+              <div class="brief-kicker"><span>Habits — Last 7 Days</span><span>${h7.deltaPct!==null && h7.deltaPct!==undefined ? (h7.deltaPct>=0?'▲ +':'▼ ')+h7.deltaPct+'% vs prev 7d' : ''}</span></div>
+              <div class="hist-bars">${h7.bars.map(b => {
+                const v = b.count || 0, pct = Math.max(6, Math.round((v / maxV) * 100));
+                return `<div class="hist-col ${b.isCurrent?'active':''}" data-rvjump="${esc(b.date)}"><div class="hist-num">${v}</div><div class="hist-bar-track"><div class="hist-bar" style="height:${pct}%"></div></div><div class="hist-lbl">${esc(b.label)}</div></div>`;
+              }).join('')}</div>
+              <div class="hist-meta"><span>Today: <b>${curVal}/${maxV}</b></span><span>Perfect days: <b>${h7.perfectDays || 0}</b></span></div>
+            </div>
+          </div>
+        `;
+      })() : '';
+
       const pts = rv.months.map((m,i)=>{
         const x = rv.months.length>1 ? (i/(rv.months.length-1))*280+14 : 154;
         const y = 84 - (m.efficiencyPct/100)*68;
@@ -4730,7 +5129,70 @@
       }).join(' ');
 
       let html = `<header><div class="head-left"><h1>Performance Review</h1>${syncHtml()}</div><span class="tag-pill">${esc(rv.currentMonthLabel)} · ${rv.currentEfficiencyPct}%</span></header>`;
-      html += `<div class="receipt-grid"><div class="metric clean"><div class="metric-label">Efficiency</div><div class="metric-val">${rv.currentEfficiencyPct}%</div></div><div class="metric"><div class="metric-label">Perfect Days</div><div class="metric-val">${rv.currentPerfectDays}</div></div><div class="metric"><div class="metric-label">Wallet</div><div class="metric-val">₹${s.spendable}</div></div><div class="metric ${s.unpaid>0?'alert':'clean'}"><div class="metric-label">Unpaid Penalty</div><div class="metric-val">₹${s.unpaid}</div></div></div>`;
+
+      // 1. Check-in Calendar + Passing Days (top of Review)
+      html += `
+        <div class="section">
+          <div class="box-card">
+            <div class="brief-kicker" style="margin:0;"><span>2027 Check-in Calendar</span><span>${yrPct}% of year</span></div>
+            <div>
+              <div class="rv-pass-meta">
+                <span>Day <b>${dayOfYear}</b> of 365</span>
+                <span><b>${daysLeft}</b> ${daysLeft === 1 ? 'day' : 'days'} left</span>
+              </div>
+              <div class="rv-pass-track"><div class="rv-pass-fill" style="width:${Math.min(100, Math.max(dayOfYear > 0 ? 1.2 : 0, (dayOfYear / 365) * 100)).toFixed(2)}%;"></div></div>
+            </div>
+            <div class="rv-cal-bar">
+              <div class="rv-cal-nav-wrap">
+                <button type="button" class="rv-cal-nav" id="rvCalPrev" ${reviewCalYm <= '2027-01' ? 'disabled' : ''} aria-label="Previous month">‹</button>
+                <span class="rv-cal-month" id="rvCalMonth">${esc(cal.monthLabel)}</span>
+                <button type="button" class="rv-cal-nav" id="rvCalNext" ${reviewCalYm >= '2027-12' ? 'disabled' : ''} aria-label="Next month">›</button>
+              </div>
+              <span class="rv-cal-stat" id="rvCalStat">${cal.statHtml}</span>
+            </div>
+            <div id="rvCalWrap">${cal.gridHtml}</div>
+            <div class="rv-cal-foot">
+              <span class="rv-cal-leg">
+                <span class="rv-leg-i"><span style="color:var(--green);font-weight:800;">✓</span> Checked in</span>
+                <span class="rv-leg-i"><span class="rv-dot-today"></span> Today</span>
+                <span class="rv-leg-i"><span class="rv-dot-pass"></span> Passed</span>
+              </span>
+              <span>Tap a day to open</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // 2. Habits — Last 7 Days (moved from Check-in)
+      html += histHtml;
+
+      // 3. Summary Metrics + Pre-Paid Penalty Buffer
+      const preBal = Number(s.prepaidBalance) || 0, penAcc = Number(s.penaltiesAccrued) || 0, penSet = Number(s.penaltiesSettled) || 0;
+      const bufBadge = s.unpaid > 0
+        ? `<span style="color:rgba(242,168,168,0.85);">₹${fmtInt(s.unpaid)} unpaid</span>`
+        : (preBal > 0 ? `<span style="color:rgba(52,211,153,0.88);">✓ ₹${fmtInt(preBal)} credit</span>` : `<span>₹0 balance</span>`);
+
+      html += `<div class="receipt-grid"><div class="metric clean"><div class="metric-label">Efficiency</div><div class="metric-val">${rv.currentEfficiencyPct}%</div></div><div class="metric"><div class="metric-label">Perfect Days</div><div class="metric-val">${rv.currentPerfectDays}</div></div><div class="metric"><div class="metric-label">Wallet</div><div class="metric-val">₹${fmtInt(s.spendable)}</div></div><div class="metric ${s.unpaid>0?'alert':'clean'}"><div class="metric-label">Unpaid Penalty</div><div class="metric-val">₹${fmtInt(s.unpaid)}</div></div></div>`;
+      html += `
+        <div class="section">
+          <div class="section-head"><div class="section-title">Pre-Paid Penalty Buffer</div>${s.unpaid > 0 ? `<button type="button" class="mini-link" id="revSettleBtn" style="color:rgba(242,168,168,0.88);">Settle ₹${fmtInt(s.unpaid)} →</button>` : ''}</div>
+          <div class="box-card">
+            <div class="brief-kicker" style="margin:0;"><span>Advance Coverage</span>${bufBadge}</div>
+            <div class="buf-stats">
+              <div class="bh-cell"><div class="bh-c-lbl">Pre-Paid</div><div class="bh-c-val ${preBal>0?'txt-up':''}">₹${fmtInt(preBal)}</div></div>
+              <div class="bh-cell"><div class="bh-c-lbl">Accrued</div><div class="bh-c-val">₹${fmtInt(penAcc)}</div></div>
+              <div class="bh-cell"><div class="bh-c-lbl">Total Paid</div><div class="bh-c-val">₹${fmtInt(penSet)}</div></div>
+            </div>
+            <div class="buf-chips">
+              ${[50, 100, 500, 1000].map(v => `<button type="button" class="buf-chip" data-preamt="${v}">+₹${fmtInt(v)}</button>`).join('')}
+            </div>
+            <div class="buf-row">
+              <input id="prePayIn" class="text-input" type="number" inputmode="numeric" min="1" placeholder="Amount paid in advance (₹)" />
+              <button type="button" class="btn btn-primary" id="prePayBtn">Add</button>
+            </div>
+          </div>
+        </div>
+      `;
       html += `<div class="section"><div class="section-title">Monthly Efficiency Trend</div><div class="box-card"><svg viewBox="0 0 308 98" style="width:100%;height:auto;"><line x1="14" y1="84" x2="294" y2="84" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>${pts?`<polyline fill="none" stroke="#6EB4FF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>`:''}</svg></div></div>`;
 
       html += `<div class="section"><div class="section-title">30-Day Habit Consistency (Watchlist)</div><div class="card">`;
@@ -4740,8 +5202,38 @@
 
       html += `<div class="section"><div class="section-head"><div class="section-title">Month &amp; Quarter Reflections</div><div class="day-toggle"><button id="rmM" class="${reflMode==='monthly'?'active':''}">Monthly</button><button id="rmQ" class="${reflMode==='quarterly'?'active':''}">Quarterly</button></div></div><div class="box-card"><button type="button" class="picker-btn" id="rpBtn"><span>${esc(pOpt.label)}</span>${CHEV_SVG}</button><div class="rating-row">${[1,2,3,4,5].map(n=>`<button class="rate-btn rf-r ${reflDraft.rating===n?'active':''}" data-r="${n}">${n}</button>`).join('')}</div><input id="rfW" class="text-input" placeholder="Biggest win…" value="${esc(reflDraft.win)}" /><input id="rfL" class="text-input" placeholder="What didn't work / lesson…" value="${esc(reflDraft.lesson)}" /><input id="rfF" class="text-input" placeholder="Next focus…" value="${esc(reflDraft.focus)}" /><textarea id="rfB" class="textarea-input" placeholder="Open reflection…">${esc(reflDraft.body)}</textarea><button class="btn btn-primary btn-full" id="rfSave">Save Reflection</button></div></div>`;
       const hOpt = HAPTIC_OPTIONS.find(h => h.value === hapticMode) || HAPTIC_OPTIONS[0];
-      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Crisp mechanical clicks &amp; completion snaps</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div><button type="button" class="picker-btn" id="hapticBtn"><span>Vibration · ${esc(hOpt.label)}</span>${CHEV_SVG}</button></div><div class="version-foot">2027 OS · Liquid Glass · v20.3</div></div>`;
+      html += `<div class="section"><div class="section-title">Appearance &amp; Feedback</div><div class="box-card"><button type="button" class="picker-btn" id="fontBtn"><span>Font · ${esc(fOpt.label)}</span>${CHEV_SVG}</button><div class="toggle-row" id="soundToggle"><div><div style="font-size:14px;font-weight:500;">Tactile UI Sounds</div><div class="habit-sub">Crisp mechanical clicks &amp; completion snaps</div></div><div class="toggle-pill ${soundOn?'on':''}"></div></div><button type="button" class="picker-btn" id="hapticBtn"><span>Vibration · ${esc(hOpt.label)}</span>${CHEV_SVG}</button></div><div class="version-foot">2027 OS · Liquid Glass · v20.6</div></div>`;
       PAGE.innerHTML = html;
+
+      // Wire Check-in Calendar navigation & day taps (updates only the calendar grid in place — zero page rebuild)
+      const wireCalDays = () => {
+        const wrap = $('rvCalWrap');
+        if (!wrap) return;
+        wrap.querySelectorAll('[data-rvdate]').forEach(btn => btn.onclick = () => jumpToCheckinDate(btn.dataset.rvdate));
+      };
+      const stepCalMonth = delta => {
+        const y = Number(reviewCalYm.slice(0, 4)), m = Number(reviewCalYm.slice(5, 7)) - 1 + delta;
+        const d = new Date(y, m, 1);
+        const nextYm = clamp2027Ym(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'));
+        if (nextYm === reviewCalYm) return;
+        reviewCalYm = nextYm;
+        feedback('tick');
+        const c2 = reviewCalendarGridHtml(reviewCalYm, todayStr, rv.checkinDays);
+        $('rvCalMonth').textContent = c2.monthLabel;
+        $('rvCalStat').innerHTML = c2.statHtml;
+        $('rvCalPrev').disabled = reviewCalYm <= '2027-01';
+        $('rvCalNext').disabled = reviewCalYm >= '2027-12';
+        const wrap = $('rvCalWrap');
+        wrap.innerHTML = c2.gridHtml;
+        enterAnim(wrap, delta, 220);
+        wireCalDays();
+      };
+      $('rvCalPrev').onclick = () => stepCalMonth(-1);
+      $('rvCalNext').onclick = () => stepCalMonth(1);
+      wireCalDays();
+
+      // Wire moved 7-day histogram bars to jump straight to that day in Check-in
+      PAGE.querySelectorAll('.hist-col[data-rvjump]').forEach(c => c.onclick = () => { if (c.dataset.rvjump) jumpToCheckinDate(c.dataset.rvjump); });
 
       const setMode = mode => {
         if (reflMode === mode) return;
@@ -4787,6 +5279,32 @@
       } }); };
       $('soundToggle').onclick = toggleSound;
       $('hapticBtn').onclick = () => { feedback('tick'); openSheet({ title: 'Vibration Feedback', options: HAPTIC_OPTIONS, value: hapticMode, onSelect: setHapticMode }); };
+      PAGE.querySelectorAll('[data-preamt]').forEach(ch => ch.onclick = () => {
+        feedback('tick');
+        const inp = $('prePayIn');
+        if (inp) inp.value = String((Number(inp.value) || 0) + Number(ch.dataset.preamt));
+      });
+      const logAdvance = async (amt, kind) => {
+        const btn = kind === 'advance' ? $('prePayBtn') : $('revSettleBtn');
+        if (!amt || amt <= 0) { showToast('Enter an amount first'); return; }
+        if (btn && btn.disabled) return;
+        if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
+        feedback('tick');
+        const res = await callApi({ appAction: 'settle', initData: tg.initData, date: (todayData && todayData.todayStr) || todayIST(), amount: amt, kind });
+        if (res && res.ok) {
+          applyWalletPatch(res, '');
+          feedback('chime');
+          showToast(kind === 'advance' ? ('Added ₹' + fmtInt(amt) + ' pre-paid buffer') : ('Settled ₹' + fmtInt(amt)));
+          if (activeTab === 'review') refreshActiveTab();
+        } else {
+          if (btn) { btn.disabled = false; btn.textContent = kind === 'advance' ? 'Add' : ('Settle ₹' + fmtInt(amt) + ' →'); }
+          showToast((res && res.error) || 'Could not save — try again');
+        }
+      };
+      const pb = $('prePayBtn');
+      if (pb) pb.onclick = () => logAdvance(Math.round(Number(($('prePayIn') && $('prePayIn').value) || 0)), 'advance');
+      const sb2 = $('revSettleBtn');
+      if (sb2) sb2.onclick = () => logAdvance(s.unpaid, 'all');
     }
 
     // ==================== UTILITIES ====================
